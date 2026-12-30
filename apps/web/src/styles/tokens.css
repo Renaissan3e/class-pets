@@ -1,0 +1,81 @@
+/* 班级宠物 · 设计令牌（清单 10.7：暖白背景、紫色主色、圆角卡片；系统中文栈，不加载外网字体） */
+:root {
+  /* 品牌色 */
+  --cp-primary: #7c5cfc;
+  --cp-primary-strong: #6544e8;
+  --cp-primary-soft: #efeaff;
+  --cp-primary-softer: #f7f4ff;
+  --cp-accent: #ff7ab6;
+  --cp-accent-soft: #ffe9f2;
+
+  /* 语义色 */
+  --cp-success: #22c55e;
+  --cp-success-soft: #e7f9ee;
+  --cp-warning: #f59e0b;
+  --cp-warning-soft: #fff4de;
+  --cp-danger: #ef4444;
+  --cp-danger-soft: #fdecec;
+  --cp-info: #3b82f6;
+  --cp-info-soft: #e8f1ff;
+
+  /* 分类色：学习蓝 / 行为琥珀 / 健康绿 */
+  --cp-cat-learning: #3b82f6;
+  --cp-cat-behavior: #f59e0b;
+  --cp-cat-health: #22c55e;
+  --cp-cat-custom: #9ca3af;
+
+  /* 中性色（暖白底） */
+  --cp-bg: #fff9f2;
+  --cp-bg-deep: #fdf1e3;
+  --cp-surface: #ffffff;
+  --cp-surface-muted: #fff4e8;
+  --cp-border: #f0e4d8;
+  --cp-border-strong: #e4d4c4;
+  --cp-text: #1f2937;
+  --cp-text-secondary: #5b6472;
+  --cp-text-muted: #9ca3af;
+  --cp-overlay: rgba(31, 41, 55, 0.42);
+
+  /* 圆角 */
+  --cp-radius-xs: 8px;
+  --cp-radius-sm: 10px;
+  --cp-radius-md: 14px;
+  --cp-radius-lg: 16px;
+  --cp-radius-xl: 24px;
+  --cp-radius-pill: 999px;
+
+  /* 阴影 */
+  --cp-shadow-xs: 0 1px 2px rgba(31, 41, 55, 0.05);
+  --cp-shadow-sm: 0 2px 8px rgba(31, 41, 55, 0.05);
+  --cp-shadow-md: 0 8px 24px rgba(124, 92, 252, 0.09), 0 2px 6px rgba(31, 41, 55, 0.04);
+  --cp-shadow-lg: 0 18px 44px rgba(124, 92, 252, 0.16);
+
+  /* 间距 */
+  --cp-space-1: 4px;
+  --cp-space-2: 8px;
+  --cp-space-3: 12px;
+  --cp-space-4: 16px;
+  --cp-space-5: 20px;
+  --cp-space-6: 24px;
+  --cp-space-7: 32px;
+  --cp-space-8: 40px;
+  --cp-space-9: 56px;
+
+  /* 字体 */
+  --cp-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+  --cp-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  /* 布局 */
+  --cp-sidebar-width: 236px;
+  --cp-topbar-height: 64px;
+  --cp-content-max: 1200px;
+
+  /* 动效（尊重 prefers-reduced-motion，见 global.css） */
+  --cp-transition-fast: 150ms ease;
+  --cp-transition: 300ms ease;
+
+  /* 控件尺寸（按钮高度 ≥ 40px，清单 10.7） */
+  --cp-control-height: 40px;
+  --cp-control-height-sm: 32px;
+}

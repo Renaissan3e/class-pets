@@ -1,0 +1,24 @@
+{
+  "name": "class-pets",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "班级宠物网站（本地版）— 班级积分宠物养成，单快照 + 批次记账 + 纯函数核心",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @class-pets/web",
+    "build": "npm run build -w @class-pets/core && npm run build -w @class-pets/web",
+    "typecheck": "npm run typecheck -w @class-pets/core && npm run typecheck -w @class-pets/web",
+    "test": "npm run test -w @class-pets/core && npm run test -w @class-pets/web",
+    "test:core": "npm run test -w @class-pets/core",
+    "test:web": "npm run test -w @class-pets/web",
+    "preview": "npm run preview -w @class-pets/web",
+    "lint": "npm run typecheck"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
