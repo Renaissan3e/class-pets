@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CUSTOM_RULE_ID,
   RULE_IDS,
+  applyCommand,
   createDefaultRules,
   levelOf,
   validateSnapshot,
@@ -712,6 +713,51 @@ describe('import.apply / 更正 / 撤回链', () => {
     expect(env.snapshot.templates[0]).toMatchObject({ id: data.templateId, name: '睿学 列策略', classId: cls, columns: [{ normalized: 'reading', name: 'Reading', policy: 'practice' }] });
     expect(env.snapshot.imageLibrary).toEqual([{ hash: 'abcdef0123456789', label: 'done', firstSeenAt: T1 }]);
     expect(validateSnapshot(env.snapshot).ok).toBe(true);
+  });
+
+  it('import.apply 新增学生按 newStudents 顺序追加到班级末尾（与 id 生成顺序无关）', () => {
+    const env = new TestEnv();
+    const cls = env.addClass('班');
+    env.addStudent(cls, 'Existing');
+    let n = 0;
+    const ids = ['stu_z', 'stu_a'];
+    const applied = applyCommand(
+      env.snapshot,
+      {
+        type: 'import.apply',
+        plan: {
+          classId: cls,
+          source: makeSource({ lessonNo: 20, sourceHash: 'h-order' }),
+          newStudents: [
+            { key: 'k1', englishName: 'First', petId: 'cat' },
+            { key: 'k2', englishName: 'Second', petId: 'dog' },
+          ],
+          rows: [
+            { newStudentKey: 'k1', rawName: 'First', effects: [] },
+            { newStudentKey: 'k2', rawName: 'Second', effects: [] },
+          ],
+        },
+      },
+      {
+        now: T1,
+        device: { deviceId: 'dev_test', deviceName: '测试设备' },
+        newId: (prefix) => {
+          if (prefix === 'stu') return ids[n++] as string;
+          n += 1;
+          return `${prefix}_x${n}`;
+        },
+      },
+    );
+    expect(applied.result.ok).toBe(true);
+    const ordered = applied.snapshot.students
+      .filter((s) => s.classId === cls)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((s) => [s.englishName, s.sortOrder]);
+    expect(ordered).toEqual([
+      ['Existing', 1],
+      ['First', 2],
+      ['Second', 3],
+    ]);
   });
 
   it('import.apply 校验：课次/哈希/空行/学生引用/重名新增/停用导入等整单失败且快照不变', () => {

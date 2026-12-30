@@ -1,0 +1,2628 @@
+{
+  "generatedBy": "scripts/generate_golden.py",
+  "source": "工程清单 6.3 量化校验 / 13.2 黄金样例（真实姓名不入库；学生以脱敏假名记录）",
+  "ruleKeys": [
+    "PRACTICE_FULL",
+    "WORD_FAIL",
+    "IRREGULAR_FAIL",
+    "HOMEWORK_MISSING",
+    "ORAL_PASS",
+    "ORAL_FULL",
+    "ORAL_MISS",
+    "RECITE_DONE",
+    "LATE"
+  ],
+  "expectedAnchors": {
+    "haoxue-l16": {
+      "file": "haoxue-l16.xlsx",
+      "sheet": "16",
+      "visibleCount": 16,
+      "hiddenCount": 0,
+      "hiddenRows": [],
+      "visibleTotal": 27,
+      "rowDeltas": {
+        "6": 6,
+        "7": 1,
+        "8": -3,
+        "9": 1,
+        "10": 2,
+        "11": 2,
+        "12": -2,
+        "13": 2,
+        "14": -1,
+        "15": -2,
+        "16": 3,
+        "17": 4,
+        "18": 5,
+        "19": 5,
+        "20": -2,
+        "21": 6
+      }
+    },
+    "haoxue-l15": {
+      "file": "haoxue-l15.xlsx",
+      "sheet": "15",
+      "visibleCount": 15,
+      "hiddenCount": 1,
+      "hiddenRows": [
+        14
+      ],
+      "visibleTotal": -1,
+      "rowDeltas": {
+        "6": 2,
+        "7": 0,
+        "8": -4,
+        "9": -1,
+        "10": -1,
+        "11": 0,
+        "12": -6,
+        "13": 0,
+        "15": -3,
+        "16": -1,
+        "17": 5,
+        "18": 3,
+        "19": 5,
+        "20": -4,
+        "21": 4
+      }
+    },
+    "jingxue-l16": {
+      "file": "jingxue-l16.xlsx",
+      "sheet": "16",
+      "visibleCount": 9,
+      "hiddenCount": 2,
+      "hiddenRows": [
+        11,
+        13
+      ],
+      "visibleTotal": 13,
+      "rowDeltas": {
+        "6": 3,
+        "7": 4,
+        "8": 4,
+        "9": -1,
+        "10": -5,
+        "12": 1,
+        "14": 3,
+        "15": 3,
+        "16": 1
+      }
+    },
+    "ruixue-l16": {
+      "file": "ruixue-l16.xlsx",
+      "sheet": "16",
+      "visibleCount": 11,
+      "hiddenCount": 2,
+      "hiddenRows": [
+        12,
+        16
+      ],
+      "visibleTotal": 19,
+      "rowDeltas": {
+        "6": 2,
+        "7": 0,
+        "8": 1,
+        "9": 1,
+        "10": -2,
+        "11": 3,
+        "13": 2,
+        "14": 3,
+        "15": 4,
+        "17": 4,
+        "18": 1
+      }
+    },
+    "haoxue-l1": {
+      "file": "haoxue-l1.xlsx",
+      "sheet": "1",
+      "visibleCount": 19,
+      "hiddenCount": 0,
+      "hiddenRows": [],
+      "visibleTotal": -2,
+      "rowDeltas": {
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": -1,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": -1,
+        "15": 1,
+        "16": -1,
+        "17": 0,
+        "18": 1,
+        "19": 0,
+        "20": 0,
+        "21": 0,
+        "22": 0,
+        "23": 0,
+        "24": -1
+      }
+    }
+  },
+  "fixtures": {
+    "haoxue-l16": {
+      "file": "haoxue-l16.xlsx",
+      "sheet": "16",
+      "lessonNo": 16,
+      "visibleCount": 16,
+      "hiddenCount": 0,
+      "hiddenRows": [],
+      "hiddenSkipped": [],
+      "visibleTotal": 27,
+      "rowDeltas": {
+        "6": 6,
+        "7": 1,
+        "8": -3,
+        "9": 1,
+        "10": 2,
+        "11": 2,
+        "12": -2,
+        "13": 2,
+        "14": -1,
+        "15": -2,
+        "16": 3,
+        "17": 4,
+        "18": 5,
+        "19": 5,
+        "20": -2,
+        "21": 6
+      },
+      "rowStudents": {
+        "6": "Ava",
+        "7": "Ben",
+        "8": "Cara",
+        "9": "Remy",
+        "10": "Drew",
+        "11": "Fay",
+        "12": "Gus",
+        "13": "Hana",
+        "14": "Ivan",
+        "15": "Jade",
+        "16": "Kai",
+        "17": "Lena",
+        "18": "Milo",
+        "19": "Nora",
+        "20": "Owen",
+        "21": "Pia"
+      }
+    },
+    "haoxue-l15": {
+      "file": "haoxue-l15.xlsx",
+      "sheet": "15",
+      "lessonNo": 15,
+      "visibleCount": 15,
+      "hiddenCount": 1,
+      "hiddenRows": [
+        14
+      ],
+      "hiddenSkipped": [
+        "Ivan"
+      ],
+      "visibleTotal": -1,
+      "rowDeltas": {
+        "6": 2,
+        "7": 0,
+        "8": -4,
+        "9": -1,
+        "10": -1,
+        "11": 0,
+        "12": -6,
+        "13": 0,
+        "15": -3,
+        "16": -1,
+        "17": 5,
+        "18": 3,
+        "19": 5,
+        "20": -4,
+        "21": 4
+      },
+      "rowStudents": {
+        "6": "Ava",
+        "7": "Ben",
+        "8": "Cara",
+        "9": "Remy",
+        "10": "Drew",
+        "11": "Fay",
+        "12": "Gus",
+        "13": "Hana",
+        "15": "Jade",
+        "16": "Kai",
+        "17": "Lena",
+        "18": "Milo",
+        "19": "Nora",
+        "20": "Owen",
+        "21": "Pia"
+      }
+    },
+    "jingxue-l16": {
+      "file": "jingxue-l16.xlsx",
+      "sheet": "16",
+      "lessonNo": 16,
+      "visibleCount": 9,
+      "hiddenCount": 2,
+      "hiddenRows": [
+        11,
+        13
+      ],
+      "hiddenSkipped": [
+        "Gus",
+        "Ivan"
+      ],
+      "visibleTotal": 13,
+      "rowDeltas": {
+        "6": 3,
+        "7": 4,
+        "8": 4,
+        "9": -1,
+        "10": -5,
+        "12": 1,
+        "14": 3,
+        "15": 3,
+        "16": 1
+      },
+      "rowStudents": {
+        "6": "Ava",
+        "7": "Ben",
+        "8": "Cara",
+        "9": "Drew",
+        "10": "Fay",
+        "12": "Hana",
+        "14": "Jade",
+        "15": "Kai",
+        "16": "Lena"
+      }
+    },
+    "ruixue-l16": {
+      "file": "ruixue-l16.xlsx",
+      "sheet": "16",
+      "lessonNo": 16,
+      "visibleCount": 11,
+      "hiddenCount": 2,
+      "hiddenRows": [
+        12,
+        16
+      ],
+      "hiddenSkipped": [
+        "Hana",
+        "Lena"
+      ],
+      "visibleTotal": 19,
+      "rowDeltas": {
+        "6": 2,
+        "7": 0,
+        "8": 1,
+        "9": 1,
+        "10": -2,
+        "11": 3,
+        "13": 2,
+        "14": 3,
+        "15": 4,
+        "17": 4,
+        "18": 1
+      },
+      "rowStudents": {
+        "6": "Ava",
+        "7": "Ben",
+        "8": "Cara",
+        "9": "Drew",
+        "10": "Fay",
+        "11": "Gus",
+        "13": "Ivan",
+        "14": "Jade",
+        "15": "Kai",
+        "17": "Milo",
+        "18": "Nora"
+      }
+    },
+    "haoxue-l1": {
+      "file": "haoxue-l1.xlsx",
+      "sheet": "1",
+      "lessonNo": 1,
+      "visibleCount": 19,
+      "hiddenCount": 0,
+      "hiddenRows": [],
+      "hiddenSkipped": [],
+      "visibleTotal": -2,
+      "rowDeltas": {
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": -1,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": -1,
+        "15": 1,
+        "16": -1,
+        "17": 0,
+        "18": 1,
+        "19": 0,
+        "20": 0,
+        "21": 0,
+        "22": 0,
+        "23": 0,
+        "24": -1
+      },
+      "rowStudents": {
+        "6": "Ava",
+        "7": "Gina",
+        "8": "Drew",
+        "9": "Fay",
+        "10": "Gus",
+        "11": "Maya",
+        "12": "Kira",
+        "13": "Ivan",
+        "14": "Jade",
+        "15": "Yuri",
+        "16": "Kai",
+        "17": "Lena",
+        "18": "Hugo",
+        "19": "Uma",
+        "20": "Bella",
+        "21": "Milo",
+        "22": "Nora",
+        "23": "Finn",
+        "24": "Owen"
+      }
+    }
+  },
+  "sheetChecks": {
+    "haoxue-multi.sheets": [
+      "模板",
+      "16",
+      "15",
+      "14",
+      "13",
+      "12",
+      "11",
+      "9",
+      "8",
+      "7",
+      "6",
+      "5",
+      "4",
+      "3",
+      "2",
+      "1"
+    ],
+    "haoxue-multi.template.isCandidate": false,
+    "haoxue-multi.sheet11": {
+      "title": "Leon老师秋季 E4好学WX5 学情反馈表\nLesson10",
+      "sheetNameLessonNo": 11,
+      "titleLessonNo": 10,
+      "lessonNo": 10,
+      "lessonNoSource": "title",
+      "lessonNoConflict": true,
+      "visibleTotal": 13,
+      "warnings": [
+        "标题解析为 Lesson10，与 sheet 名 11 不一致，以标题为准"
+      ]
+    },
+    "haoxue-multi.sheet14": {
+      "title": "Leon老师秋季 E4好学WX5 学情反馈表\nLesson",
+      "titleLessonNo": null,
+      "lessonNo": 14,
+      "lessonNoSource": "sheetName",
+      "lessonNoConflict": false
+    },
+    "haoxue-l15.includeHidden": {
+      "rowsIncluded": 16,
+      "hiddenRow": 14,
+      "hiddenRowDelta": -2,
+      "hiddenRowEffects": {
+        "HOMEWORK_MISSING": -1,
+        "ORAL_MISS": -1
+      },
+      "totalWithHidden": -3
+    },
+    "ruixue-l16-single.matchesRuixueL16": true
+  },
+  "corrections": {
+    "reading100": {
+      "fixture": "ruixue-l16-edge-reading-100.xlsx",
+      "student": "Ben",
+      "row": 7,
+      "before": 0,
+      "after": 2,
+      "delta": 2,
+      "deltaEffects": {
+        "PRACTICE_FULL": 1,
+        "HOMEWORK_MISSING": 1
+      },
+      "classTotalDelta": 2
+    },
+    "oralRed5": {
+      "fixture": "ruixue-l16-edge-oral-red.xlsx",
+      "student": "Jade",
+      "row": 14,
+      "before": 3,
+      "after": 1,
+      "delta": -2,
+      "deltaEffects": {
+        "ORAL_PASS": -1,
+        "ORAL_MISS": -1
+      },
+      "classTotalDelta": -2,
+      "warnings": [
+        "口语颜色与天数不一致：5 天被标红，按颜色计 打卡未达标 −1"
+      ]
+    }
+  },
+  "checks": [
+    {
+      "id": "haoxue-l16.visibleCount",
+      "expected": 16,
+      "actual": 16,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.hiddenCount",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.hiddenRows",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.visibleTotal",
+      "expected": 27,
+      "actual": 27,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.rowDeltas",
+      "expected": {
+        "6": 6,
+        "7": 1,
+        "8": -3,
+        "9": 1,
+        "10": 2,
+        "11": 2,
+        "12": -2,
+        "13": 2,
+        "14": -1,
+        "15": -2,
+        "16": 3,
+        "17": 4,
+        "18": 5,
+        "19": 5,
+        "20": -2,
+        "21": 6
+      },
+      "actual": {
+        "6": 6,
+        "7": 1,
+        "8": -3,
+        "9": 1,
+        "10": 2,
+        "11": 2,
+        "12": -2,
+        "13": 2,
+        "14": -1,
+        "15": -2,
+        "16": 3,
+        "17": 4,
+        "18": 5,
+        "19": 5,
+        "20": -2,
+        "21": 6
+      },
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.sum(rowDeltas)==visibleTotal",
+      "expected": 27,
+      "actual": 27,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.lessonNo",
+      "expected": 16,
+      "actual": 16,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.lessonNoConflict",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.warnings",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.allRuleTotalsConsistent",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.effectKeysKnown",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.file",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.sheet",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.lessonNo",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.title",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.visibleRows",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.hiddenSkipped",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.visibleTotal",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.file",
+      "expected": "haoxue-l16.xlsx",
+      "actual": "haoxue-l16.xlsx",
+      "passed": true
+    },
+    {
+      "id": "haoxue-l16.schema.sheet",
+      "expected": "16",
+      "actual": "16",
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.visibleCount",
+      "expected": 15,
+      "actual": 15,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.hiddenCount",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.hiddenRows",
+      "expected": [
+        14
+      ],
+      "actual": [
+        14
+      ],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.visibleTotal",
+      "expected": -1,
+      "actual": -1,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.rowDeltas",
+      "expected": {
+        "6": 2,
+        "7": 0,
+        "8": -4,
+        "9": -1,
+        "10": -1,
+        "11": 0,
+        "12": -6,
+        "13": 0,
+        "15": -3,
+        "16": -1,
+        "17": 5,
+        "18": 3,
+        "19": 5,
+        "20": -4,
+        "21": 4
+      },
+      "actual": {
+        "6": 2,
+        "7": 0,
+        "8": -4,
+        "9": -1,
+        "10": -1,
+        "11": 0,
+        "12": -6,
+        "13": 0,
+        "15": -3,
+        "16": -1,
+        "17": 5,
+        "18": 3,
+        "19": 5,
+        "20": -4,
+        "21": 4
+      },
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.sum(rowDeltas)==visibleTotal",
+      "expected": -1,
+      "actual": -1,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.lessonNo",
+      "expected": 15,
+      "actual": 15,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.lessonNoConflict",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.warnings",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.allRuleTotalsConsistent",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.effectKeysKnown",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.file",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.sheet",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.lessonNo",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.title",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.visibleRows",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.hiddenSkipped",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.visibleTotal",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.file",
+      "expected": "haoxue-l15.xlsx",
+      "actual": "haoxue-l15.xlsx",
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.schema.sheet",
+      "expected": "15",
+      "actual": "15",
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.visibleCount",
+      "expected": 9,
+      "actual": 9,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.hiddenCount",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.hiddenRows",
+      "expected": [
+        11,
+        13
+      ],
+      "actual": [
+        11,
+        13
+      ],
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.visibleTotal",
+      "expected": 13,
+      "actual": 13,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.rowDeltas",
+      "expected": {
+        "6": 3,
+        "7": 4,
+        "8": 4,
+        "9": -1,
+        "10": -5,
+        "12": 1,
+        "14": 3,
+        "15": 3,
+        "16": 1
+      },
+      "actual": {
+        "6": 3,
+        "7": 4,
+        "8": 4,
+        "9": -1,
+        "10": -5,
+        "12": 1,
+        "14": 3,
+        "15": 3,
+        "16": 1
+      },
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.sum(rowDeltas)==visibleTotal",
+      "expected": 13,
+      "actual": 13,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.lessonNo",
+      "expected": 16,
+      "actual": 16,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.lessonNoConflict",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.warnings",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.allRuleTotalsConsistent",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.effectKeysKnown",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.file",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.sheet",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.lessonNo",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.title",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.visibleRows",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.hiddenSkipped",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.visibleTotal",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.file",
+      "expected": "jingxue-l16.xlsx",
+      "actual": "jingxue-l16.xlsx",
+      "passed": true
+    },
+    {
+      "id": "jingxue-l16.schema.sheet",
+      "expected": "16",
+      "actual": "16",
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.visibleCount",
+      "expected": 11,
+      "actual": 11,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.hiddenCount",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.hiddenRows",
+      "expected": [
+        12,
+        16
+      ],
+      "actual": [
+        12,
+        16
+      ],
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.visibleTotal",
+      "expected": 19,
+      "actual": 19,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.rowDeltas",
+      "expected": {
+        "6": 2,
+        "7": 0,
+        "8": 1,
+        "9": 1,
+        "10": -2,
+        "11": 3,
+        "13": 2,
+        "14": 3,
+        "15": 4,
+        "17": 4,
+        "18": 1
+      },
+      "actual": {
+        "6": 2,
+        "7": 0,
+        "8": 1,
+        "9": 1,
+        "10": -2,
+        "11": 3,
+        "13": 2,
+        "14": 3,
+        "15": 4,
+        "17": 4,
+        "18": 1
+      },
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.sum(rowDeltas)==visibleTotal",
+      "expected": 19,
+      "actual": 19,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.lessonNo",
+      "expected": 16,
+      "actual": 16,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.lessonNoConflict",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.warnings",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.allRuleTotalsConsistent",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.effectKeysKnown",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.file",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.sheet",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.lessonNo",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.title",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.visibleRows",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.hiddenSkipped",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.visibleTotal",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.file",
+      "expected": "ruixue-l16.xlsx",
+      "actual": "ruixue-l16.xlsx",
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16.schema.sheet",
+      "expected": "16",
+      "actual": "16",
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.visibleCount",
+      "expected": 19,
+      "actual": 19,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.hiddenCount",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.hiddenRows",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.visibleTotal",
+      "expected": -2,
+      "actual": -2,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.rowDeltas",
+      "expected": {
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": -1,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": -1,
+        "15": 1,
+        "16": -1,
+        "17": 0,
+        "18": 1,
+        "19": 0,
+        "20": 0,
+        "21": 0,
+        "22": 0,
+        "23": 0,
+        "24": -1
+      },
+      "actual": {
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": -1,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": -1,
+        "15": 1,
+        "16": -1,
+        "17": 0,
+        "18": 1,
+        "19": 0,
+        "20": 0,
+        "21": 0,
+        "22": 0,
+        "23": 0,
+        "24": -1
+      },
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.sum(rowDeltas)==visibleTotal",
+      "expected": -2,
+      "actual": -2,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.lessonNo",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.lessonNoConflict",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.warnings",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.allRuleTotalsConsistent",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.effectKeysKnown",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.file",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.sheet",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.lessonNo",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.title",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.visibleRows",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.hiddenSkipped",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.visibleTotal",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.file",
+      "expected": "haoxue-l1.xlsx",
+      "actual": "haoxue-l1.xlsx",
+      "passed": true
+    },
+    {
+      "id": "haoxue-l1.schema.sheet",
+      "expected": "1",
+      "actual": "1",
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.includeHidden.hiddenRowDelta",
+      "expected": -2,
+      "actual": -2,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.includeHidden.totalWithHidden",
+      "expected": -3,
+      "actual": -3,
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.includeHidden.hiddenSkippedEmpty",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-l15.includeHidden.rowsIncludeAll",
+      "expected": 16,
+      "actual": 16,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheetNames",
+      "expected": [
+        "模板",
+        "16",
+        "15",
+        "14",
+        "13",
+        "12",
+        "11",
+        "9",
+        "8",
+        "7",
+        "6",
+        "5",
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "actual": [
+        "模板",
+        "16",
+        "15",
+        "14",
+        "13",
+        "12",
+        "11",
+        "9",
+        "8",
+        "7",
+        "6",
+        "5",
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.templateNotCandidate",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet11.sheetNameLessonNo",
+      "expected": 11,
+      "actual": 11,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet11.titleLessonNo",
+      "expected": 10,
+      "actual": 10,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet11.lessonNo",
+      "expected": 10,
+      "actual": 10,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet11.lessonNoSource",
+      "expected": "title",
+      "actual": "title",
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet11.lessonNoConflict",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet11.conflictWarning",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet14.titleLessonNo",
+      "expected": null,
+      "actual": null,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet14.lessonNo",
+      "expected": 14,
+      "actual": 14,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet14.lessonNoSource",
+      "expected": "sheetName",
+      "actual": "sheetName",
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet14.lessonNoConflict",
+      "expected": false,
+      "actual": false,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet16==haoxue-l16",
+      "expected": {
+        "6": [
+          "Ava",
+          6,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "7": [
+          "Ben",
+          1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_FULL": 2
+          }
+        ],
+        "8": [
+          "Cara",
+          -3,
+          {
+            "PRACTICE_FULL": 1,
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "9": [
+          "Remy",
+          1,
+          {
+            "PRACTICE_FULL": 1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "10": [
+          "Drew",
+          2,
+          {
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "11": [
+          "Fay",
+          2,
+          {
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "12": [
+          "Gus",
+          -2,
+          {
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "13": [
+          "Hana",
+          2,
+          {
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "14": [
+          "Ivan",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "15": [
+          "Jade",
+          -2,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "16": [
+          "Kai",
+          3,
+          {
+            "PRACTICE_FULL": 3,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_PASS": 1
+          }
+        ],
+        "17": [
+          "Lena",
+          4,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "18": [
+          "Milo",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "19": [
+          "Nora",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "20": [
+          "Owen",
+          -2,
+          {
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "21": [
+          "Pia",
+          6,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ]
+      },
+      "actual": {
+        "6": [
+          "Ava",
+          6,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "7": [
+          "Ben",
+          1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_FULL": 2
+          }
+        ],
+        "8": [
+          "Cara",
+          -3,
+          {
+            "PRACTICE_FULL": 1,
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "9": [
+          "Remy",
+          1,
+          {
+            "PRACTICE_FULL": 1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "10": [
+          "Drew",
+          2,
+          {
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "11": [
+          "Fay",
+          2,
+          {
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "12": [
+          "Gus",
+          -2,
+          {
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "13": [
+          "Hana",
+          2,
+          {
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "14": [
+          "Ivan",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "15": [
+          "Jade",
+          -2,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "16": [
+          "Kai",
+          3,
+          {
+            "PRACTICE_FULL": 3,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_PASS": 1
+          }
+        ],
+        "17": [
+          "Lena",
+          4,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "18": [
+          "Milo",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "19": [
+          "Nora",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "20": [
+          "Owen",
+          -2,
+          {
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "21": [
+          "Pia",
+          6,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet16.hiddenSkipped==haoxue-l16",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet15==haoxue-l15",
+      "expected": {
+        "6": [
+          "Ava",
+          2,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "7": [
+          "Ben",
+          0,
+          {
+            "HOMEWORK_MISSING": -1,
+            "ORAL_PASS": 1
+          }
+        ],
+        "8": [
+          "Cara",
+          -4,
+          {
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "9": [
+          "Remy",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "10": [
+          "Drew",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "11": [
+          "Fay",
+          0,
+          {
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "12": [
+          "Gus",
+          -6,
+          {
+            "WORD_FAIL": -1,
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -3,
+            "ORAL_MISS": -1
+          }
+        ],
+        "13": [
+          "Hana",
+          0,
+          {
+            "WORD_FAIL": -1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "15": [
+          "Jade",
+          -3,
+          {
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "16": [
+          "Kai",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "17": [
+          "Lena",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "18": [
+          "Milo",
+          3,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_FULL": 2,
+            "RECITE_DONE": 1
+          }
+        ],
+        "19": [
+          "Nora",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "20": [
+          "Owen",
+          -4,
+          {
+            "WORD_FAIL": -1,
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "21": [
+          "Pia",
+          4,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ]
+      },
+      "actual": {
+        "6": [
+          "Ava",
+          2,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "7": [
+          "Ben",
+          0,
+          {
+            "HOMEWORK_MISSING": -1,
+            "ORAL_PASS": 1
+          }
+        ],
+        "8": [
+          "Cara",
+          -4,
+          {
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "9": [
+          "Remy",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "10": [
+          "Drew",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "11": [
+          "Fay",
+          0,
+          {
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "12": [
+          "Gus",
+          -6,
+          {
+            "WORD_FAIL": -1,
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -3,
+            "ORAL_MISS": -1
+          }
+        ],
+        "13": [
+          "Hana",
+          0,
+          {
+            "WORD_FAIL": -1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "15": [
+          "Jade",
+          -3,
+          {
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        "16": [
+          "Kai",
+          -1,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        "17": [
+          "Lena",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "18": [
+          "Milo",
+          3,
+          {
+            "PRACTICE_FULL": 1,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_FULL": 2,
+            "RECITE_DONE": 1
+          }
+        ],
+        "19": [
+          "Nora",
+          5,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "20": [
+          "Owen",
+          -4,
+          {
+            "WORD_FAIL": -1,
+            "IRREGULAR_FAIL": -1,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        "21": [
+          "Pia",
+          4,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet15.hiddenSkipped==haoxue-l15",
+      "expected": [
+        "Ivan"
+      ],
+      "actual": [
+        "Ivan"
+      ],
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet1==haoxue-l1",
+      "expected": {
+        "6": [
+          "Ava",
+          0,
+          {}
+        ],
+        "7": [
+          "Gina",
+          0,
+          {}
+        ],
+        "8": [
+          "Drew",
+          0,
+          {}
+        ],
+        "9": [
+          "Fay",
+          0,
+          {}
+        ],
+        "10": [
+          "Gus",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ],
+        "11": [
+          "Maya",
+          0,
+          {}
+        ],
+        "12": [
+          "Kira",
+          0,
+          {}
+        ],
+        "13": [
+          "Ivan",
+          0,
+          {}
+        ],
+        "14": [
+          "Jade",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ],
+        "15": [
+          "Yuri",
+          1,
+          {
+            "PRACTICE_FULL": 1
+          }
+        ],
+        "16": [
+          "Kai",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ],
+        "17": [
+          "Lena",
+          0,
+          {}
+        ],
+        "18": [
+          "Hugo",
+          1,
+          {
+            "PRACTICE_FULL": 1
+          }
+        ],
+        "19": [
+          "Uma",
+          0,
+          {}
+        ],
+        "20": [
+          "Bella",
+          0,
+          {}
+        ],
+        "21": [
+          "Milo",
+          0,
+          {}
+        ],
+        "22": [
+          "Nora",
+          0,
+          {}
+        ],
+        "23": [
+          "Finn",
+          0,
+          {}
+        ],
+        "24": [
+          "Owen",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ]
+      },
+      "actual": {
+        "6": [
+          "Ava",
+          0,
+          {}
+        ],
+        "7": [
+          "Gina",
+          0,
+          {}
+        ],
+        "8": [
+          "Drew",
+          0,
+          {}
+        ],
+        "9": [
+          "Fay",
+          0,
+          {}
+        ],
+        "10": [
+          "Gus",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ],
+        "11": [
+          "Maya",
+          0,
+          {}
+        ],
+        "12": [
+          "Kira",
+          0,
+          {}
+        ],
+        "13": [
+          "Ivan",
+          0,
+          {}
+        ],
+        "14": [
+          "Jade",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ],
+        "15": [
+          "Yuri",
+          1,
+          {
+            "PRACTICE_FULL": 1
+          }
+        ],
+        "16": [
+          "Kai",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ],
+        "17": [
+          "Lena",
+          0,
+          {}
+        ],
+        "18": [
+          "Hugo",
+          1,
+          {
+            "PRACTICE_FULL": 1
+          }
+        ],
+        "19": [
+          "Uma",
+          0,
+          {}
+        ],
+        "20": [
+          "Bella",
+          0,
+          {}
+        ],
+        "21": [
+          "Milo",
+          0,
+          {}
+        ],
+        "22": [
+          "Nora",
+          0,
+          {}
+        ],
+        "23": [
+          "Finn",
+          0,
+          {}
+        ],
+        "24": [
+          "Owen",
+          -1,
+          {
+            "HOMEWORK_MISSING": -1
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet1.hiddenSkipped==haoxue-l1",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.candidateCount",
+      "expected": 15,
+      "actual": 15,
+      "passed": true
+    },
+    {
+      "id": "haoxue-multi.sheet11.total",
+      "expected": 13,
+      "actual": 13,
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16-single.rows==ruixue-l16",
+      "expected": [
+        [
+          6,
+          "Ava",
+          2,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          7,
+          "Ben",
+          0,
+          {
+            "PRACTICE_FULL": 3,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        [
+          8,
+          "Cara",
+          1,
+          {
+            "PRACTICE_FULL": 2,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          9,
+          "Drew",
+          1,
+          {
+            "PRACTICE_FULL": 3,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        [
+          10,
+          "Fay",
+          -2,
+          {
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        [
+          11,
+          "Gus",
+          3,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          13,
+          "Ivan",
+          2,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          14,
+          "Jade",
+          3,
+          {
+            "PRACTICE_FULL": 1,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          15,
+          "Kai",
+          4,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          17,
+          "Milo",
+          4,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          18,
+          "Nora",
+          1,
+          {
+            "PRACTICE_FULL": 1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ]
+      ],
+      "actual": [
+        [
+          6,
+          "Ava",
+          2,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          7,
+          "Ben",
+          0,
+          {
+            "PRACTICE_FULL": 3,
+            "HOMEWORK_MISSING": -2,
+            "ORAL_MISS": -1
+          }
+        ],
+        [
+          8,
+          "Cara",
+          1,
+          {
+            "PRACTICE_FULL": 2,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          9,
+          "Drew",
+          1,
+          {
+            "PRACTICE_FULL": 3,
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        [
+          10,
+          "Fay",
+          -2,
+          {
+            "HOMEWORK_MISSING": -1,
+            "ORAL_MISS": -1
+          }
+        ],
+        [
+          11,
+          "Gus",
+          3,
+          {
+            "PRACTICE_FULL": 3,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          13,
+          "Ivan",
+          2,
+          {
+            "PRACTICE_FULL": 2,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          14,
+          "Jade",
+          3,
+          {
+            "PRACTICE_FULL": 1,
+            "ORAL_PASS": 1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          15,
+          "Kai",
+          4,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          17,
+          "Milo",
+          4,
+          {
+            "PRACTICE_FULL": 4,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ],
+        [
+          18,
+          "Nora",
+          1,
+          {
+            "PRACTICE_FULL": 1,
+            "ORAL_MISS": -1,
+            "RECITE_DONE": 1
+          }
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16-single.hiddenSkipped",
+      "expected": [
+        "Hana",
+        "Lena"
+      ],
+      "actual": [
+        "Hana",
+        "Lena"
+      ],
+      "passed": true
+    },
+    {
+      "id": "ruixue-l16-single.visibleTotal",
+      "expected": 19,
+      "actual": 19,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.studentRow",
+      "expected": 7,
+      "actual": 7,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.delta",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.before",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.after",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.ruleDelta",
+      "expected": {
+        "HOMEWORK_MISSING": 1,
+        "PRACTICE_FULL": 1
+      },
+      "actual": {
+        "PRACTICE_FULL": 1,
+        "HOMEWORK_MISSING": 1
+      },
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.classTotalDelta",
+      "expected": 2,
+      "actual": 2,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.classTotalAfter",
+      "expected": 21,
+      "actual": 21,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.changedCells",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.cellPolicy",
+      "expected": "practice",
+      "actual": "practice",
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.beforeRaw",
+      "expected": "未完成",
+      "actual": "未完成",
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.afterRaw",
+      "expected": 100,
+      "actual": 100,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.headerIsReading",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "corrections.reading100.warnings",
+      "expected": [],
+      "actual": [],
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.studentRow",
+      "expected": 14,
+      "actual": 14,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.delta",
+      "expected": -2,
+      "actual": -2,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.before",
+      "expected": 3,
+      "actual": 3,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.after",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.ruleDelta",
+      "expected": {
+        "ORAL_PASS": -1,
+        "ORAL_MISS": -1
+      },
+      "actual": {
+        "ORAL_PASS": -1,
+        "ORAL_MISS": -1
+      },
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.classTotalDelta",
+      "expected": -2,
+      "actual": -2,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.classTotalAfter",
+      "expected": 17,
+      "actual": 17,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.changedCells",
+      "expected": 1,
+      "actual": 1,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.cellPolicy",
+      "expected": "oral_days",
+      "actual": "oral_days",
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.beforeRaw",
+      "expected": 6,
+      "actual": 6,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.afterRaw",
+      "expected": 5,
+      "actual": 5,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.beforeLabel",
+      "expected": "fallback_pass",
+      "actual": "fallback_pass",
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.afterLabel",
+      "expected": "red",
+      "actual": "red",
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.afterColor",
+      "expected": "red",
+      "actual": "red",
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.afterSource",
+      "expected": "static",
+      "actual": "static",
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.afterHex",
+      "expected": "FFC7CE",
+      "actual": "FFC7CE",
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.afterWarning",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    },
+    {
+      "id": "corrections.oralRed5.conflictWarning",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ],
+  "allPassed": true
+}

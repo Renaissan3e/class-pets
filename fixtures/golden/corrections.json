@@ -1,0 +1,257 @@
+{
+  "baseFixture": "ruixue-l16-single.xlsx",
+  "sheet": "16",
+  "lessonNo": 16,
+  "note": "更正差值 = after − before；规则差值按 9.6 仅列非零项（ruleTotals 为差值）",
+  "reading100": {
+    "fixture": "ruixue-l16-edge-reading-100.xlsx",
+    "baseFixture": "ruixue-l16-single.xlsx",
+    "sheet": "16",
+    "lessonNo": 16,
+    "student": "Ben",
+    "row": 7,
+    "changedCells": [
+      {
+        "column": "R",
+        "policy": "practice",
+        "before": {
+          "raw": "未完成",
+          "label": "missing",
+          "triggers": [
+            "HOMEWORK_MISSING"
+          ]
+        },
+        "after": {
+          "raw": 100,
+          "label": "full",
+          "triggers": [
+            "PRACTICE_FULL"
+          ]
+        }
+      }
+    ],
+    "before": {
+      "requestedDelta": 0,
+      "effectsSummary": {
+        "PRACTICE_FULL": 3,
+        "HOMEWORK_MISSING": -2,
+        "ORAL_MISS": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 3
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -2
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        }
+      ]
+    },
+    "after": {
+      "requestedDelta": 2,
+      "effectsSummary": {
+        "PRACTICE_FULL": 4,
+        "HOMEWORK_MISSING": -1,
+        "ORAL_MISS": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 4
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        }
+      ]
+    },
+    "delta": {
+      "requestedDelta": 2,
+      "effectsSummary": {
+        "PRACTICE_FULL": 1,
+        "HOMEWORK_MISSING": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": 1
+        }
+      ]
+    },
+    "classTotalBefore": 19,
+    "classTotalAfter": 21,
+    "classTotalDelta": 2,
+    "otherStudentsChanged": 0,
+    "warningsAfter": [],
+    "from": "未完成",
+    "to": 100
+  },
+  "oralRed5": {
+    "fixture": "ruixue-l16-edge-oral-red.xlsx",
+    "baseFixture": "ruixue-l16-single.xlsx",
+    "sheet": "16",
+    "lessonNo": 16,
+    "student": "Jade",
+    "row": 14,
+    "changedCells": [
+      {
+        "column": "S",
+        "policy": "oral_days",
+        "before": {
+          "raw": 6,
+          "label": "fallback_pass",
+          "triggers": [
+            "ORAL_PASS"
+          ],
+          "oral": {
+            "value": 6.0,
+            "color": null,
+            "source": "none",
+            "hex": null,
+            "label": "fallback_pass"
+          }
+        },
+        "after": {
+          "raw": 5,
+          "label": "red",
+          "triggers": [
+            "ORAL_MISS"
+          ],
+          "oral": {
+            "value": 5.0,
+            "color": "red",
+            "source": "static",
+            "hex": "FFC7CE",
+            "label": "red"
+          },
+          "warnings": [
+            "口语颜色与天数不一致：5 天被标红，按颜色计 打卡未达标 −1"
+          ]
+        }
+      }
+    ],
+    "before": {
+      "requestedDelta": 3,
+      "effectsSummary": {
+        "PRACTICE_FULL": 1,
+        "ORAL_PASS": 1,
+        "RECITE_DONE": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        },
+        {
+          "key": "ORAL_PASS",
+          "ruleId": "rule.oral_pass",
+          "name": "打卡达标",
+          "points": 1
+        },
+        {
+          "key": "RECITE_DONE",
+          "ruleId": "rule.recite_done",
+          "name": "按时完成背诵",
+          "points": 1
+        }
+      ]
+    },
+    "after": {
+      "requestedDelta": 1,
+      "effectsSummary": {
+        "PRACTICE_FULL": 1,
+        "ORAL_MISS": -1,
+        "RECITE_DONE": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        },
+        {
+          "key": "RECITE_DONE",
+          "ruleId": "rule.recite_done",
+          "name": "按时完成背诵",
+          "points": 1
+        }
+      ]
+    },
+    "delta": {
+      "requestedDelta": -2,
+      "effectsSummary": {
+        "ORAL_PASS": -1,
+        "ORAL_MISS": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "ORAL_PASS",
+          "ruleId": "rule.oral_pass",
+          "name": "打卡达标",
+          "points": -1
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        }
+      ]
+    },
+    "classTotalBefore": 19,
+    "classTotalAfter": 17,
+    "classTotalDelta": -2,
+    "otherStudentsChanged": 0,
+    "warningsAfter": [
+      "第 14 行 S 列：口语颜色与天数不一致：5 天被标红，按颜色计 打卡未达标 −1"
+    ],
+    "from": {
+      "days": 6,
+      "color": null
+    },
+    "to": {
+      "days": 5,
+      "color": "red",
+      "source": "static",
+      "fill": "FFFFC7CE"
+    }
+  }
+}

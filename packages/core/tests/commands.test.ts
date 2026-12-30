@@ -5,6 +5,7 @@ import {
   RULE_CATEGORIES,
   RULE_IDS,
   SCHEMA_VERSION,
+  applyCommand,
   createDefaultRules,
   createDefaultSettings,
   createEmptySnapshot,
@@ -12,7 +13,7 @@ import {
   type Rule,
   type ScoringBatch,
 } from '../src/index';
-import { T0, T1, T2, TestEnv } from './helpers';
+import { T0, T1, T2, TEST_DEVICE, TestEnv } from './helpers';
 
 function ruleById(rules: Rule[], id: string): Rule {
   const found = rules.find((rule) => rule.id === id);
@@ -249,6 +250,31 @@ describe('学生命令', () => {
       ['Elsa', 4],
     ]);
     expect(env.run({ type: 'student.bulkAdd', classId: cls, items: [] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+  });
+
+  it('student.bulkAdd：严格按粘贴顺序追加到末尾（即使 id 生成顺序与输入顺序不一致）', () => {
+    const env = new TestEnv();
+    const cls = env.addClass('班');
+    env.addStudent(cls, 'Existing');
+    // 故意让 id 逆序/乱序：旧实现同时间戳下按 id 排序会导致名单顺序随机
+    const ids = ['stu_z', 'stu_a', 'stu_m'];
+    let i = 0;
+    const applied = applyCommand(
+      env.snapshot,
+      { type: 'student.bulkAdd', classId: cls, items: [{ englishName: 'First' }, { englishName: 'Second' }, { englishName: 'Third' }] },
+      { now: T1, device: TEST_DEVICE, newId: (prefix) => (prefix === 'stu' ? (ids[i++] as string) : `${prefix}_x`) },
+    );
+    expect(applied.result.ok).toBe(true);
+    const ordered = applied.snapshot.students
+      .filter((s) => s.classId === cls)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map((s) => [s.englishName, s.sortOrder]);
+    expect(ordered).toEqual([
+      ['Existing', 1],
+      ['First', 2],
+      ['Second', 3],
+      ['Third', 4],
+    ]);
   });
 
   it('student.update：改名唯一性、清空可选字段、更换宠物', () => {

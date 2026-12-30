@@ -25,6 +25,7 @@ import type {
   Student,
 } from '../types';
 import {
+  activeStudentsOf,
   cleanOptionalText,
   deepClone,
   fail,
@@ -222,7 +223,9 @@ export function importApply(
     }
   }
 
-  // 5) 原子创建新增学生（追加到班级末尾；重名/非法英文名则整单失败）
+  // 5) 原子创建新增学生（按 newStudents 顺序追加到班级末尾；重名/非法英文名则整单失败）
+  const existingActive = activeStudentsOf(draft, plan.classId);
+  const appendBase = existingActive.length === 0 ? 0 : (existingActive[existingActive.length - 1] as Student).sortOrder;
   const keyToStudent = new Map<string, Student>();
   const newStudentIds: ID[] = [];
   for (const [key, def] of newKeyMap) {
@@ -243,7 +246,7 @@ export function importApply(
       ...(studentNo !== undefined ? { studentNo } : {}),
       petId,
       growth: 0,
-      sortOrder: Number.MAX_SAFE_INTEGER,
+      sortOrder: appendBase + newStudentIds.length + 1,
       active: true,
       createdAt: ctx.now,
       updatedAt: ctx.now,

@@ -1,0 +1,402 @@
+{
+  "file": "jingxue-l16.xlsx",
+  "sheet": "16",
+  "lessonNo": 16,
+  "lessonNoSource": "title",
+  "titleLessonNo": 16,
+  "sheetNameLessonNo": 16,
+  "lessonNoConflict": false,
+  "title": "Leon老师秋季 E4精学WX86 学情反馈表\nLesson16",
+  "headerRow": 2,
+  "projectRow": 4,
+  "dataStartRow": 6,
+  "nameColumn": "B",
+  "rightNameColumns": [
+    "R"
+  ],
+  "chineseNameColumn": "A",
+  "columns": [
+    {
+      "letter": "C",
+      "header": "出勤",
+      "policy": "attendance"
+    },
+    {
+      "letter": "D",
+      "header": "专注力",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "E",
+      "header": "互动",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "F",
+      "header": "坐姿",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "G",
+      "header": "纪律",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "H",
+      "header": "卫生",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "I",
+      "header": "单词默写",
+      "policy": "dictation_word"
+    },
+    {
+      "letter": "J",
+      "header": "不规则默写",
+      "policy": "dictation_irregular"
+    },
+    {
+      "letter": "K",
+      "header": "课文背诵\n（录像发群）",
+      "policy": "recitation"
+    },
+    {
+      "letter": "L",
+      "header": "词汇抄写\n4英1中",
+      "policy": "copy"
+    },
+    {
+      "letter": "M",
+      "header": "LIU\n综合练习册",
+      "policy": "practice"
+    },
+    {
+      "letter": "N",
+      "header": "IP\n小猴子练习册",
+      "policy": "practice"
+    },
+    {
+      "letter": "O",
+      "header": "Listening\n听力练习册",
+      "policy": "practice"
+    },
+    {
+      "letter": "P",
+      "header": "Grammar\n语法练习册",
+      "policy": "practice"
+    },
+    {
+      "letter": "Q",
+      "header": "每日口语打卡（4天达标，7天全勤）",
+      "policy": "oral_days"
+    }
+  ],
+  "visibleRows": [
+    {
+      "row": 6,
+      "student": "Ava",
+      "chineseName": "安然",
+      "effectsSummary": {
+        "PRACTICE_FULL": 3,
+        "ORAL_MISS": -1,
+        "RECITE_DONE": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 3
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        },
+        {
+          "key": "RECITE_DONE",
+          "ruleId": "rule.recite_done",
+          "name": "按时完成背诵",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 3
+    },
+    {
+      "row": 7,
+      "student": "Ben",
+      "chineseName": "贝宁",
+      "effectsSummary": {
+        "PRACTICE_FULL": 2,
+        "ORAL_PASS": 1,
+        "RECITE_DONE": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 2
+        },
+        {
+          "key": "ORAL_PASS",
+          "ruleId": "rule.oral_pass",
+          "name": "打卡达标",
+          "points": 1
+        },
+        {
+          "key": "RECITE_DONE",
+          "ruleId": "rule.recite_done",
+          "name": "按时完成背诵",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 4
+    },
+    {
+      "row": 8,
+      "student": "Cara",
+      "chineseName": "晨星",
+      "effectsSummary": {
+        "PRACTICE_FULL": 2,
+        "ORAL_PASS": 1,
+        "RECITE_DONE": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 2
+        },
+        {
+          "key": "ORAL_PASS",
+          "ruleId": "rule.oral_pass",
+          "name": "打卡达标",
+          "points": 1
+        },
+        {
+          "key": "RECITE_DONE",
+          "ruleId": "rule.recite_done",
+          "name": "按时完成背诵",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 4
+    },
+    {
+      "row": 9,
+      "student": "Drew",
+      "chineseName": "丁一",
+      "effectsSummary": {
+        "PRACTICE_FULL": 1,
+        "HOMEWORK_MISSING": -1,
+        "ORAL_MISS": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        }
+      ],
+      "requestedDelta": -1
+    },
+    {
+      "row": 10,
+      "student": "Fay",
+      "chineseName": "恩泽",
+      "effectsSummary": {
+        "PRACTICE_FULL": 1,
+        "WORD_FAIL": -1,
+        "IRREGULAR_FAIL": -1,
+        "HOMEWORK_MISSING": -3,
+        "ORAL_MISS": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        },
+        {
+          "key": "WORD_FAIL",
+          "ruleId": "rule.dict_word_fail",
+          "name": "单词默写不合格",
+          "points": -1
+        },
+        {
+          "key": "IRREGULAR_FAIL",
+          "ruleId": "rule.dict_irregular_fail",
+          "name": "不规则默写不合格",
+          "points": -1
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -3
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        }
+      ],
+      "requestedDelta": -5
+    },
+    {
+      "row": 12,
+      "student": "Hana",
+      "chineseName": "谷雨",
+      "effectsSummary": {
+        "PRACTICE_FULL": 1,
+        "HOMEWORK_MISSING": -1,
+        "ORAL_PASS": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        },
+        {
+          "key": "ORAL_PASS",
+          "ruleId": "rule.oral_pass",
+          "name": "打卡达标",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 1
+    },
+    {
+      "row": 14,
+      "student": "Jade",
+      "chineseName": "嘉木",
+      "effectsSummary": {
+        "PRACTICE_FULL": 2,
+        "HOMEWORK_MISSING": -1,
+        "ORAL_PASS": 1,
+        "RECITE_DONE": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 2
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        },
+        {
+          "key": "ORAL_PASS",
+          "ruleId": "rule.oral_pass",
+          "name": "打卡达标",
+          "points": 1
+        },
+        {
+          "key": "RECITE_DONE",
+          "ruleId": "rule.recite_done",
+          "name": "按时完成背诵",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 3
+    },
+    {
+      "row": 15,
+      "student": "Kai",
+      "chineseName": "可心",
+      "effectsSummary": {
+        "ORAL_FULL": 2,
+        "RECITE_DONE": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "ORAL_FULL",
+          "ruleId": "rule.oral_full",
+          "name": "打卡全勤",
+          "points": 2
+        },
+        {
+          "key": "RECITE_DONE",
+          "ruleId": "rule.recite_done",
+          "name": "按时完成背诵",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 3
+    },
+    {
+      "row": 16,
+      "student": "Lena",
+      "chineseName": "乐言",
+      "effectsSummary": {
+        "PRACTICE_FULL": 3,
+        "HOMEWORK_MISSING": -1,
+        "ORAL_MISS": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 3
+        },
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        },
+        {
+          "key": "ORAL_MISS",
+          "ruleId": "rule.oral_miss",
+          "name": "打卡未达标",
+          "points": -1
+        }
+      ],
+      "requestedDelta": 1
+    }
+  ],
+  "hiddenSkipped": [
+    "Gus",
+    "Ivan"
+  ],
+  "hiddenRows": [
+    11,
+    13
+  ],
+  "visibleCount": 9,
+  "hiddenCount": 2,
+  "visibleTotal": 13,
+  "warnings": []
+}

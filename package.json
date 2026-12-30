@@ -15,10 +15,14 @@
     "test": "npm run test -w @class-pets/core && npm run test -w @class-pets/web",
     "test:core": "npm run test -w @class-pets/core",
     "test:web": "npm run test -w @class-pets/web",
-    "preview": "npm run preview -w @class-pets/web",
+    "preview": "npm run preview -w @class-pets/web --",
     "lint": "npm run typecheck"
   },
   "engines": {
     "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

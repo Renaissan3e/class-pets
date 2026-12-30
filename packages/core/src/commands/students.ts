@@ -67,7 +67,13 @@ function normalizeStudentInput(input: StudentInput): { ok: true; value: NewStude
   };
 }
 
-function createStudent(draft: Snapshot, classId: ID, value: NewStudentDraft, ctx: CommandContext): Student {
+function createStudent(
+  draft: Snapshot,
+  classId: ID,
+  value: NewStudentDraft,
+  ctx: CommandContext,
+  sortOrder: number = Number.MAX_SAFE_INTEGER,
+): Student {
   const student: Student = {
     id: ctx.newId('stu'),
     classId,
@@ -76,13 +82,19 @@ function createStudent(draft: Snapshot, classId: ID, value: NewStudentDraft, ctx
     ...(value.studentNo !== undefined ? { studentNo: value.studentNo } : {}),
     petId: value.petId,
     growth: 0,
-    sortOrder: Number.MAX_SAFE_INTEGER,
+    sortOrder,
     active: true,
     createdAt: ctx.now,
     updatedAt: ctx.now,
   };
   draft.students.push(student);
   return student;
+}
+
+/** 追加到某班末尾时的起始排序号（在读学生当前最大 sortOrder；空班为 0） */
+function appendSortOrderBase(draft: Snapshot, classId: ID): number {
+  const active = activeStudentsOf(draft, classId);
+  return active.length === 0 ? 0 : (active[active.length - 1] as Student).sortOrder;
 }
 
 export function studentAdd(
@@ -139,11 +151,13 @@ export function studentBulkAdd(
     return fail('INVALID', `批量添加失败：${preview}${more}`);
   }
 
+  // 按粘贴顺序追加到末尾（显式分配递增 sortOrder，避免同一时间戳下按随机 id 排序）
+  const base = appendSortOrderBase(draft, cmd.classId);
   const studentIds: ID[] = [];
-  for (const value of values) {
-    const student = createStudent(draft, cmd.classId, value, ctx);
+  values.forEach((value, index) => {
+    const student = createStudent(draft, cmd.classId, value, ctx, base + index + 1);
     studentIds.push(student.id);
-  }
+  });
   renumberClassStudents(draft, cmd.classId);
   return ok({ studentIds });
 }

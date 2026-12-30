@@ -57,7 +57,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
         <div className="cp-sidebar-footer">
           <strong style={{ color: 'var(--cp-text)' }}>数据只保存在本机浏览器</strong>
-          <span>快照 + 批次记账 + 本机备份（最近 10 份）。云同步与 PWA 后续接入。</span>
+          <span>快照 + 批次记账 + 本机备份（最近 10 份）。可安装为 PWA 离线使用；云同步后续接入。</span>
         </div>
       </aside>
 

@@ -1,166 +1,210 @@
 /**
- * 总览页（/）：本地版说明 + 实时统计 + 演示数据入口 + 班级成长榜 + 快捷入口。
- * 所有数据都来自 store.snapshot（IndexedDB 中的本地快照）；演示数据通过标准命令写入。
+ * 总览页（/）：
+ *  - 当前学期名、当前班 / 全部班统计（班级数 / 学生数 / 成长值合计 / 平均 / 满级人数）；
+ *  - 班级卡片（人数、平均成长值、合计、满级人数；可设为当前班 / 直接去加减分）；
+ *  - 快捷入口（加减分操作台、反馈表导入、打开大屏、评价历史、新学期）；
+ *  - 最近批次（最新 5 条，含有效 / 已撤回 / 已更正，显示标题、时间与合计变化）；
+ *  - 无班级时显示首次引导（创建班级 → 添加学生 → 开始计分，并保留「载入演示数据」）。
+ * 所有数据来自 store.snapshot；演示数据通过标准命令写入，不绕过 store / IndexedDB 事务。
  */
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowRight,
+  CalendarPlus,
   CheckCircle2,
   Database,
   FileSpreadsheet,
+  FolderPlus,
   History,
   ListChecks,
   MonitorPlay,
   Rocket,
   ShieldCheck,
   Sparkles,
-  Table2,
+  TrendingUp,
+  UserPlus,
   Users,
   X,
+  type LucideIcon,
 } from 'lucide-react';
-import {
-  RULE_IDS,
-  levelProgress,
-  type ClassData,
-  type Command,
-  type ScoreData,
-  type StudentBulkAddData,
-} from '@class-pets/core';
+import { levelOf } from '@class-pets/core';
 import { useToast } from '../../components/ToastProvider';
+import { formatDateTime, signedText } from '../../lib/format';
 import { useAppStore } from '../../store/appStore';
-import { activeClasses } from '../../store/selectors';
+import {
+  activeClasses,
+  activeStudents,
+  classSummary,
+  resolveCurrentClassId,
+  sortedBatches,
+} from '../../store/selectors';
+import { DEMO_CLASS_NAME, DEMO_ROSTER, ensureDemoClass } from '../demo/demoClass';
+import { loadPetPack } from '../pets/petsPack';
+import { batchKindLabel, batchStatusLabel } from '../settings/exporters';
+import './overview.css';
 
-interface DemoStudent {
-  englishName: string;
-  chineseName: string;
-  petId: string;
-}
-
-const DEMO_CLASS_NAME = 'E4 睿学WX7（演示）';
-
-const DEMO_ROSTER: DemoStudent[] = [
-  { englishName: 'Ada', chineseName: '小艾', petId: 'llama' },
-  { englishName: 'Alex', chineseName: '小杰', petId: 'panda' },
-  { englishName: 'Alice', chineseName: '小莉', petId: 'silver-cat' },
-  { englishName: 'Andy', chineseName: '小安', petId: 'koel-duck' },
-  { englishName: 'Elsa', chineseName: '小艾莎', petId: 'border-collie' },
-  { englishName: 'Cindy', chineseName: '小欣', petId: 'westie' },
-];
-
-const QUICK_LINKS = [
+const QUICK_LINKS: { to: string; icon: LucideIcon; title: string; desc: string }[] = [
   { to: '/score', icon: Sparkles, title: '加减分操作台', desc: '选学生 → 点规则，生成可撤销的手动批次' },
   { to: '/import', icon: FileSpreadsheet, title: '反馈表导入', desc: '上传单课 .xlsx，自动识别列策略并计分' },
-  { to: '/board', icon: MonitorPlay, title: '课堂大屏', desc: '只读宠物卡片墙，8 阶段成长展示' },
+  { to: '/board', icon: MonitorPlay, title: '打开大屏', desc: '只读宠物卡片墙，8 阶段成长展示' },
   { to: '/history', icon: History, title: '评价历史', desc: '按批次查看明细、来源与整批撤回' },
+  { to: '/archives', icon: CalendarPlus, title: '新学期 / 归档', desc: '一键归档旧学期、成长值清零，保留宠物与规则' },
 ];
+
+const KIND_BADGE: Record<string, string> = {
+  manual: 'cp-badge cp-badge-primary',
+  import: 'cp-badge cp-badge-info',
+  correction: 'cp-badge cp-badge-warning',
+};
+
+const STATUS_BADGE: Record<string, string> = {
+  active: 'cp-badge cp-badge-success',
+  undone: 'cp-badge cp-badge-neutral',
+  superseded: 'cp-badge cp-badge-warning',
+};
 
 export default function OverviewPage() {
   const snapshot = useAppStore((state) => state.snapshot);
   const persistence = useAppStore((state) => state.persistence);
   const lastError = useAppStore((state) => state.lastError);
   const clearError = useAppStore((state) => state.clearError);
-  const dispatch = useAppStore((state) => state.dispatch);
+  const devicePrefs = useAppStore((state) => state.devicePrefs);
+  const updatePrefs = useAppStore((state) => state.updatePrefs);
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [loadingDemo, setLoadingDemo] = useState(false);
 
   const view = useMemo(() => {
-    if (snapshot === null) {
-      return {
-        classes: [],
-        activeStudentCount: 0,
-        activeBatchCount: 0,
-        activeRuleCount: 0,
-        totalRuleCount: 0,
-        ranked: [] as {
-          id: string;
-          englishName: string;
-          chineseName?: string;
-          petId: string;
-          growth: number;
-          className: string;
-          level: number;
-          percent: number;
-          remaining: number;
-          isMax: boolean;
-        }[],
-      };
-    }
+    if (snapshot === null) return null;
     const classes = activeClasses(snapshot);
-    const classNames = new Map<string, string>();
-    for (const item of snapshot.classes) classNames.set(item.id, item.name);
+    const currentClassId = resolveCurrentClassId(snapshot, devicePrefs);
     const thresholds = snapshot.settings.levelThresholds;
-    const ranked = snapshot.students
-      .filter((student) => student.active)
-      .map((student) => {
-        const progress = levelProgress(student.growth, thresholds);
+    const maxThreshold = thresholds[thresholds.length - 1] ?? 46;
+    const maxLevel = thresholds.length;
+
+    const classCards = classes.map((item) => {
+      const summary = classSummary(snapshot, item.id);
+      return {
+        id: item.id,
+        name: item.name,
+        studentCount: summary.studentCount,
+        totalGrowth: summary.totalGrowth,
+        averageGrowth: summary.averageGrowth,
+        maxLevelCount: summary.maxLevelCount,
+        isCurrent: item.id === currentClassId,
+      };
+    });
+
+    const allStudents = classes.flatMap((item) => activeStudents(snapshot, item.id));
+    const totalStudents = allStudents.length;
+    const totalGrowth = allStudents.reduce((sum, student) => sum + student.growth, 0);
+    const averageGrowth = totalStudents === 0 ? 0 : Math.round((totalGrowth / totalStudents) * 10) / 10;
+    const maxLevelCount = allStudents.filter((student) => levelOf(student.growth, thresholds) === maxLevel).length;
+    const currentCard = classCards.find((card) => card.isCurrent) ?? null;
+    const activeBatchCount = snapshot.batches.filter((batch) => batch.status === 'active').length;
+
+    const classNames = new Map(snapshot.classes.map((item) => [item.id, item.name] as const));
+    const recentBatches = sortedBatches(snapshot)
+      .slice(0, 5)
+      .map((batch) => {
+        let requested = 0;
+        let applied = 0;
+        for (const row of batch.students) {
+          requested += row.requestedDelta;
+          applied += row.appliedDelta;
+        }
         return {
-          id: student.id,
-          englishName: student.englishName,
-          ...(student.chineseName !== undefined ? { chineseName: student.chineseName } : {}),
-          petId: student.petId,
-          growth: student.growth,
-          className: classNames.get(student.classId) ?? '未知班级',
-          sortOrder: student.sortOrder,
-          level: progress.level,
-          percent: progress.percent,
-          remaining: progress.remaining,
-          isMax: progress.isMax,
+          id: batch.id,
+          title: batch.title,
+          kind: batch.kind,
+          status: batch.status,
+          createdAt: batch.createdAt,
+          className: classNames.get(batch.classId) ?? '未知班级',
+          studentCount: batch.students.length,
+          requested,
+          applied,
         };
-      })
-      .sort((a, b) => b.growth - a.growth || a.sortOrder - b.sortOrder || a.englishName.localeCompare(b.englishName));
+      });
+
     return {
-      classes,
-      activeStudentCount: ranked.length,
-      activeBatchCount: snapshot.batches.filter((batch) => batch.status === 'active').length,
+      termName: snapshot.term.name,
+      termStartedAt: snapshot.term.startedAt,
+      classes: classCards,
+      currentCard,
+      totalStudents,
+      totalGrowth,
+      averageGrowth,
+      maxLevelCount,
+      maxThreshold,
+      maxLevel,
+      activeBatchCount,
+      totalBatchCount: snapshot.batches.length,
+      archivedClassCount: snapshot.classes.filter((item) => item.archived === true).length,
       activeRuleCount: snapshot.rules.filter((rule) => !rule.archived).length,
       totalRuleCount: snapshot.rules.length,
-      ranked,
+      recentBatches,
     };
-  }, [snapshot]);
+  }, [snapshot, devicePrefs]);
 
-  const maxThreshold = snapshot ? snapshot.settings.levelThresholds[snapshot.settings.levelThresholds.length - 1] : 46;
-  const isEmpty = view.classes.length === 0 && view.activeStudentCount === 0;
+  if (snapshot === null || view === null) {
+    return (
+      <div className="cp-card cp-empty">
+        <h3>正在载入总览…</h3>
+        <p>请稍候，本机数据载入后会自动显示。</p>
+      </div>
+    );
+  }
+
+  const isEmpty = view.classes.length === 0;
 
   async function loadDemoData(): Promise<void> {
     setLoadingDemo(true);
     try {
-      const classResult = await dispatch<ClassData>({ type: 'class.add', name: DEMO_CLASS_NAME });
-      if (!classResult.ok) throw new Error(classResult.message);
-      const classId = classResult.data.classId;
-
-      const bulkResult = await dispatch<StudentBulkAddData>({
-        type: 'student.bulkAdd',
-        classId,
-        items: DEMO_ROSTER,
-      });
-      if (!bulkResult.ok) throw new Error(bulkResult.message);
-      // 顺序：Ada, Alex, Alice, Andy, Elsa, Cindy
-      const [ada, alex, , , elsa, cindy] = bulkResult.data.studentIds;
-      const everyone = bulkResult.data.studentIds;
-
-      const steps: Command[] = [
-        { type: 'score.manual', ruleId: RULE_IDS.oralPass, studentIds: everyone },
-        { type: 'score.manual', ruleId: RULE_IDS.reciteDone, studentIds: [ada, alex, elsa] },
-        { type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] },
-        { type: 'score.manual', ruleId: RULE_IDS.late, studentIds: [cindy] },
-      ];
-      for (const step of steps) {
-        const scored = await dispatch<ScoreData>(step);
-        if (!scored.ok) throw new Error(scored.message);
+      // 用素材包里的真实宠物 id 循环分配；素材包加载失败时 ensureDemoClass 回退到内置兜底池
+      let petIds: string[] = [];
+      try {
+        const pack = await loadPetPack();
+        petIds = pack.pets.map((pet) => pet.id);
+      } catch {
+        petIds = [];
       }
-
-      showToast({ message: `演示数据已载入：1 个班级 · ${everyone.length} 名学生 · ${steps.length} 个批次`, tone: 'success' });
+      const result = await ensureDemoClass(petIds);
+      if (!result.ok) throw new Error(result.message ?? '创建演示班级失败');
+      const total = result.totalStudentCount ?? DEMO_ROSTER.length;
+      const added = result.addedStudentCount ?? 0;
+      showToast({
+        message: result.createdClass
+          ? `演示班级「${DEMO_CLASS_NAME}」已创建：${total} 名假名学生（已设为当前班）。可前往「反馈表导入」上传 ruixue-l16-single.xlsx 体验导入（黄金合计 +19），或直接去加减分 / 大屏。`
+          : added > 0
+            ? `演示班级「${DEMO_CLASS_NAME}」已存在，已补齐 ${added} 名学生（共 ${total} 人）并设为当前班；可直接导入 ruixue-l16-single.xlsx。`
+            : `演示班级「${DEMO_CLASS_NAME}」已存在（${total} 名学生），已设为当前班；可直接导入 ruixue-l16-single.xlsx 或去加减分 / 大屏。`,
+        tone: 'success',
+        durationMs: 5200,
+      });
     } catch (error) {
-      showToast({ message: `载入演示数据失败：${error instanceof Error ? error.message : String(error)}`, tone: 'error' });
+      showToast({
+        message: `载入演示数据失败：${error instanceof Error ? error.message : String(error)}`,
+        tone: 'error',
+      });
     } finally {
       setLoadingDemo(false);
     }
   }
 
+  async function selectClass(classId: string, name: string): Promise<void> {
+    await updatePrefs({ currentClassId: classId });
+    showToast({ message: `当前班已切换为「${name}」`, tone: 'info', durationMs: 2200 });
+  }
+
+  async function goScore(classId: string): Promise<void> {
+    await updatePrefs({ currentClassId: classId });
+    navigate('/score');
+  }
+
   return (
-    <>
+    <div className="cp-ov-page">
       {lastError ? (
         <div className="cp-banner cp-banner-danger" role="alert">
           <AlertTriangle size={18} aria-hidden="true" />
@@ -187,8 +231,8 @@ export default function OverviewPage() {
           </span>
           <h2>把每一次加减分，都变成宠物的成长</h2>
           <p>
-            班级宠物面向英语老师自用：自定义加减分规则、复制出来的单课反馈表一键导入、8 级成长曲线、8 阶段宠物素材，
-            每学期一键归档并保留学生的宠物选择。当前版本先把本地数据与核心计分跑通，数据只保存在这台设备的浏览器里。
+            当前学期「{view.termName}」：自定义加减分规则、复制出来的单课反馈表一键导入、8 级成长曲线与 8 阶段宠物素材，
+            每学期一键归档并保留学生的宠物选择。数据只保存在这台设备的浏览器里。
           </p>
           <div className="cp-hero-actions">
             <Link to="/score" className="cp-btn cp-btn-primary">
@@ -209,26 +253,34 @@ export default function OverviewPage() {
         <div className="cp-hero-panel">
           <span className="cp-hero-panel-title">当前运行状态</span>
           <div className="cp-hero-fact">
+            <CalendarPlus size={16} aria-hidden="true" />
+            <span>
+              当前学期：{view.termName}（开始于 {view.termStartedAt}）
+            </span>
+          </div>
+          <div className="cp-hero-fact">
             <Database size={16} aria-hidden="true" />
             <span>
               {persistence === 'indexeddb'
                 ? 'IndexedDB 持久化已启用：快照、同步元数据、设备偏好与最近 10 份本机备份都在本机。'
-                : '未检测到 IndexedDB：当前为仅内存模式。'}
+                : '未检测到 IndexedDB：当前为仅内存模式，刷新后数据会丢失。'}
             </span>
           </div>
           <div className="cp-hero-fact">
             <ShieldCheck size={16} aria-hidden="true" />
-            <span>云同步（Worker + 坚果云 WebDAV）尚未配置；本地版不联网、不上传学生数据。</span>
+            <span>云同步（Worker + 坚果云 WebDAV）尚未配置：本地版不联网、不上传学生数据。</span>
           </div>
           <div className="cp-hero-fact">
-            <Table2 size={16} aria-hidden="true" />
+            <TrendingUp size={16} aria-hidden="true" />
             <span>
-              成长曲线：8 级 · 满级 {maxThreshold}；宠物每级一张图（Lv.1–Lv.8 共 8 阶段），扣分可降级、最低 0。
+              成长曲线：8 级 · 满级 {view.maxThreshold}；宠物每级一张图（Lv.1–Lv.8 共 8 阶段），扣分可降级、最低 0。
             </span>
           </div>
           <div className="cp-hero-fact">
             <ListChecks size={16} aria-hidden="true" />
-            <span>默认 15 条规则（学习 / 行为 / 健康），批次记账、按 appliedDelta 精确撤回。</span>
+            <span>
+              规则库：启用 {view.activeRuleCount} / {view.totalRuleCount} 条（学习 / 行为 / 健康），自动导入按固定 id 匹配。
+            </span>
           </div>
         </div>
       </section>
@@ -236,111 +288,182 @@ export default function OverviewPage() {
       <section className="cp-stat-grid" aria-label="当前学期统计">
         <div className="cp-stat">
           <span className="cp-stat-label">当前学期</span>
-          <span className="cp-stat-value" style={{ fontSize: 20, lineHeight: 1.6 }}>
-            {snapshot?.term.name ?? '—'}
+          <span className="cp-stat-value cp-ov-stat-text">{view.termName}</span>
+          <span className="cp-stat-hint">
+            开始于 {view.termStartedAt} · 本学期 {view.totalBatchCount} 个批次（有效 {view.activeBatchCount} 个）
           </span>
-          <span className="cp-stat-hint">开始于 {snapshot?.term.startedAt ?? '—'}</span>
         </div>
         <div className="cp-stat">
           <span className="cp-stat-label">班级 / 在读学生</span>
           <span className="cp-stat-value">
-            {view.classes.length} <span style={{ fontSize: 16, color: 'var(--cp-text-muted)' }}>/</span>{' '}
-            {view.activeStudentCount}
+            {view.classes.length} <span className="cp-ov-stat-sep">/</span> {view.totalStudents}
           </span>
-          <span className="cp-stat-hint">已归档班级 {snapshot ? snapshot.classes.filter((item) => item.archived === true).length : 0} 个</span>
-        </div>
-        <div className="cp-stat">
-          <span className="cp-stat-label">生效中的批次</span>
-          <span className="cp-stat-value">{view.activeBatchCount}</span>
           <span className="cp-stat-hint">
-            共 {snapshot?.batches.length ?? 0} 个批次（含已撤回 / 已更正）
+            当前班：{view.currentCard ? `${view.currentCard.name}（${view.currentCard.studentCount} 人）` : '未选择'}
+            {view.archivedClassCount > 0 ? ` · 已归档班级 ${view.archivedClassCount} 个` : ''}
           </span>
         </div>
         <div className="cp-stat">
-          <span className="cp-stat-label">启用规则</span>
-          <span className="cp-stat-value">
-            {view.activeRuleCount} <span style={{ fontSize: 16, color: 'var(--cp-text-muted)' }}>/ {view.totalRuleCount}</span>
+          <span className="cp-stat-label">成长值合计（在读学生）</span>
+          <span className="cp-stat-value">{view.totalGrowth}</span>
+          <span className="cp-stat-hint">
+            全部班平均 {view.averageGrowth} / 人
+            {view.currentCard
+              ? ` · 当前班合计 ${view.currentCard.totalGrowth}（平均 ${view.currentCard.averageGrowth}）`
+              : ''}
           </span>
-          <span className="cp-stat-hint">自动导入按固定 id 匹配，改名不影响</span>
+        </div>
+        <div className="cp-stat">
+          <span className="cp-stat-label">满级人数（Lv.{view.maxLevel} · 成长值 ≥ {view.maxThreshold}）</span>
+          <span className="cp-stat-value">{view.maxLevelCount}</span>
+          <span className="cp-stat-hint">
+            全部班 {view.maxLevelCount} / {view.totalStudents} 人
+            {view.currentCard ? ` · 当前班 ${view.currentCard.maxLevelCount} / ${view.currentCard.studentCount} 人` : ''}
+          </span>
         </div>
       </section>
 
       {isEmpty ? (
-        <section className="cp-card cp-empty" aria-label="开始使用">
-          <div className="cp-empty-icon">
-            <Users size={30} aria-hidden="true" />
+        <section className="cp-card cp-ov-onboarding" aria-label="首次使用引导">
+          <div className="cp-ov-onboarding-head">
+            <span className="cp-ov-onboarding-icon" aria-hidden="true">
+              <Rocket size={26} />
+            </span>
+            <div>
+              <h3>欢迎使用班级宠物 · 三步开始</h3>
+              <p>还没有班级。先创建班级并添加学生，之后就能在加减分操作台手动计分，或用反馈表导入整班计分。</p>
+            </div>
           </div>
-          <h3>还没有班级，先试试演示数据？</h3>
-          <p>
-            点击「载入演示数据」会创建 1 个演示班级「{DEMO_CLASS_NAME}」、6 名学生（附 8 阶段宠物）并写入 4 条示例加减分批次。
-            所有写入都走正式命令与 IndexedDB 事务，数据只保存在本机浏览器。之后可在「班级与学生」中自行创建真实班级（下一阶段开放界面）。
-          </p>
-          <div className="cp-empty-actions">
-            <button type="button" className="cp-btn cp-btn-primary" onClick={() => void loadDemoData()} disabled={loadingDemo}>
-              <Sparkles size={17} aria-hidden="true" />
-              {loadingDemo ? '正在写入演示数据…' : '载入演示数据'}
+
+          <ol className="cp-ov-steps">
+            <li>
+              <span className="cp-ov-step-num">1</span>
+              <div className="cp-ov-step-body">
+                <strong>创建班级</strong>
+                <span>前往「班级与学生」新建班级（例如 E4睿学WX7）。</span>
+              </div>
+              <Link to="/classes" className="cp-btn cp-btn-primary cp-btn-sm">
+                <FolderPlus size={15} aria-hidden="true" />
+                去创建班级
+              </Link>
+            </li>
+            <li>
+              <span className="cp-ov-step-num">2</span>
+              <div className="cp-ov-step-body">
+                <strong>添加学生</strong>
+                <span>单个添加或批量粘贴英文名 / 中文名 / 学号，并为学生选择宠物。</span>
+              </div>
+              <Link to="/classes" className="cp-btn cp-btn-secondary cp-btn-sm">
+                <UserPlus size={15} aria-hidden="true" />
+                添加学生
+              </Link>
+            </li>
+            <li>
+              <span className="cp-ov-step-num">3</span>
+              <div className="cp-ov-step-body">
+                <strong>开始计分</strong>
+                <span>在加减分操作台选学生、点规则，或导入反馈表一次完成全班计分。</span>
+              </div>
+              <Link to="/score" className="cp-btn cp-btn-secondary cp-btn-sm">
+                <Sparkles size={15} aria-hidden="true" />
+                去加减分
+              </Link>
+            </li>
+          </ol>
+
+          <div className="cp-ov-demo">
+            <div>
+              <strong>想先看看效果？载入演示数据</strong>
+              <span>
+                创建 1 个演示班级「{DEMO_CLASS_NAME}」和 {DEMO_ROSTER.length} 名假名学生（与 fixtures 的
+                ruixue-l16-single.xlsx 名单一致，附 8 阶段宠物；不预置分数，导入该表后黄金合计 +19，隐藏行 Hana / Lena 不计分）。
+                与「反馈表导入」页的演示入口是同一个班级，已存在时自动复用；所有写入都走正式命令与 IndexedDB 事务，数据只保存在本机浏览器。
+              </span>
+            </div>
+            <button type="button" className="cp-btn cp-btn-secondary" onClick={() => void loadDemoData()} disabled={loadingDemo}>
+              <Sparkles size={16} aria-hidden="true" />
+              {loadingDemo ? '正在创建演示班级…' : '载入演示数据'}
             </button>
-            <Link to="/classes" className="cp-btn cp-btn-secondary">
-              查看班级与学生
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
           </div>
         </section>
       ) : (
-        <section className="cp-section" aria-label="成长榜">
+        <section className="cp-section" aria-label="班级概览">
           <div className="cp-section-head">
-            <h3>成长榜</h3>
+            <h3>班级概览</h3>
             <Link to="/classes" className="cp-btn cp-btn-ghost cp-btn-sm">
-              班级与学生
+              <Users size={15} aria-hidden="true" />
+              管理班级与学生
               <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
-          <div className="cp-card" style={{ padding: 'var(--cp-space-4)' }}>
-            {view.ranked.length === 0 ? (
-              <p style={{ padding: 'var(--cp-space-4)', color: 'var(--cp-text-secondary)' }}>
-                还没有在读学生。前往「班级与学生」添加，或在空班级中重新载入演示数据。
-              </p>
-            ) : (
-              <div className="cp-list">
-                {view.ranked.slice(0, 10).map((student, index) => (
-                  <div className="cp-list-row" key={student.id} style={{ border: 'none', background: index % 2 === 0 ? 'var(--cp-primary-softer)' : 'transparent' }}>
-                    <span className={`cp-rank${index < 3 ? ' is-top' : ''}`}>{index + 1}</span>
-                    <div style={{ flex: '0 0 168px', minWidth: 0 }}>
-                      <div className="cp-list-row-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {student.englishName}
-                        {student.chineseName ? (
-                          <span style={{ color: 'var(--cp-text-muted)', fontWeight: 500, marginLeft: 6, fontSize: 12.5 }}>
-                            {student.chineseName}
-                          </span>
-                        ) : null}
-                      </div>
-                      <div className="cp-list-row-sub">
-                        {student.className} · 宠物 {student.petId}
-                      </div>
+          <div className="cp-ov-class-grid">
+            {view.classes.map((card) => {
+              const percent =
+                view.maxThreshold > 0
+                  ? Math.max(0, Math.min(100, Math.round((card.averageGrowth / view.maxThreshold) * 100)))
+                  : 0;
+              return (
+                <article key={card.id} className={`cp-ov-class-card${card.isCurrent ? ' is-current' : ''}`}>
+                  <header className="cp-ov-class-head">
+                    <h4>{card.name}</h4>
+                    {card.isCurrent ? <span className="cp-badge cp-badge-primary">当前班</span> : null}
+                  </header>
+                  <div className="cp-ov-class-stats">
+                    <div>
+                      <span>人数</span>
+                      <strong className="cp-num">{card.studentCount}</strong>
                     </div>
-                    <div style={{ flex: '1 1 160px', display: 'flex', alignItems: 'center', gap: 12, minWidth: 120 }}>
-                      <span className="cp-badge cp-badge-primary">Lv.{student.level}</span>
-                      <div
-                        className="cp-progress"
-                        role="progressbar"
-                        aria-label={`${student.englishName} 本级进度`}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={student.percent}
-                      >
-                        <div className="cp-progress-bar" style={{ width: `${student.percent}%` }} />
-                      </div>
-                      <span style={{ fontSize: 12, color: 'var(--cp-text-muted)', whiteSpace: 'nowrap' }}>
-                        {student.isMax ? '已满级' : `差 ${student.remaining} 升级`}
-                      </span>
+                    <div>
+                      <span>平均成长值</span>
+                      <strong className="cp-num">{card.averageGrowth}</strong>
                     </div>
-                    <span className={`cp-growth-pill${student.growth === 0 ? ' is-zero' : ''}`} title="当前成长值">
-                      {student.growth}
+                    <div>
+                      <span>成长值合计</span>
+                      <strong className="cp-num">{card.totalGrowth}</strong>
+                    </div>
+                    <div>
+                      <span>满级人数</span>
+                      <strong className="cp-num">{card.maxLevelCount}</strong>
+                    </div>
+                  </div>
+                  <div className="cp-ov-class-progress">
+                    <div
+                      className="cp-progress"
+                      role="progressbar"
+                      aria-label={`${card.name} 平均成长值进度`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={percent}
+                    >
+                      <div className="cp-progress-bar" style={{ width: `${percent}%` }} />
+                    </div>
+                    <span className="cp-ov-class-progress-text">
+                      平均 {card.averageGrowth} / 满级 {view.maxThreshold}
                     </span>
                   </div>
-                ))}
-              </div>
-            )}
+                  <footer className="cp-ov-class-actions">
+                    {card.isCurrent ? (
+                      <span className="cp-ov-current-tag">
+                        <CheckCircle2 size={14} aria-hidden="true" />
+                        当前班
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="cp-btn cp-btn-secondary cp-btn-sm"
+                        onClick={() => void selectClass(card.id, card.name)}
+                      >
+                        设为当前班
+                      </button>
+                    )}
+                    <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => void goScore(card.id)}>
+                      <Sparkles size={14} aria-hidden="true" />
+                      去加减分
+                    </button>
+                  </footer>
+                </article>
+              );
+            })}
           </div>
         </section>
       )}
@@ -348,9 +471,8 @@ export default function OverviewPage() {
       <section className="cp-section" aria-label="快捷入口">
         <div className="cp-section-head">
           <h3>快捷入口</h3>
-          <span className="cp-badge cp-badge-neutral">路由已就绪 · 业务页面下一阶段接入</span>
         </div>
-        <div className="cp-quick-grid">
+        <div className="cp-ov-quick-grid">
           {QUICK_LINKS.map((item) => (
             <Link key={item.to} to={item.to} className="cp-quick">
               <span className="cp-quick-icon">
@@ -363,13 +485,58 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      <section className="cp-banner cp-banner-info" aria-label="阶段说明">
-        <CheckCircle2 size={18} aria-hidden="true" />
-        <span>
-          本阶段已交付：npm workspaces 脚手架、纯函数核心（计分策略 / 命令 / 撤回 / 更正 / 新学期 / 同步决策，140+ 单测）、
-          Dexie 数据层与事务写路径（多标签页广播）、HashRouter 布局与占位路由。业务页面、反馈表解析与同步引擎将在后续阶段接入。
-        </span>
+      <section className="cp-section" aria-label="最近批次">
+        <div className="cp-section-head">
+          <h3>最近批次</h3>
+          <Link to="/history" className="cp-btn cp-btn-ghost cp-btn-sm">
+            查看全部评价历史
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+        {view.recentBatches.length === 0 ? (
+          <div className="cp-card cp-ov-recent-empty">
+            <History size={22} aria-hidden="true" />
+            <div>
+              <strong>还没有评价批次</strong>
+              <p>
+                去
+                <Link to="/score"> 加减分操作台 </Link>
+                给一位学生点一条规则，或到
+                <Link to="/import"> 反馈表导入 </Link>
+                上传单课表，第一条批次记录会出现在这里。
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="cp-card cp-ov-recent-card">
+            <div className="cp-ov-recent-list">
+              {view.recentBatches.map((batch) => (
+                <div key={batch.id} className={`cp-ov-recent-row${batch.status !== 'active' ? ' is-inactive' : ''}`}>
+                  <span className={KIND_BADGE[batch.kind] ?? 'cp-badge cp-badge-neutral'}>{batchKindLabel(batch.kind)}</span>
+                  <div className="cp-ov-recent-main">
+                    <strong>{batch.title}</strong>
+                    <span>
+                      {batch.className} · {formatDateTime(batch.createdAt)} · {batch.studentCount} 人
+                    </span>
+                  </div>
+                  <div className="cp-ov-recent-delta">
+                    <span
+                      className={`cp-ov-delta${batch.applied > 0 ? ' is-plus' : batch.applied < 0 ? ' is-minus' : ''}`}
+                      title="实际变化合计（考虑 0 下限截断）"
+                    >
+                      {signedText(batch.applied)}
+                    </span>
+                    {batch.requested !== batch.applied ? <em>请求 {signedText(batch.requested)}</em> : null}
+                  </div>
+                  <span className={STATUS_BADGE[batch.status] ?? 'cp-badge cp-badge-neutral'}>
+                    {batchStatusLabel(batch.status)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
-    </>
+    </div>
   );
 }

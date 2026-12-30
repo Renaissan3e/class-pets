@@ -1,0 +1,297 @@
+{
+  "file": "haoxue-l1.xlsx",
+  "sheet": "1",
+  "lessonNo": 1,
+  "lessonNoSource": "title",
+  "titleLessonNo": 1,
+  "sheetNameLessonNo": 1,
+  "lessonNoConflict": false,
+  "title": "Leon老师秋季 E4好学WX5 学情反馈表\nLesson1",
+  "headerRow": 2,
+  "projectRow": 4,
+  "dataStartRow": 6,
+  "nameColumn": "C",
+  "rightNameColumns": [],
+  "chineseNameColumn": "A",
+  "columns": [
+    {
+      "letter": "D",
+      "header": "出勤",
+      "policy": "attendance"
+    },
+    {
+      "letter": "E",
+      "header": "专注力",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "F",
+      "header": "互动",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "G",
+      "header": "坐姿",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "H",
+      "header": "纪律",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "I",
+      "header": "卫生",
+      "policy": "classroom_record"
+    },
+    {
+      "letter": "J",
+      "header": "单词默写",
+      "policy": "dictation_word"
+    },
+    {
+      "letter": "K",
+      "header": "课文背诵\n（录像发群）",
+      "policy": "recitation"
+    },
+    {
+      "letter": "L",
+      "header": "词汇抄写\n4英1中",
+      "policy": "copy"
+    },
+    {
+      "letter": "M",
+      "header": "IP\n小猴子练习册",
+      "policy": "practice"
+    },
+    {
+      "letter": "N",
+      "header": "Listening\n听力练习册",
+      "policy": "practice"
+    },
+    {
+      "letter": "O",
+      "header": "Grammar\n语法练习册",
+      "policy": "practice"
+    },
+    {
+      "letter": "P",
+      "header": "每日口语打卡（4天达标，7天全勤）",
+      "policy": "oral_days"
+    }
+  ],
+  "visibleRows": [
+    {
+      "row": 6,
+      "student": "Ava",
+      "chineseName": "安然",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 7,
+      "student": "Gina",
+      "chineseName": "予安",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 8,
+      "student": "Drew",
+      "chineseName": "丁一",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 9,
+      "student": "Fay",
+      "chineseName": "恩泽",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 10,
+      "student": "Gus",
+      "chineseName": "方舟",
+      "effectsSummary": {
+        "HOMEWORK_MISSING": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        }
+      ],
+      "requestedDelta": -1
+    },
+    {
+      "row": 11,
+      "student": "Maya",
+      "chineseName": "语桐",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 12,
+      "student": "Kira",
+      "chineseName": "诗涵",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 13,
+      "student": "Ivan",
+      "chineseName": "涵月",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 14,
+      "student": "Jade",
+      "chineseName": "嘉木",
+      "effectsSummary": {
+        "HOMEWORK_MISSING": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        }
+      ],
+      "requestedDelta": -1
+    },
+    {
+      "row": 15,
+      "student": "Yuri",
+      "chineseName": "书瑶",
+      "effectsSummary": {
+        "PRACTICE_FULL": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 1
+    },
+    {
+      "row": 16,
+      "student": "Kai",
+      "chineseName": "可心",
+      "effectsSummary": {
+        "HOMEWORK_MISSING": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        }
+      ],
+      "requestedDelta": -1
+    },
+    {
+      "row": 17,
+      "student": "Lena",
+      "chineseName": "乐言",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 18,
+      "student": "Hugo",
+      "chineseName": "念慈",
+      "effectsSummary": {
+        "PRACTICE_FULL": 1
+      },
+      "ruleTotals": [
+        {
+          "key": "PRACTICE_FULL",
+          "ruleId": "rule.practice_full",
+          "name": "练习满分",
+          "points": 1
+        }
+      ],
+      "requestedDelta": 1
+    },
+    {
+      "row": 19,
+      "student": "Uma",
+      "chineseName": "知夏",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 20,
+      "student": "Bella",
+      "chineseName": "南乔",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 21,
+      "student": "Milo",
+      "chineseName": "明轩",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 22,
+      "student": "Nora",
+      "chineseName": "宁远",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 23,
+      "student": "Finn",
+      "chineseName": "初晴",
+      "effectsSummary": {},
+      "ruleTotals": [],
+      "requestedDelta": 0
+    },
+    {
+      "row": 24,
+      "student": "Owen",
+      "chineseName": "平川",
+      "effectsSummary": {
+        "HOMEWORK_MISSING": -1
+      },
+      "ruleTotals": [
+        {
+          "key": "HOMEWORK_MISSING",
+          "ruleId": "rule.homework_missing",
+          "name": "未完成作业",
+          "points": -1
+        }
+      ],
+      "requestedDelta": -1
+    }
+  ],
+  "hiddenSkipped": [],
+  "hiddenRows": [],
+  "visibleCount": 19,
+  "hiddenCount": 0,
+  "visibleTotal": -2,
+  "warnings": []
+}

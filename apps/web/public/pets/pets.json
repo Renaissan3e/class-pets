@@ -1,0 +1,2261 @@
+{
+  "version": 1,
+  "pets": [
+    {
+      "id": "llama",
+      "name": "羊驼",
+      "emoji": "🦙",
+      "color": "#FDE8C8",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/llama/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/llama/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/llama/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/llama/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/llama/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/llama/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/llama/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/llama/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "koel-duck",
+      "name": "柯尔鸭",
+      "emoji": "🦆",
+      "color": "#FFF4C2",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/koel-duck/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/koel-duck/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/koel-duck/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/koel-duck/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/koel-duck/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/koel-duck/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/koel-duck/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/koel-duck/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "border-collie",
+      "name": "边牧",
+      "emoji": "🐕",
+      "color": "#DCE8F8",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/border-collie/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/border-collie/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/border-collie/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/border-collie/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/border-collie/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/border-collie/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/border-collie/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/border-collie/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "westie",
+      "name": "西高地犬",
+      "emoji": "🐶",
+      "color": "#EEF2F6",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/westie/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/westie/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/westie/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/westie/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/westie/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/westie/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/westie/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/westie/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "parrot",
+      "name": "虎皮鹦鹉",
+      "emoji": "🦜",
+      "color": "#D6F7E3",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/parrot/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/parrot/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/parrot/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/parrot/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/parrot/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/parrot/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/parrot/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/parrot/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "silver-cat",
+      "name": "银渐层",
+      "emoji": "🐈",
+      "color": "#E2E8F0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/silver-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/silver-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/silver-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/silver-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/silver-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/silver-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/silver-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/silver-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "schnauzer",
+      "name": "雪纳瑞",
+      "emoji": "🐕",
+      "color": "#E8E2DC",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/schnauzer/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/schnauzer/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/schnauzer/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/schnauzer/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/schnauzer/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/schnauzer/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/schnauzer/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/schnauzer/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "panda",
+      "name": "熊猫",
+      "emoji": "🐼",
+      "color": "#DDF2E4",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/panda/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/panda/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/panda/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/panda/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/panda/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/panda/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/panda/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/panda/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "pig",
+      "name": "小猪猪",
+      "emoji": "🐷",
+      "color": "#FFD9E6",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/pig/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/pig/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/pig/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/pig/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/pig/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/pig/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/pig/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/pig/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "lamb",
+      "name": "小羊仔",
+      "emoji": "🐑",
+      "color": "#F3EEFF",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/lamb/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/lamb/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/lamb/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/lamb/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/lamb/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/lamb/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/lamb/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/lamb/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "rabbit",
+      "name": "小白兔",
+      "emoji": "🐰",
+      "color": "#FFE4EC",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/rabbit/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/rabbit/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/rabbit/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/rabbit/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/rabbit/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/rabbit/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/rabbit/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/rabbit/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "chick",
+      "name": "小鸡仔",
+      "emoji": "🐤",
+      "color": "#FFF1A8",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/chick/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/chick/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/chick/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/chick/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/chick/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/chick/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/chick/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/chick/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "poodle",
+      "name": "泰迪",
+      "emoji": "🐩",
+      "color": "#F7DFCB",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/poodle/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/poodle/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/poodle/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/poodle/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/poodle/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/poodle/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/poodle/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/poodle/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "calico-cat",
+      "name": "三花猫",
+      "emoji": "🐈",
+      "color": "#FFE8D4",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/calico-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/calico-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/calico-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/calico-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/calico-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/calico-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/calico-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/calico-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "horse",
+      "name": "小马驹",
+      "emoji": "🐴",
+      "color": "#F0E0C8",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/horse/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/horse/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/horse/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/horse/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/horse/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/horse/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/horse/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/horse/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "tiger",
+      "name": "老虎",
+      "emoji": "🐯",
+      "color": "#FFDFB0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/tiger/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/tiger/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/tiger/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/tiger/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/tiger/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/tiger/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/tiger/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/tiger/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "blue-cat",
+      "name": "蓝猫",
+      "emoji": "🐱",
+      "color": "#D6E2FC",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/blue-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/blue-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/blue-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/blue-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/blue-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/blue-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/blue-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/blue-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "labrador",
+      "name": "拉布拉多",
+      "emoji": "🐕",
+      "color": "#FBE6C0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/labrador/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/labrador/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/labrador/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/labrador/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/labrador/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/labrador/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/labrador/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/labrador/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "corgi",
+      "name": "柯基",
+      "emoji": "🐶",
+      "color": "#FFE0BE",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/corgi/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/corgi/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/corgi/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/corgi/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/corgi/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/corgi/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/corgi/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/corgi/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "capybara",
+      "name": "卡皮巴拉",
+      "emoji": "🦫",
+      "color": "#E6D5C3",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/capybara/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/capybara/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/capybara/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/capybara/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/capybara/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/capybara/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/capybara/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/capybara/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "nine-tail-fox",
+      "name": "九尾狐",
+      "emoji": "🦊",
+      "color": "#FFDDC8",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/nine-tail-fox/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/nine-tail-fox/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/nine-tail-fox/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/nine-tail-fox/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/nine-tail-fox/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/nine-tail-fox/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/nine-tail-fox/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/nine-tail-fox/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "golden-cat",
+      "name": "金渐层",
+      "emoji": "🐈",
+      "color": "#FCE4A6",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/golden-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/golden-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/golden-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/golden-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/golden-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/golden-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/golden-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/golden-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "tabby-cat",
+      "name": "虎斑猫",
+      "emoji": "🐱",
+      "color": "#E6D8C4",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/tabby-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/tabby-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/tabby-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/tabby-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/tabby-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/tabby-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/tabby-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/tabby-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "monkey",
+      "name": "猴子",
+      "emoji": "🐵",
+      "color": "#F2D6BC",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/monkey/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/monkey/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/monkey/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/monkey/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/monkey/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/monkey/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/monkey/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/monkey/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "black-cat",
+      "name": "小黑猫",
+      "emoji": "🐈‍⬛",
+      "color": "#D9D6F0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/black-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/black-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/black-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/black-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/black-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/black-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/black-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/black-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "french-bulldog",
+      "name": "法斗",
+      "emoji": "🐶",
+      "color": "#E4E0DB",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/french-bulldog/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/french-bulldog/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/french-bulldog/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/french-bulldog/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/french-bulldog/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/french-bulldog/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/french-bulldog/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/french-bulldog/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "polar-bear",
+      "name": "大白熊",
+      "emoji": "🐻‍❄️",
+      "color": "#D8EEFA",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/polar-bear/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/polar-bear/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/polar-bear/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/polar-bear/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/polar-bear/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/polar-bear/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/polar-bear/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/polar-bear/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "bichon",
+      "name": "比熊",
+      "emoji": "🐩",
+      "color": "#FDEFE2",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/bichon/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/bichon/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/bichon/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/bichon/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/bichon/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/bichon/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/bichon/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/bichon/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "leopard",
+      "name": "小花豹",
+      "emoji": "🐆",
+      "color": "#FBE0B4",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/leopard/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/leopard/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/leopard/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/leopard/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/leopard/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/leopard/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/leopard/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/leopard/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "white-tiger",
+      "name": "白虎",
+      "emoji": "🐯",
+      "color": "#E6EDF8",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/white-tiger/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/white-tiger/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/white-tiger/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/white-tiger/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/white-tiger/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/white-tiger/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/white-tiger/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/white-tiger/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "vermilion-bird",
+      "name": "朱雀",
+      "emoji": "🔥",
+      "color": "#FFD0C0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/vermilion-bird/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/vermilion-bird/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/vermilion-bird/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/vermilion-bird/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/vermilion-bird/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/vermilion-bird/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/vermilion-bird/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/vermilion-bird/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "unicorn",
+      "name": "独角兽",
+      "emoji": "🦄",
+      "color": "#EBD9FF",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/unicorn/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/unicorn/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/unicorn/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/unicorn/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/unicorn/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/unicorn/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/unicorn/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/unicorn/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "tiger-striped-cat",
+      "name": "虎斑猫",
+      "emoji": "🐈",
+      "color": "#EFDCC0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/tiger-striped-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/tiger-striped-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/tiger-striped-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/tiger-striped-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/tiger-striped-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/tiger-striped-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/tiger-striped-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/tiger-striped-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "succulent-spirit",
+      "name": "多肉精灵",
+      "emoji": "🪴",
+      "color": "#D4F5E0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/succulent-spirit/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/succulent-spirit/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/succulent-spirit/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/succulent-spirit/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/succulent-spirit/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/succulent-spirit/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/succulent-spirit/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/succulent-spirit/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "suanni",
+      "name": "狻猊",
+      "emoji": "🦁",
+      "color": "#FDE2C4",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/suanni/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/suanni/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/suanni/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/suanni/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/suanni/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/suanni/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/suanni/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/suanni/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "shiba",
+      "name": "柴犬",
+      "emoji": "🐕",
+      "color": "#FBD6B2",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/shiba/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/shiba/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/shiba/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/shiba/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/shiba/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/shiba/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/shiba/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/shiba/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "samoyed",
+      "name": "萨摩耶",
+      "emoji": "🐕",
+      "color": "#E4F3FC",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/samoyed/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/samoyed/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/samoyed/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/samoyed/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/samoyed/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/samoyed/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/samoyed/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/samoyed/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "red-panda",
+      "name": "小熊猫",
+      "emoji": "🦝",
+      "color": "#FBD3BE",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/red-panda/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/red-panda/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/red-panda/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/red-panda/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/red-panda/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/red-panda/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/red-panda/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/red-panda/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "ragdoll-cat",
+      "name": "布偶猫",
+      "emoji": "🐱",
+      "color": "#E6E2FB",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/ragdoll-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/ragdoll-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/ragdoll-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/ragdoll-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/ragdoll-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/ragdoll-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/ragdoll-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/ragdoll-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "pixiu",
+      "name": "貔貅",
+      "emoji": "🪙",
+      "color": "#FFE7B0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/pixiu/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/pixiu/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/pixiu/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/pixiu/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/pixiu/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/pixiu/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/pixiu/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/pixiu/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "orange-cat",
+      "name": "橘猫",
+      "emoji": "🐈",
+      "color": "#FFD3A0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/orange-cat/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/orange-cat/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/orange-cat/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/orange-cat/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/orange-cat/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/orange-cat/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/orange-cat/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/orange-cat/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "husky",
+      "name": "哈士奇",
+      "emoji": "🐺",
+      "color": "#D4EAF6",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/husky/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/husky/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/husky/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/husky/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/husky/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/husky/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/husky/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/husky/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "golden-retriever",
+      "name": "金毛",
+      "emoji": "🦮",
+      "color": "#F9DCA4",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/golden-retriever/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/golden-retriever/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/golden-retriever/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/golden-retriever/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/golden-retriever/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/golden-retriever/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/golden-retriever/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/golden-retriever/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "garfield",
+      "name": "加菲猫",
+      "emoji": "🐱",
+      "color": "#FFDCC0",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/garfield/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/garfield/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/garfield/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/garfield/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/garfield/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/garfield/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/garfield/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/garfield/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "curl-ear-rabbit",
+      "name": "垂耳兔",
+      "emoji": "🐰",
+      "color": "#FBE0EA",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/curl-ear-rabbit/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/curl-ear-rabbit/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/curl-ear-rabbit/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/curl-ear-rabbit/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/curl-ear-rabbit/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/curl-ear-rabbit/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/curl-ear-rabbit/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/curl-ear-rabbit/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "azure-dragon",
+      "name": "青龙",
+      "emoji": "🐉",
+      "color": "#C8F2E8",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/azure-dragon/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/azure-dragon/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/azure-dragon/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/azure-dragon/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/azure-dragon/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/azure-dragon/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/azure-dragon/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/azure-dragon/level-8.webp"
+        }
+      ]
+    },
+    {
+      "id": "angora-rabbit",
+      "name": "安哥拉兔",
+      "emoji": "🐇",
+      "color": "#EFE6FF",
+      "stages": [
+        {
+          "level": 1,
+          "label": "Lv.1",
+          "image": "pets/angora-rabbit/level-1.webp"
+        },
+        {
+          "level": 2,
+          "label": "Lv.2",
+          "image": "pets/angora-rabbit/level-2.webp"
+        },
+        {
+          "level": 3,
+          "label": "Lv.3",
+          "image": "pets/angora-rabbit/level-3.webp"
+        },
+        {
+          "level": 4,
+          "label": "Lv.4",
+          "image": "pets/angora-rabbit/level-4.webp"
+        },
+        {
+          "level": 5,
+          "label": "Lv.5",
+          "image": "pets/angora-rabbit/level-5.webp"
+        },
+        {
+          "level": 6,
+          "label": "Lv.6",
+          "image": "pets/angora-rabbit/level-6.webp"
+        },
+        {
+          "level": 7,
+          "label": "Lv.7",
+          "image": "pets/angora-rabbit/level-7.webp"
+        },
+        {
+          "level": 8,
+          "label": "Lv.8",
+          "image": "pets/angora-rabbit/level-8.webp"
+        }
+      ]
+    }
+  ]
+}

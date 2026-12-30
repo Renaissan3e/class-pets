@@ -1,0 +1,121 @@
+/* PWA 更新提示条（底部居中，不遮挡 Toast 与主操作；仅 production 有新版本时出现） */
+.cp-pwa-update {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 8px 8px 8px 16px;
+  border-radius: 999px;
+  background: #231f3d;
+  color: #fff;
+  box-shadow: 0 18px 44px rgba(31, 41, 55, 0.3), 0 4px 12px rgba(31, 41, 55, 0.18);
+  font-size: 13.5px;
+  line-height: 1.4;
+  animation: cp-pwa-update-in 300ms ease;
+}
+
+.cp-pwa-update-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff7ab6;
+  box-shadow: 0 0 0 4px rgba(255, 122, 182, 0.25);
+}
+
+.cp-pwa-update-text {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.cp-pwa-update-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c5cfc 0%, #6544e8 100%);
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.cp-pwa-update-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.cp-pwa-update-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cp-pwa-update-btn:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.cp-pwa-update-btn .is-spinning {
+  animation: cp-pwa-spin 900ms linear infinite;
+}
+
+.cp-pwa-update-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+}
+
+.cp-pwa-update-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+@keyframes cp-pwa-update-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes cp-pwa-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .cp-pwa-update {
+    bottom: 12px;
+    padding-left: 12px;
+    font-size: 13px;
+  }
+
+  .cp-pwa-update-text {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-pwa-update,
+  .cp-pwa-update-btn .is-spinning {
+    animation: none;
+  }
+}
