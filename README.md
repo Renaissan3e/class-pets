@@ -13,7 +13,7 @@
 | 样式 | plain CSS + 设计令牌（暖白背景 `#FFF9F2`、主色紫 `#7C5CFC`、圆角卡片；无外链字体） |
 | 批量导入 | 粘贴「英文名 + 分数」（日常主流程，纯函数解析/匹配/预览）；高级：SheetJS 0.20.3（官方 tarball）+ JSZip + XML 解析反馈表（静态填充色、条件格式、WPS 嵌入图片） |
 | PWA | vite-plugin-pwa 2（Workbox `generateSW`，`registerType: 'prompt'`：不自动刷新，提示后手动更新） |
-| 测试 | Vitest（核心 8 文件 147 用例 + web 5 文件 56 用例） |
+| 测试 | Vitest（核心 8 文件 148 用例 + web 5 文件 57 用例） |
 
 ---
 
@@ -257,7 +257,7 @@ class-pets/
 │     │  ├─ hash.ts              canonicalStringify / sha256Hex / snapshotHash
 │     │  ├─ sync-decision.ts     decideSync（12 情形）/ summarizeSnapshot / summarizeDiff
 │     │  └─ migrate.ts           schema 版本检查与迁移入口
-│     └─ tests/                  Vitest 单测（8 文件 147 用例，含 score-batch.test.ts）
+│     └─ tests/                  Vitest 单测（8 文件 148 用例，含 score-batch.test.ts）
 ├─ apps/
 │  └─ web/                       @class-pets/web：Vite + React 前端
 │     ├─ index.html / vite.config.ts（含 VitePWA 配置）/ vitest.config.ts / tsconfig.json
@@ -288,14 +288,14 @@ class-pets/
 ## 9. 测试
 
 ```bash
-npm run test:core   # packages/core/tests（8 文件，147 用例）
-npm run test:web    # apps/web/tests（5 文件，56 用例）
+npm run test:core   # packages/core/tests（8 文件，148 用例）
+npm run test:web    # apps/web/tests（5 文件，57 用例）
 npm run test        # 依次执行以上两者
 npm run typecheck   # 严格 TS 检查（core + web）
 ```
 
 - **核心单测（`packages/core/tests/`）**：等级边界（0/3/8/14/21/29/37/46/超过满级、扣分降级、growth 下限 0、自定义与非法阈值回退）；列策略识别与全部取值口径（含真实样例的逐人断言、迟到每课一次、未完成按项累计、口语颜色优先全组合、未知文本 invalid）；命令与不变量（班级/学生/规则/模板/图片/设置校验、原子批量添加且按输入顺序追加、重排、软删恢复）；批次记账（截断、精确撤回、降级与恢复、superseded/undone 守卫）；**批量自定义分值 `score.batch`（`score-batch.test.ts`：每生不同分值、0 截断、标题「批量加分 · 课次（日期） · N 人」与原因、±50 边界、0/小数/超范围/重复/跨班/已删除/空 label/超 100 字/非法日期整单拒绝且快照不变、撤回精确恢复、与手动批次共存）**；导入与更正（同内容跳过、更正差值 +2、漏生不变、连续更正链、更正截断、新增学生/模板/图片标签原子写入）；新学期归档与归档删除；`decideSync` 12 情形与冲突摘要；稳定序列化与 SHA-256；zod schema、不变量与迁移。
-- **web 单测（`apps/web/tests/`）**：`store.test.ts`（fake-indexeddb）：默认快照初始化、dispatch 事务写路径与落库顺序、失败不改状态、扣分截断与撤销、导入 `nochange` 不标脏、本机备份自动保留最近 10 份、其它标签页写入后 `reloadFromDb`、设备偏好不标脏、`installSnapshot` 校验与整体替换、`registerSyncEngine` 状态订阅；`demo-class.test.ts`：统一演示班（11 名脱敏假名学生与 golden 一致、不预置分数、重复调用幂等复用、名单缺失时只补缺失学生、归档后新建）；**`paste-import.test.ts`（18 用例）：粘贴文本拆列（Tab / 英文逗号 / 中文逗号 / 2+ 空格 / NBSP；单空格不拆列）、分数解析（±50 边界、全角与 Unicode 减号、0、小数/非数字/超范围）、表头识别与边界、英文名/中文名/组合/大小写空格匹配、中文名歧义、重复全部拒绝并提示行号、名单外/无效不阻断、0 分跳过、截断与等级升降、历史模型（批量加分徽标识别与防假阳性、搜索标题、导出文本、撤回）**；`xlsx-parser.test.ts` 与 `import-plan.test.ts`：表头/名称列/数据区定位、隐藏行、静态色与条件格式、DISPIMG/cellimages、重复英文名列与 COUNTIF 列忽略、列策略与计划生成，并与 `fixtures/golden/` 逐人核对。
+- **web 单测（`apps/web/tests/`）**：`store.test.ts`（fake-indexeddb）：默认快照初始化、dispatch 事务写路径与落库顺序、失败不改状态、扣分截断与撤销、导入 `nochange` 不标脏、本机备份自动保留最近 10 份、其它标签页写入后 `reloadFromDb`、设备偏好不标脏、`installSnapshot` 校验与整体替换、`registerSyncEngine` 状态订阅；`demo-class.test.ts`：统一演示班（11 名脱敏假名学生与 golden 一致、不预置分数、重复调用幂等复用、名单缺失时只补缺失学生、归档后新建）；**`paste-import.test.ts`（19 用例）：粘贴文本拆列（Tab / 英文逗号 / 中文逗号 / 2+ 空格 / NBSP；单空格不拆列）、分数解析（±50 边界、全角与 Unicode 减号、0、小数/非数字/超范围）、表头识别与边界、英文名/中文名/组合/大小写空格匹配、中文名歧义、重复全部拒绝并提示行号、名单外/无效不阻断、0 分跳过、截断与等级升降、历史模型（批量加分徽标识别与防假阳性、搜索标题、导出文本、撤回）**；`xlsx-parser.test.ts` 与 `import-plan.test.ts`：表头/名称列/数据区定位、隐藏行、静态色与条件格式、DISPIMG/cellimages、重复英文名列与 COUNTIF 列忽略、列策略与计划生成，并与 `fixtures/golden/` 逐人核对。
 - **尚未自动化**：RTL 组件测试与 Playwright E2E（清单 13.3 的 17 个场景待补）；整站主链路（9 路由、演示班、粘贴批量导入全流程、高级反馈表导入/更正、历史、大屏、加减分、多标签同步、班级学生、新学期、设置、备份导出、PIN、PWA 离线）目前通过无头 Edge + CDP 脚本对生产构建做过端到端验收（批量导入专项 99 项 + 整站回归 107 项，全部通过；脚本未纳入仓库）。
 - **fixture 自检**（可选，需 Python + openpyxl）：`python scripts/probe_fixtures.py`、`python scripts/generate_golden.py`，详见 `fixtures/README.md`。
 
