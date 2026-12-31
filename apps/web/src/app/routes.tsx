@@ -118,7 +118,7 @@ export const APP_ROUTES: AppRouteMeta[] = [
   {
     path: '/settings',
     label: '设置',
-    description: '规则库、成长曲线、大屏显示、备份与同步',
+    description: '规则库、成长曲线、大屏显示、数据与备份',
     icon: Settings,
     group: 'system',
     element: <SettingsPage />,

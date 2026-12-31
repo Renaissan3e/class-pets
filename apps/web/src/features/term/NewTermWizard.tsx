@@ -274,7 +274,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
           <div className="cp-term-note">
             <ShieldCheck size={16} aria-hidden="true" />
             <span>
-              点击「下一步」后填写新学期名称与开始日期；确认时会先自动创建本机备份（原因 <code>before-term-reset</code>），再执行归档与清零。本地版没有云同步，归档仅保存在本机浏览器。
+              点击「下一步」后填写新学期名称与开始日期；确认时会先自动创建本机备份（原因 <code>before-term-reset</code>），再执行归档与清零。数据仅保存在本机浏览器，归档也保存在本机。
             </span>
           </div>
         </div>

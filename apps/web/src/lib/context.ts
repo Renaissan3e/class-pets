@@ -27,7 +27,7 @@ export function formatLocalDate(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-/** 读取已保存的同步配置（仅 localStorage，不进快照） */
+/** 读取已保存的本机设备配置（仅 localStorage，不进快照；兼容旧版本遗留字段） */
 export function readDeviceConfig(): DeviceConfig | null {
   if (typeof window === 'undefined' || !window.localStorage) return null;
   try {
@@ -47,7 +47,7 @@ export function readDeviceConfig(): DeviceConfig | null {
   }
 }
 
-/** 本机设备引用（同步配置里的设备名优先；否则用 localStorage 中持久化的随机设备 id） */
+/** 本机设备引用（已保存的本机设备名优先；否则用 localStorage 中持久化的随机设备 id） */
 export function getLocalDeviceRef(): DeviceRef {
   const config = readDeviceConfig();
   if (config && config.deviceName.trim() !== '') {

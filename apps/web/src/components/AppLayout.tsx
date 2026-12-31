@@ -1,12 +1,11 @@
 /**
- * 全局布局：左侧导航（教学 / 系统分组）+ 顶栏（页面标题 + 同步徽标）+ 内容区。
+ * 全局布局：左侧导航（教学 / 系统分组）+ 顶栏（页面标题）+ 内容区。
  * 导航项来自 app/routes.tsx 的 APP_ROUTES，新增页面只需在路由表登记。
  */
 import type { ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { PawPrint } from 'lucide-react';
 import { APP_ROUTES } from '../app/routes';
-import { SyncBadge } from './SyncBadge';
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -57,7 +56,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
         <div className="cp-sidebar-footer">
           <strong style={{ color: 'var(--cp-text)' }}>数据只保存在本机浏览器</strong>
-          <span>快照 + 批次记账 + 本机备份（最近 10 份）。可安装为 PWA 离线使用；云同步后续接入。</span>
+          <span>快照 + 批次记账 + 本机备份（最近 10 份）。可安装为 PWA 离线使用。</span>
         </div>
       </aside>
 
@@ -67,7 +66,6 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <h1>{current?.label ?? '班级宠物'}</h1>
             <span>{current?.description ?? ''}</span>
           </div>
-          <SyncBadge />
         </header>
         <main className="cp-content">{children}</main>
       </div>

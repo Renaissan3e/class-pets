@@ -418,60 +418,6 @@ textarea {
   color: #1d4ed8;
 }
 
-/* 同步徽标 */
-.cp-sync-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 4px 12px;
-  border-radius: var(--cp-radius-pill);
-  font-size: 12.5px;
-  font-weight: 600;
-  border: 1px solid var(--cp-border);
-  background: var(--cp-surface);
-  color: var(--cp-text-secondary);
-  white-space: nowrap;
-}
-
-.cp-sync-badge .cp-sync-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-  flex: 0 0 auto;
-}
-
-.cp-sync-badge.is-unconfigured {
-  color: var(--cp-text-secondary);
-}
-
-.cp-sync-badge.is-synced {
-  color: #15803d;
-  background: var(--cp-success-soft);
-  border-color: transparent;
-}
-
-.cp-sync-badge.is-dirty,
-.cp-sync-badge.is-syncing {
-  color: var(--cp-primary-strong);
-  background: var(--cp-primary-soft);
-  border-color: transparent;
-}
-
-.cp-sync-badge.is-offline {
-  color: #b45309;
-  background: var(--cp-warning-soft);
-  border-color: transparent;
-}
-
-.cp-sync-badge.is-conflict,
-.cp-sync-badge.is-error {
-  color: #b91c1c;
-  background: var(--cp-danger-soft);
-  border-color: transparent;
-}
-
 /* 横幅提示 */
 .cp-banner {
   display: flex;

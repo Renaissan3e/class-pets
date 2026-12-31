@@ -51,7 +51,7 @@ const BACKUP_REASON_LABELS: Record<string, string> = {
   'before-backup-restore': '恢复 / 导入前',
   'before-archive-delete': '删除归档前',
   'before-clear': '清除本机数据前',
-  'before-cloud-overwrite': '云端覆盖本机前',
+  'before-cloud-overwrite': '旧版覆盖本机前',
 };
 
 function reasonLabel(reason: string): string {
@@ -385,7 +385,7 @@ export function DataSection() {
               完整快照 JSON（导出 / 导入）
             </h3>
             <p className="cp-set-hint">
-              导出的 JSON 包含当前学期、班级、学生、规则库、批次、归档与全部设置（不含任何同步凭据）。可用于换设备迁移或手工备份。
+              导出的 JSON 包含当前学期、班级、学生、规则库、批次、归档与全部设置（不含任何账号或凭据）。可用于换设备迁移或手工备份。
             </p>
           </div>
           <div className="cp-set-toolbar-actions">
@@ -480,7 +480,7 @@ export function DataSection() {
             </dl>
             <div className="cp-set-inline-warning" role="note">
               <strong>导入将替换本机当前全部数据</strong>（当前学期 {snapshot.term.name}：{snapshot.classes.length} 个班级 /{' '}
-              {snapshot.students.length} 名学生 / {snapshot.batches.length} 个批次）。确认后系统会先自动创建一份本机备份（before-backup-restore），再写入导入的快照；本地版不影响云端或其他设备。
+              {snapshot.students.length} 名学生 / {snapshot.batches.length} 个批次）。确认后系统会先自动创建一份本机备份（before-backup-restore），再写入导入的快照；本操作只影响当前浏览器，不影响其他设备。
             </div>
             <div className="cp-set-actions-row">
               <button
@@ -663,7 +663,7 @@ export function DataSection() {
               危险操作：清除本机数据
             </h3>
             <p className="cp-set-hint">
-              把当前学期、班级、学生、批次、规则库与设置重置为初始快照（term「当前学期」+ 15 条默认规则）。清除前会自动创建本机备份（before-clear）并保留备份列表，之后可在上方备份中恢复；本地版不影响云端或其他设备。
+              把当前学期、班级、学生、批次、规则库与设置重置为初始快照（term「当前学期」+ 15 条默认规则）。清除前会自动创建本机备份（before-clear）并保留备份列表，之后可在上方备份中恢复；本操作只影响当前浏览器，不影响其他设备。
             </p>
           </div>
           <button
@@ -774,7 +774,7 @@ export function DataSection() {
             </div>
             <ul className="cp-set-list">
               <li>清除前自动创建本机备份（原因 before-clear），本机备份列表会保留，可用于恢复。</li>
-              <li>本地版没有云同步，不会影响任何云端数据或其他设备。</li>
+              <li>本工具为纯本地工具，不会影响其他设备或其他浏览器中的数据。</li>
               <li>
                 当前将清除：{snapshot.term.name} · {snapshot.classes.length} 个班级 · {snapshot.students.length} 名学生 ·{' '}
                 {snapshot.batches.length} 个批次 · {snapshot.archives.length} 个归档。

@@ -1,7 +1,7 @@
 /**
  * 设置 → 大屏与显示：
  *  - 大屏轮询间隔 pollSeconds（15–300 整数秒）；
- *  - 大屏 PIN（4–6 位数字）：设置 / 修改（校验当前 PIN）/ 忘记后直接重设（本地版无需云端令牌）/ 清除；
+ *  - 大屏 PIN（4–6 位数字）：设置 / 修改（校验当前 PIN）/ 忘记后直接重设（纯本地无需额外令牌）/ 清除；
  *    算法约定（与 D2 大屏统一）：
  *      pinSalt = 16 字节随机数的 32 位小写 hex（crypto.getRandomValues）
  *      pinHash = await sha256Hex(pinSalt + ':' + pin)（64 位小写 hex）
@@ -391,7 +391,7 @@ export function BoardSection() {
             {activePinMode === 'reset' ? (
               <div className="cp-set-inline-warning" role="note">
                 <strong>忘记 PIN？</strong>
-                本地版尚未接入云同步，没有云端令牌可验证：确认您是本机教师后可直接重设大屏 PIN（不需要云端令牌）。后续接入云同步后，将改为验证同步令牌后重设。
+                本工具为纯本地工具，没有账号或任何在线验证：确认您是本机教师后可直接重设大屏 PIN。
               </div>
             ) : null}
 

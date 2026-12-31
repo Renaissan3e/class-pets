@@ -1,11 +1,10 @@
 /**
  * 设置页（/settings）：标签页分区
- *  A 加减分规则 · B 成长曲线 · C 大屏与显示 · D 云同步（本地版只读占位）· E 数据与备份 · F 关于
+ *  A 加减分规则 · B 成长曲线 · C 大屏与显示 · D 数据与备份 · E 关于
  * 所有写操作都走 store.dispatch（core 纯函数命令），错误以 inline + toast 显示。
  */
 import { useRef, useState, type KeyboardEvent } from 'react';
 import {
-  CloudOff,
   DatabaseBackup,
   Info,
   ListChecks,
@@ -20,10 +19,9 @@ import { BoardSection } from './BoardSection';
 import { DataSection } from './DataSection';
 import { GrowthSection } from './GrowthSection';
 import { RulesSection } from './RulesSection';
-import { SyncSection } from './SyncSection';
 import './settings.css';
 
-type TabId = 'rules' | 'growth' | 'board' | 'sync' | 'data' | 'about';
+type TabId = 'rules' | 'growth' | 'board' | 'data' | 'about';
 
 interface TabDef {
   id: TabId;
@@ -35,7 +33,6 @@ const TABS: TabDef[] = [
   { id: 'rules', label: '加减分规则', icon: ListChecks },
   { id: 'growth', label: '成长曲线', icon: TrendingUp },
   { id: 'board', label: '大屏与显示', icon: MonitorPlay },
-  { id: 'sync', label: '云同步', icon: CloudOff },
   { id: 'data', label: '数据与备份', icon: DatabaseBackup },
   { id: 'about', label: '关于', icon: Info },
 ];
@@ -130,7 +127,6 @@ export default function SettingsPage() {
         {activeTab === 'rules' ? <RulesSection /> : null}
         {activeTab === 'growth' ? <GrowthSection /> : null}
         {activeTab === 'board' ? <BoardSection /> : null}
-        {activeTab === 'sync' ? <SyncSection /> : null}
         {activeTab === 'data' ? <DataSection /> : null}
         {activeTab === 'about' ? <AboutSection /> : null}
       </div>

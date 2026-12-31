@@ -198,23 +198,12 @@
   background: var(--cp-primary);
 }
 
-.cpb-status-dot.is-synced {
+.cpb-status-dot.is-local {
   background: var(--cp-success);
 }
 
-.cpb-status-dot.is-offline,
-.cpb-status-dot.is-dirty {
+.cpb-status-dot.is-memory {
   background: var(--cp-warning);
-}
-
-.cpb-status-dot.is-conflict,
-.cpb-status-dot.is-error {
-  background: var(--cp-danger);
-}
-
-.cpb-status-dot.is-syncing {
-  background: var(--cp-info);
-  animation: cpb-pulse 1.1s ease-in-out infinite;
 }
 
 .cpb-select {

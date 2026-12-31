@@ -51,7 +51,7 @@ export function AboutSection() {
             <dt>本机存储</dt>
             <dd>
               {persistence === 'indexeddb'
-                ? 'IndexedDB（数据库 class-pets：kv 快照 / 同步元数据 / 设备偏好 + backups 本机备份）'
+                ? 'IndexedDB（数据库 class-pets：kv 快照 / 应用状态 / 设备偏好 + backups 本机备份）'
                 : persistence === 'memory'
                   ? '仅内存模式（IndexedDB 不可用，刷新后数据丢失）'
                   : '载入中…'}
@@ -119,7 +119,7 @@ export function AboutSection() {
           <li>
             <BookOpen size={14} aria-hidden="true" /> 数据只保存在本机浏览器；换设备或清理浏览器前，请在「数据与备份」中导出完整 JSON。
           </li>
-          <li>云同步（Cloudflare Worker + 坚果云 WebDAV）为后续能力：本地版不做浏览器直连 WebDAV，也不在本机保存同步凭据。</li>
+          <li>本工具为纯本地加分统计工具：无需账号、无需服务器、不联网，所有数据只保存在当前浏览器中。</li>
           <li>功能说明与数据格式见 docs/ 目录；宠物素材说明见 docs/pets-sources.md。</li>
         </ul>
       </section>
@@ -127,7 +127,7 @@ export function AboutSection() {
       <div className="cp-set-info">
         <Info size={16} aria-hidden="true" />
         <span>
-          版本说明：{APP_VERSION} 为本地版首个可用版本，已包含规则库、成长曲线、粘贴批量加分、大屏 PIN / 轮询、显示名、JSON 导入导出、XLSX 导出、本机备份与恢复、清除本机数据、学期归档与开启新学期，以及 PWA 安装、离线壳与版本更新提示。云同步（Cloudflare Worker + 坚果云 WebDAV）将在后续版本接入。
+          版本说明：{APP_VERSION} 为首个可用版本（纯本地工具），已包含规则库、成长曲线、粘贴批量加分、大屏 PIN / 轮询、显示名、JSON 导入导出、XLSX 导出、本机备份与恢复、清除本机数据、学期归档与开启新学期，以及 PWA 安装、离线壳与版本更新提示。数据只保存在当前浏览器；换设备请在「数据与备份」中导出 JSON 后再导入。
         </span>
       </div>
     </div>

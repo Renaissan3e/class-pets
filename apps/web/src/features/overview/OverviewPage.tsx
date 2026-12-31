@@ -262,13 +262,13 @@ export default function OverviewPage() {
             <Database size={16} aria-hidden="true" />
             <span>
               {persistence === 'indexeddb'
-                ? 'IndexedDB 持久化已启用：快照、同步元数据、设备偏好与最近 10 份本机备份都在本机。'
+                ? 'IndexedDB 持久化已启用：快照、应用状态、设备偏好与最近 10 份本机备份都在本机。'
                 : '未检测到 IndexedDB：当前为仅内存模式，刷新后数据会丢失。'}
             </span>
           </div>
           <div className="cp-hero-fact">
             <ShieldCheck size={16} aria-hidden="true" />
-            <span>云同步（Worker + 坚果云 WebDAV）尚未配置：本地版不联网、不上传学生数据。</span>
+            <span>纯本地运行：无需账号、不联网、不上传学生数据，数据只保存在当前浏览器。</span>
           </div>
           <div className="cp-hero-fact">
             <TrendingUp size={16} aria-hidden="true" />

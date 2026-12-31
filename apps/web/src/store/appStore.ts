@@ -399,7 +399,7 @@ export const useAppStore = create<AppState>()((set, get) => ({
     try {
       if (get().persistence === 'indexeddb') await kvPut('syncMeta', meta);
     } catch (error) {
-      set({ lastError: `保存同步状态失败：${errorText(error)}` });
+      set({ lastError: `保存本机状态失败：${errorText(error)}` });
       return;
     }
     set({ syncMeta: meta });

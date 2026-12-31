@@ -44,7 +44,6 @@ import {
   type DisplayNameMode,
   type PetDefinition,
   type Student,
-  type SyncState,
 } from '@class-pets/core';
 import { useToast } from '../../components/ToastProvider';
 import { displayName, formatClock, signedText } from '../../lib/format';
@@ -233,30 +232,11 @@ function StudentCard({ student, thresholds, nameMode, pet, bubble, packLoading }
 }
 
 /* ------------------------------------------------------------------ */
-/* 同步状态文案                                                        */
+/* 运行状态文案（纯本地）                                              */
 /* ------------------------------------------------------------------ */
 
-function syncStatusText(state: SyncState): string {
-  switch (state) {
-    case 'unconfigured':
-      return '本地模式 · 自动刷新';
-    case 'idle':
-      return '已连接 · 自动刷新';
-    case 'syncing':
-      return '同步中… · 自动刷新';
-    case 'synced':
-      return '已同步 · 自动刷新';
-    case 'dirty':
-      return '待同步 · 自动刷新';
-    case 'offline':
-      return '离线 · 自动刷新';
-    case 'conflict':
-      return '同步冲突 · 自动刷新';
-    case 'error':
-      return '同步异常 · 自动刷新';
-    default:
-      return '本地模式 · 自动刷新';
-  }
+function localStatusText(persistence: 'indexeddb' | 'memory'): string {
+  return persistence === 'memory' ? '仅内存模式 · 自动刷新' : '本机数据 · 自动刷新';
 }
 
 /* ------------------------------------------------------------------ */
@@ -269,7 +249,6 @@ export default function BoardPage() {
 
   const snapshot = useAppStore((state) => state.snapshot);
   const devicePrefs = useAppStore((state) => state.devicePrefs);
-  const syncStatus = useAppStore((state) => state.syncStatus);
   const persistence = useAppStore((state) => state.persistence);
   const updatePrefs = useAppStore((state) => state.updatePrefs);
 
@@ -625,10 +604,8 @@ export default function BoardPage() {
   );
 
   /* ---------- 派生展示值 ---------- */
-  const statusText = syncStatusText(syncStatus.state);
-  const statusTitle =
-    syncStatus.error?.message ??
-    `每 ${pollSeconds} 秒自动从本机数据库重新载入${persistence === 'memory' ? '（当前为仅内存模式）' : ''}`;
+  const statusText = localStatusText(persistence === 'memory' ? 'memory' : 'indexeddb');
+  const statusTitle = `每 ${pollSeconds} 秒自动从本机数据库重新载入${persistence === 'memory' ? '（当前为仅内存模式）' : ''}`;
   const toolbarVisible = toolbarShown || focusWithin || exitModal !== null;
   const lastRefreshText = formatClock(lastRefreshAt.toISOString());
   const isEmpty = students.length === 0;
@@ -671,7 +648,7 @@ export default function BoardPage() {
           <Clock />
 
           <span className="cpb-status" title={statusTitle}>
-            <span className={`cpb-status-dot is-${syncStatus.state}`} aria-hidden="true" />
+            <span className={`cpb-status-dot is-${persistence === 'memory' ? 'memory' : 'local'}`} aria-hidden="true" />
             {statusText}
           </span>
 
