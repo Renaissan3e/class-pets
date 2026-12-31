@@ -1,9 +1,10 @@
 /**
- * 学期归档页弹窗（Portal + Esc / 遮罩关闭 + 焦点陷阱 + 锁定滚动；busy 时禁止关闭）。
+ * 学期归档页弹窗：薄封装在共享 Dialog 上（docs/ui-redesign-plan.md D.9 / E.7）。
+ * 保留原 TermModal API（open/title/subtitle/onClose/children/footer/size/tone/busy），
+ * 渲染、焦点圈闭、Esc / 遮罩关闭、滚动锁与 ≤560 底部 sheet 均由 components/Dialog 提供。
  */
-import { useEffect, useRef, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Dialog } from '../../components/Dialog';
 
 export interface TermModalProps {
   open: boolean;
@@ -12,13 +13,13 @@ export interface TermModalProps {
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
   tone?: 'default' | 'danger';
   busy?: boolean;
+  /** 可选：标题左侧语义图标（透传给 Dialog） */
+  icon?: ReactNode;
+  iconTone?: 'default' | 'danger' | 'warning' | 'info';
 }
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function TermModal({
   open,
@@ -30,97 +31,22 @@ export function TermModal({
   size = 'md',
   tone = 'default',
   busy = false,
+  icon,
+  iconTone,
 }: TermModalProps) {
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  const busyRef = useRef(busy);
-  onCloseRef.current = onClose;
-  busyRef.current = busy;
-
-  useEffect(() => {
-    if (!open) return;
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const timer = window.setTimeout(() => {
-      const root = dialogRef.current;
-      if (!root) return;
-      const preferred = root.querySelector<HTMLElement>('[data-autofocus]');
-      const target = preferred ?? root.querySelector<HTMLElement>(FOCUSABLE_SELECTOR) ?? root;
-      target.focus({ preventScroll: true });
-    }, 0);
-
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') {
-        if (!busyRef.current) {
-          event.preventDefault();
-          event.stopPropagation();
-          onCloseRef.current();
-        }
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const root = dialogRef.current;
-      if (!root) return;
-      const nodes = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-        (node) => node.offsetParent !== null || node === document.activeElement,
-      );
-      if (nodes.length === 0) {
-        event.preventDefault();
-        root.focus();
-        return;
-      }
-      const first = nodes[0] as HTMLElement;
-      const last = nodes[nodes.length - 1] as HTMLElement;
-      if (event.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown, true);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener('keydown', handleKeyDown, true);
-      document.body.style.overflow = previousOverflow;
-      previousFocus?.focus({ preventScroll: true });
-    };
-  }, [open]);
-
-  if (!open) return null;
-
-  return createPortal(
-    <div
-      className="cp-term-modal-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !busy) onClose();
-      }}
+  return (
+    <Dialog
+      open={open}
+      title={title}
+      description={subtitle}
+      onClose={onClose}
+      footer={footer}
+      size={size}
+      busy={busy}
+      icon={icon}
+      iconTone={iconTone ?? (tone === 'danger' ? 'danger' : 'default')}
     >
-      <div
-        ref={dialogRef}
-        className={`cp-term-modal cp-term-modal-${size}${tone === 'danger' ? ' is-danger' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        tabIndex={-1}
-      >
-        <header className="cp-term-modal-head">
-          <div className="cp-term-modal-heading">
-            <h3>{title}</h3>
-            {subtitle ? <p>{subtitle}</p> : null}
-          </div>
-          <button type="button" className="cp-term-modal-close" aria-label="关闭弹窗" onClick={onClose} disabled={busy}>
-            <X size={18} aria-hidden="true" />
-          </button>
-        </header>
-        <div className="cp-term-modal-body">{children}</div>
-        {footer ? <footer className="cp-term-modal-foot">{footer}</footer> : null}
-      </div>
-    </div>,
-    document.body,
+      {children}
+    </Dialog>
   );
 }

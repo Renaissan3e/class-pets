@@ -12,19 +12,13 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   Check,
-  GraduationCap,
-  HeartPulse,
   Info,
   MonitorPlay,
   Plus,
   Search,
   Settings2,
-  Smile,
-  Sparkles,
-  Tag,
   Users,
   X,
-  type LucideIcon,
 } from 'lucide-react';
 import {
   CUSTOM_RULE_NAME,
@@ -37,6 +31,7 @@ import {
   type ScoreData,
   type Student,
 } from '@class-pets/core';
+import { GrowthLadder } from '../../components/GrowthLadder';
 import { useToast } from '../../components/ToastProvider';
 import { displayName, signedText } from '../../lib/format';
 import { useAppStore } from '../../store/appStore';
@@ -58,13 +53,6 @@ import './scoring.css';
 interface PendingRule {
   rule: Rule;
   points: number;
-}
-
-function categoryIcon(category: string): LucideIcon {
-  if (category === '学习类指标') return GraduationCap;
-  if (category === '行为类指标') return Smile;
-  if (category === '健康类指标') return HeartPulse;
-  return Tag;
 }
 
 function filterStudents(
@@ -138,8 +126,6 @@ export default function ScoringPage() {
     );
     return groupRulesByCategory(usable);
   }, [snapshot, currentClassId]);
-
-  const usableRuleCount = ruleGroups.reduce((sum, group) => sum + group.rules.length, 0);
 
   // 当前班级写入 devicePrefs.currentClassId
   useEffect(() => {
@@ -361,9 +347,9 @@ export default function ScoringPage() {
 
   if (snapshot === null) {
     return (
-      <div className="cp-card cp-empty">
+      <div className="cp-card cp-empty" aria-busy="true">
         <div className="cp-empty-icon">
-          <Sparkles size={30} aria-hidden="true" />
+          <Users size={28} aria-hidden="true" />
         </div>
         <h3>正在加载加减分操作台…</h3>
         <p>如果长时间没有响应，请刷新页面重试。</p>
@@ -372,7 +358,6 @@ export default function ScoringPage() {
   }
 
   const pendingPreview = pendingRule ? buildScorePreview(selectedStudents, pendingRule.points, thresholds) : null;
-  const pendingIsAdd = pendingRule !== null && pendingRule.points > 0;
   const allClassSelected = students.length > 0 && selectedCount === students.length;
   const confirmDescription = pendingRule
     ? allClassSelected
@@ -384,17 +369,11 @@ export default function ScoringPage() {
     <div className="cp-score-page">
       <header className="cp-page-header">
         <div>
-          <span className="cp-eyebrow">
-            <Sparkles size={14} aria-hidden="true" />
-            SCORING · 加减分操作台
-          </span>
-          <h2>加减分操作台</h2>
-          <p>
-            选择班级 → 勾选学生 → 点击规则。只选 1 人时立即生效，并在 Toast 中提供「撤销」；选中多人或全班会先弹出确认框，列出名单与分值变化。
-          </p>
+          <h2>加减分</h2>
+          <p>加减分操作台：选学生 → 点规则；1 人立即生效可撤销，多人先预览确认。</p>
         </div>
-        <div className="cp-score-head-actions">
-          <Link to="/board" className="cp-btn cp-btn-secondary">
+        <div className="cp-page-header-actions cp-score-head-actions">
+          <Link to="/board" className="cp-btn cp-btn-secondary cp-btn-sm">
             <MonitorPlay size={16} aria-hidden="true" />
             打开大屏
           </Link>
@@ -425,10 +404,9 @@ export default function ScoringPage() {
             <div className="cp-card cp-card-compact cp-score-toolbar">
               <div className="cp-score-toolbar-row">
                 <label className="cp-score-class-select">
-                  <Users size={16} aria-hidden="true" />
                   <span className="cp-sr-only">选择班级</span>
                   <select
-                    className="cp-input cp-input-sm"
+                    className="cp-select cp-score-class-select-input"
                     value={currentClassId ?? ''}
                     onChange={(event) => {
                       const next = event.target.value;
@@ -471,8 +449,10 @@ export default function ScoringPage() {
               <div className="cp-score-toolbar-row cp-score-select-row">
                 <span className="cp-score-selected-count" aria-live="polite">
                   <Check size={15} aria-hidden="true" />
-                  已选 <strong>{selectedCount}</strong> / {students.length} 人
-                  {filteredActive ? <span className="cp-score-filter-note">当前筛选 {filteredStudents.length} 人</span> : null}
+                  <span>
+                    已选 <strong>{selectedCount}</strong> / {students.length} 人
+                  </span>
+                  {filteredActive ? <span className="cp-score-filter-note">筛选 {filteredStudents.length} 人</span> : null}
                 </span>
                 <div className="cp-score-select-actions">
                   <button
@@ -565,7 +545,7 @@ export default function ScoringPage() {
                         aria-label={`${primary}，Lv.${progress.level}，成长值 ${student.growth}${selected ? '，已选中' : '，未选中'}`}
                       >
                         <span className="cp-score-card-check" aria-hidden="true">
-                          {selected ? <Check size={14} strokeWidth={3} /> : null}
+                          {selected ? <Check size={12} strokeWidth={3} /> : null}
                         </span>
                         <PetImage
                           petId={student.petId}
@@ -587,23 +567,28 @@ export default function ScoringPage() {
                           </span>
                         )}
                         <span className="cp-score-card-meta">
-                          <span className={`cp-score-lv${progress.isMax ? ' is-max' : ''}`}>
+                          <span className={`cp-badge cp-score-lv${progress.isMax ? ' is-max' : ' cp-badge-primary'}`}>
                             Lv.{progress.level}
-                            {progress.isMax ? ' · 满级' : ''}
                           </span>
-                          <span className={`cp-growth-pill${student.growth === 0 ? ' is-zero' : ''}`}>
+                          <span className={`cp-score-growth${student.growth === 0 ? ' is-zero' : ''}`}>
                             {student.growth}
                           </span>
                         </span>
-                        <span className="cp-score-card-progress" aria-hidden="true">
-                          <span className="cp-progress">
-                            <span className="cp-progress-bar" style={{ width: `${progress.percent}%` }} />
-                          </span>
-                          <span className="cp-score-card-hint">
-                            {progress.isMax
-                              ? '已满级'
-                              : `本级 ${progress.current}/${progress.required} · 差 ${progress.remaining} 升级`}
-                          </span>
+                        <span className="cp-score-card-ladder" aria-hidden="true">
+                          <GrowthLadder
+                            level={progress.level}
+                            maxLevel={thresholds.length}
+                            progress={Math.min(Math.max(progress.percent / 100, 0), 1)}
+                            size="sm"
+                            tone={progress.isMax ? 'max' : 'default'}
+                          />
+                        </span>
+                        <span className="cp-score-card-hint">
+                          {progress.isMax ? (
+                            <span className="cp-badge cp-max-badge">已满级</span>
+                          ) : (
+                            `再 +${progress.remaining} 升级`
+                          )}
                         </span>
                       </button>
                     </li>
@@ -617,21 +602,25 @@ export default function ScoringPage() {
           <aside className="cp-card cp-score-rules" aria-label="规则面板">
             <div className="cp-score-rules-head">
               <div className="cp-score-rules-heading">
-                <h3>
-                  <Sparkles size={17} aria-hidden="true" />
-                  规则面板
-                </h3>
+                <h3>规则面板</h3>
                 <p className="cp-score-rules-sub" aria-live="polite">
                   {selectedCount === 0
-                    ? '未选择学生：请先在左侧勾选学生'
+                    ? '先勾选左侧学生'
                     : selectedCount === 1
                       ? `将应用到：${nameOf(selectedStudents[0] as Student)}`
                       : allClassSelected
-                        ? `将应用到：全班 ${selectedCount} 人（需确认）`
-                        : `将应用到：已选 ${selectedCount} 人（需确认）`}
+                        ? `将应用到：全班 ${selectedCount} 人`
+                        : `将应用到：${selectedStudents
+                            .slice(0, 2)
+                            .map((student) => nameOf(student))
+                            .join('、')} 等 ${selectedCount} 人`}
                 </p>
               </div>
-              <Link to="/settings" className="cp-btn cp-btn-ghost cp-btn-sm" title="前往设置管理规则库">
+              <Link
+                to="/settings"
+                className="cp-btn cp-btn-ghost cp-btn-sm is-accent cp-score-manage-link"
+                title="前往设置管理规则库"
+              >
                 <Settings2 size={15} aria-hidden="true" />
                 管理规则
               </Link>
@@ -641,7 +630,7 @@ export default function ScoringPage() {
               <div className="cp-score-rules-empty">
                 <Info size={22} aria-hidden="true" />
                 <p>
-                  当前班级没有可用的手动规则。可能是规则被停用、关闭了「手动计分」，或只适用于其它班级；可到设置页的规则库中开启或新增。
+                  当前班级没有可用的手动规则。可能是规则被停用、关闭了「允许手动加减分」，或只适用于其它班级；可到设置页的规则库中开启或新增。
                 </p>
                 <Link to="/settings" className="cp-btn cp-btn-secondary cp-btn-sm">
                   <Settings2 size={15} aria-hidden="true" />
@@ -653,13 +642,9 @@ export default function ScoringPage() {
                 <div className="cp-score-rule-groups">
                   {ruleGroups.map((group) => {
                     const tone = categoryToneClass(group.category);
-                    const Icon = categoryIcon(group.category);
                     return (
                       <section key={group.category} className={`cp-score-rule-group ${tone}`} aria-label={group.category}>
                         <h4 className="cp-score-rule-group-title">
-                          <span className="cp-score-rule-cat-icon" aria-hidden="true">
-                            <Icon size={15} />
-                          </span>
                           {group.category}
                           <span className="cp-score-rule-group-count">{group.rules.length}</span>
                         </h4>
@@ -692,18 +677,16 @@ export default function ScoringPage() {
                 <div className="cp-score-rules-foot">
                   <button
                     type="button"
-                    className="cp-btn cp-btn-primary cp-score-custom-btn"
+                    className="cp-btn cp-btn-secondary cp-score-custom-btn"
                     onClick={openCustomDialog}
                     disabled={submitting}
                   >
-                    <Plus size={17} aria-hidden="true" />
+                    <Plus size={16} aria-hidden="true" />
                     自定义分值
                   </button>
                   <p className="cp-score-rules-hint">
                     <Info size={13} aria-hidden="true" />
-                    <span>
-                      共 {usableRuleCount} 条手动规则可用。只选 1 人时点击规则立即生效；多人或全班会先弹出确认框。所有加减分都会生成可撤销批次。
-                    </span>
+                    <span>仅显示已启用且可手动加减分的规则；所有加减分都可在历史中整批撤回。</span>
                   </p>
                 </div>
               </>
@@ -727,9 +710,10 @@ export default function ScoringPage() {
         busy={submitting}
         footer={
           <>
+            <span className="cp-dialog-foot-note">成长值最低为 0；扣分不会变负，等级可降。</span>
             <button
               type="button"
-              className="cp-btn cp-btn-ghost"
+              className="cp-btn cp-btn-secondary"
               onClick={() => {
                 setPendingRule(null);
                 setDialogError(null);
@@ -740,16 +724,22 @@ export default function ScoringPage() {
             </button>
             <button
               type="button"
-              className={`cp-btn ${pendingIsAdd ? 'cp-btn-primary' : 'cp-btn-danger'}`}
+              className="cp-btn cp-btn-primary"
               onClick={() => void confirmPendingRule()}
               disabled={submitting || selectedCount === 0}
+              aria-busy={submitting || undefined}
               data-autofocus
             >
-              {submitting
-                ? '提交中…'
-                : pendingRule
-                  ? `确认 ${signedText(pendingRule.points)}（${selectedCount} 人）`
-                  : '确认'}
+              {submitting ? (
+                <>
+                  <span className="cp-spinner" aria-hidden="true" />
+                  提交中…
+                </>
+              ) : pendingRule ? (
+                `确认 ${signedText(pendingRule.points)}（${selectedCount} 人）`
+              ) : (
+                '确认'
+              )}
             </button>
           </>
         }

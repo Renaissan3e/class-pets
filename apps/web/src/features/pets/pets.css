@@ -1,6 +1,8 @@
 /* ==========================================================================
-   features/pets：宠物图片 / 弹窗（共享）/ 宠物选择器 / 宠物图鉴页
-   仅使用 styles/tokens.css 的设计令牌，不引入外部资源。
+   features/pets：宠物图片（PetImage / PetAvatar）、宠物选择器（PetPickerModal）、
+   宠物图鉴页（PetsPage）。
+   共享原语（按钮 / 输入 / 搜索框 / 弹窗 / 骨架 / 徽章 / 空态）定义在 styles/components.css，
+   本文件只保留宠物模块自有样式；颜色一律使用 tokens（白/透明除外）。
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -15,10 +17,9 @@
   flex: 0 0 auto;
   width: 56px;
   height: 56px;
-  background: #fff7ee;
+  background: var(--cp-surface-muted);
   border-radius: var(--cp-radius-md);
   user-select: none;
-  transition: transform var(--cp-transition-fast);
 }
 
 .cp-pet--circle {
@@ -28,7 +29,7 @@
 .cp-pet--xs {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: var(--cp-radius-sm);
 }
 
 .cp-pet--xs.cp-pet--circle {
@@ -36,9 +37,9 @@
 }
 
 .cp-pet--sm {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--cp-radius-sm);
 }
 
 .cp-pet--sm.cp-pet--circle {
@@ -53,7 +54,7 @@
 .cp-pet--lg {
   width: 88px;
   height: 88px;
-  border-radius: 20px;
+  border-radius: var(--cp-radius-lg);
 }
 
 .cp-pet--lg.cp-pet--circle {
@@ -63,7 +64,7 @@
 .cp-pet--xl {
   width: 132px;
   height: 132px;
-  border-radius: 28px;
+  border-radius: var(--cp-radius-xl);
 }
 
 .cp-pet--xl.cp-pet--circle {
@@ -99,15 +100,15 @@
 }
 
 .cp-pet--sm .cp-pet-emoji {
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .cp-pet--lg .cp-pet-emoji {
-  font-size: 46px;
+  font-size: 44px;
 }
 
 .cp-pet--xl .cp-pet-emoji {
-  font-size: 68px;
+  font-size: 64px;
 }
 
 .cp-pet-badge {
@@ -118,10 +119,10 @@
   border-radius: var(--cp-radius-pill);
   background: var(--cp-surface);
   border: 1px solid var(--cp-border-strong);
-  box-shadow: var(--cp-shadow-xs);
   color: var(--cp-text-secondary);
+  font-family: var(--cp-font-num);
   font-size: 10px;
-  font-weight: 700;
+  font-weight: var(--cp-font-bold);
   line-height: 1.5;
   white-space: nowrap;
   pointer-events: none;
@@ -132,31 +133,25 @@
   display: none;
 }
 
+/* 骨架尺寸；配色与动画来自共享 .cp-skeleton */
 .cp-pet-skeleton {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(100deg, #f6ece1 20%, #fff8ef 40%, #f6ece1 60%);
-  background-size: 220% 100%;
-  animation: cp-shimmer 1.3s linear infinite;
-}
-
-@keyframes cp-shimmer {
-  from {
-    background-position: 180% 0;
-  }
-  to {
-    background-position: -40% 0;
-  }
 }
 
 /* --------------------------------------------------------------------------
    PetPickerModal
    -------------------------------------------------------------------------- */
 
-.cp-picker-dialog .cp-dialog-foot {
+.cp-picker-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
 }
 
 .cp-picker-foot-left,
@@ -165,73 +160,51 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .cp-picker-foot-note {
-  font-size: 13px;
+  font-size: var(--cp-text-sm);
   color: var(--cp-text-secondary);
 }
 
 .cp-picker-foot-note strong {
-  color: var(--cp-primary-strong);
+  margin-left: 2px;
+  color: var(--cp-primary-ink);
+  font-weight: var(--cp-font-semibold);
 }
 
 .cp-picker-foot-note.is-muted {
   color: var(--cp-text-muted);
 }
 
+/* 共享 .cp-search-box 在弹窗纵向 flex 中不参与伸缩 */
 .cp-picker-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.cp-picker-search-icon {
-  position: absolute;
-  left: 13px;
-  color: var(--cp-text-muted);
-  pointer-events: none;
-}
-
-.cp-picker-search-input {
+  flex: 0 0 auto;
   width: 100%;
-  height: 42px;
-  padding: 0 38px 0 38px;
-  border-radius: var(--cp-radius-pill);
-}
-
-.cp-picker-search-clear {
-  position: absolute;
-  right: 8px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--cp-text-muted);
-  cursor: pointer;
-}
-
-.cp-picker-search-clear:hover {
-  background: var(--cp-surface-muted);
-  color: var(--cp-text);
+  margin: 0;
 }
 
 .cp-picker-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: 8px;
   min-height: 24px;
   font-size: 12.5px;
   color: var(--cp-text-secondary);
 }
 
+.cp-picker-meta strong {
+  font-family: var(--cp-font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--cp-text);
+}
+
 .cp-picker-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
   padding: 2px 2px 4px;
 }
 
@@ -241,31 +214,29 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 10px 6px 8px;
-  border: 1.5px solid var(--cp-border);
+  padding: 8px 4px 6px;
+  border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-md);
   background: var(--cp-surface);
   color: var(--cp-text);
   cursor: pointer;
-  transition: border-color var(--cp-transition-fast), background var(--cp-transition-fast),
-    box-shadow var(--cp-transition-fast), transform var(--cp-transition-fast);
+  transition: border-color var(--cp-transition-fast), background-color var(--cp-transition-fast),
+    box-shadow var(--cp-transition-fast);
 }
 
 .cp-picker-tile:hover:not(:disabled) {
-  border-color: #cdbcff;
-  background: var(--cp-primary-softer);
-  transform: translateY(-1px);
-  box-shadow: var(--cp-shadow-sm);
+  border-color: var(--cp-border-strong);
+  background: var(--cp-surface-muted);
 }
 
 .cp-picker-tile.is-selected {
-  border-color: var(--cp-primary);
+  border-color: var(--cp-primary-ink);
   background: var(--cp-primary-softer);
-  box-shadow: 0 0 0 2px rgba(124, 92, 252, 0.18);
+  box-shadow: inset 0 0 0 1px var(--cp-primary-ink);
 }
 
 .cp-picker-tile:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -275,8 +246,9 @@
 
 .cp-picker-name {
   max-width: 100%;
-  font-size: 13px;
-  font-weight: 600;
+  margin-top: 2px;
+  font-size: var(--cp-text-sm);
+  font-weight: var(--cp-font-semibold);
   line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
@@ -286,7 +258,7 @@
 .cp-picker-id {
   max-width: 100%;
   font-family: var(--cp-font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--cp-text-muted);
   white-space: nowrap;
@@ -296,54 +268,51 @@
 
 .cp-picker-check {
   position: absolute;
-  top: 5px;
-  right: 5px;
+  top: 4px;
+  right: 4px;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--cp-primary);
+  background: var(--cp-primary-ink);
   color: #fff;
-  box-shadow: 0 3px 8px rgba(124, 92, 252, 0.35);
 }
 
 .cp-picker-tile.is-skeleton {
   cursor: default;
-  gap: 8px;
-  padding: 14px 6px 10px;
+  gap: 6px;
+  padding: 12px 4px 8px;
+}
+
+.cp-picker-tile.is-skeleton:hover {
+  border-color: var(--cp-border);
+  background: var(--cp-surface);
 }
 
 .cp-picker-skeleton-img {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: linear-gradient(100deg, #f6ece1 20%, #fff8ef 40%, #f6ece1 60%);
-  background-size: 220% 100%;
-  animation: cp-shimmer 1.3s linear infinite;
 }
 
 .cp-picker-skeleton-line {
   width: 60%;
   height: 10px;
-  border-radius: 6px;
-  background: linear-gradient(100deg, #f6ece1 20%, #fff8ef 40%, #f6ece1 60%);
-  background-size: 220% 100%;
-  animation: cp-shimmer 1.3s linear infinite;
 }
 
 .cp-picker-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 36px 16px;
+  gap: 8px;
+  padding: 28px 16px;
   text-align: center;
   color: var(--cp-text-secondary);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
-.cp-picker-empty svg {
+.cp-picker-empty > svg {
   color: var(--cp-text-muted);
 }
 
@@ -354,17 +323,7 @@
 .cp-pets-page {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-5);
-}
-
-.cp-pets-page code,
-.cp-pets-license code {
-  font-family: var(--cp-font-mono);
-  font-size: 0.92em;
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: rgba(124, 92, 252, 0.08);
-  color: var(--cp-primary-strong);
+  gap: var(--cp-space-4);
 }
 
 .cp-pets-stats {
@@ -377,58 +336,59 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cp-space-3);
+  gap: 12px;
+}
+
+.cp-pets-search {
+  flex: 1 1 320px;
+  max-width: 520px;
 }
 
 .cp-pets-toolbar-count {
-  font-size: 13px;
-  color: var(--cp-text-secondary);
+  font-size: var(--cp-text-sm);
+  color: var(--cp-text-muted);
   white-space: nowrap;
 }
 
 .cp-pets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(440px, 100%), 1fr));
-  gap: var(--cp-space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 12px;
 }
 
 .cp-pets-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 16px 18px 14px;
+  padding: 12px 14px 10px;
   background: var(--cp-surface);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
-  box-shadow: var(--cp-shadow-sm);
-  transition: box-shadow var(--cp-transition-fast), border-color var(--cp-transition-fast),
-    transform var(--cp-transition-fast);
+  transition: border-color var(--cp-transition-fast);
 }
 
 .cp-pets-card:hover {
-  border-color: #e0d3ff;
-  box-shadow: var(--cp-shadow-md);
-  transform: translateY(-1px);
+  border-color: var(--cp-border-strong);
 }
 
 .cp-pets-card-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .cp-pets-emoji {
   display: grid;
   place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  font-size: 21px;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cp-radius-sm);
+  font-size: 18px;
   line-height: 1;
-  border: 1px solid rgba(31, 41, 55, 0.05);
+  border: 1px solid var(--cp-border);
 }
 
 .cp-pets-card-title {
@@ -440,8 +400,9 @@
 }
 
 .cp-pets-card-title h3 {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: var(--cp-font-semibold);
+  color: var(--cp-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -449,31 +410,23 @@
 
 .cp-pets-card-title code {
   align-self: flex-start;
-  margin-top: 2px;
+  font-family: var(--cp-font-mono);
   font-size: 11px;
-  padding: 0 5px;
+  line-height: 1.45;
   color: var(--cp-text-muted);
-  background: var(--cp-surface-muted);
-}
-
-.cp-pets-card-count {
-  flex: 0 0 auto;
-  font-size: 11px;
-  min-height: 22px;
-  padding: 1px 8px;
 }
 
 .cp-pets-stages {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
 }
 
 .cp-pets-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
   margin: 0;
 }
@@ -482,71 +435,74 @@
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
-  max-width: 72px;
-  background: #fff7ee;
-  border: 1px solid rgba(240, 228, 216, 0.7);
+  max-width: none;
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-surface-muted);
+  border: 1px solid var(--cp-border);
+  transition: border-color var(--cp-transition-fast);
 }
 
 .cp-pets-stage:hover .cp-pet {
-  transform: translateY(-2px);
-  border-color: #d9ccff;
+  border-color: var(--cp-border-strong);
+}
+
+/* 尚未进入视口附近、未挂载 <img> 的占位块（尺寸与 .cp-pet 相同，避免布局跳动） */
+.cp-pets-stage .cp-pets-stage-ph {
+  background: var(--cp-surface-muted);
 }
 
 .cp-pets-stage figcaption {
   font-size: 11px;
-  font-weight: 600;
-  color: var(--cp-text-secondary);
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--cp-font-semibold);
   line-height: 1.2;
+  color: var(--cp-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
-/* 骨架卡片 */
+/* 骨架卡片（尺寸；配色与动画来自共享 .cp-skeleton） */
 .cp-pets-card.is-skeleton {
   pointer-events: none;
 }
 
 .cp-pets-card.is-skeleton:hover {
-  transform: none;
-  box-shadow: var(--cp-shadow-sm);
   border-color: var(--cp-border);
 }
 
 .cp-pets-skeleton-emoji {
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  background: linear-gradient(100deg, #f6ece1 20%, #fff8ef 40%, #f6ece1 60%);
-  background-size: 220% 100%;
-  animation: cp-shimmer 1.3s linear infinite;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cp-radius-sm);
 }
 
 .cp-pets-skeleton-title {
-  width: 120px;
-  height: 16px;
-  border-radius: 8px;
-  background: linear-gradient(100deg, #f6ece1 20%, #fff8ef 40%, #f6ece1 60%);
-  background-size: 220% 100%;
-  animation: cp-shimmer 1.3s linear infinite;
+  width: 110px;
+  height: 14px;
 }
 
 .cp-pets-skeleton-stage {
   width: 100%;
   aspect-ratio: 1 / 1;
-  max-width: 72px;
-  border-radius: var(--cp-radius-md);
-  background: linear-gradient(100deg, #f6ece1 20%, #fff8ef 40%, #f6ece1 60%);
-  background-size: 220% 100%;
-  animation: cp-shimmer 1.3s linear infinite;
+  border-radius: var(--cp-radius-sm);
 }
 
-.cp-empty-icon.is-danger {
+.cp-pets-error-icon {
   background: var(--cp-danger-soft);
-  color: #b91c1c;
+  color: var(--cp-danger-ink);
 }
 
 .cp-pets-error-hint {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--cp-text-muted);
+}
+
+.cp-pets-page code {
+  font-family: var(--cp-font-mono);
+  font-size: 0.92em;
+  padding: 1px 5px;
+  border-radius: var(--cp-radius-xs);
+  background: var(--cp-surface-sunken);
+  color: var(--cp-text-secondary);
 }
 
 /* 授权说明 */
@@ -554,22 +510,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 12px;
-  padding: 16px 18px;
-  border-radius: var(--cp-radius-lg);
-  background: var(--cp-primary-softer);
-  border: 1px solid #e2d8ff;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--cp-surface-muted);
+  border: 1px solid var(--cp-border);
 }
 
 .cp-pets-license-icon {
   display: grid;
   place-items: center;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--cp-primary-soft);
-  color: var(--cp-primary-strong);
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--cp-radius-sm);
+  background: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  color: var(--cp-text-secondary);
 }
 
 .cp-pets-license-text {
@@ -578,15 +535,21 @@
 }
 
 .cp-pets-license-text strong {
-  font-size: 14px;
-  color: var(--cp-primary-strong);
+  font-size: 13.5px;
+  font-weight: var(--cp-font-semibold);
+  color: var(--cp-text);
 }
 
 .cp-pets-license-text p {
-  margin-top: 4px;
-  font-size: 13px;
-  line-height: 1.7;
+  margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.65;
   color: var(--cp-text-secondary);
+}
+
+.cp-pets-license-text p strong {
+  font-size: inherit;
+  font-weight: var(--cp-font-semibold);
 }
 
 .cp-pets-license-link {
@@ -594,17 +557,29 @@
   align-self: center;
 }
 
+/* 平板 768–1023：两列 */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .cp-pets-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 560px) {
   .cp-pets-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .cp-pets-stages {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+  .cp-pets-search {
+    flex: 1 1 100%;
+    max-width: none;
   }
 
-  .cp-pets-stage .cp-pet {
-    max-width: 84px;
+  .cp-pets-toolbar-count {
+    flex: 1 1 100%;
+  }
+
+  .cp-pets-stages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
   }
 }

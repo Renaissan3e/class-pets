@@ -1,18 +1,18 @@
 /**
- * 「开启新学期」向导（两步弹窗）：
+ * 「开启新学期」向导（两步弹窗，共享 Dialog 底座；docs/ui-redesign-plan.md E.7）：
  *  Step 1 确认变更：保留 / 清零 / 归档 三类清单 + 当前学期摘要；
  *  Step 2 填写新学期名称（默认「当前学期名（新学期）」）与开始日期（默认今天 YYYY-MM-DD），
  *         强制勾选「我已知晓成长值将清零，旧学期会归档」。
  * 确认时：先 store.backupNow('before-term-reset') → dispatch({ type: 'term.startNew', name, startedAt })。
  * 备份失败或命令失败都会中止并显示错误；成功后 toast 结果摘要并关闭。
  */
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
+  AlertCircle,
   AlertTriangle,
   Archive,
   CheckCircle2,
   Eraser,
-  Rocket,
   ShieldCheck,
 } from 'lucide-react';
 import type { TermStartNewData } from '@class-pets/core';
@@ -44,6 +44,14 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
   const [ack, setAck] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+
+  // 切到第 2 步时把焦点移到新学期名称输入框（Dialog 只在打开时自动聚焦一次）
+  useEffect(() => {
+    if (step !== 2) return undefined;
+    const timer = window.setTimeout(() => nameInputRef.current?.focus({ preventScroll: true }), 40);
+    return () => window.clearTimeout(timer);
+  }, [step]);
 
   if (snapshot === null) return null;
 
@@ -148,11 +156,12 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
         <button
           type="submit"
           form="cp-term-wizard-form"
-          className="cp-btn cp-term-btn-danger-solid"
+          className="cp-btn cp-btn-danger"
           disabled={!canSubmit}
+          aria-busy={busy}
         >
-          <Rocket size={16} aria-hidden="true" />
-          {busy ? '正在备份并归档…' : '确认开启新学期'}
+          {busy ? <span className="cp-spinner" aria-hidden="true" /> : null}
+          {busy ? '正在归档…' : '确认开启新学期'}
         </button>
       </>
     );
@@ -162,14 +171,15 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
       open
       onClose={onClose}
       busy={busy}
-      size="lg"
+      size="xl"
       title="开启新学期"
-      subtitle={`第 ${step} / 2 步 · ${step === 1 ? '确认变更内容' : '填写新学期信息并确认'}`}
+      subtitle={`第 ${step}/2 步 · ${step === 1 ? '确认变更内容' : '填写新学期信息并确认'}`}
       footer={footer}
     >
       {error !== null ? (
-        <div className="cp-term-inline-error" role="alert">
-          {error}
+        <div className="cp-form-error" role="alert">
+          <AlertCircle size={15} aria-hidden="true" />
+          <span>{error}</span>
         </div>
       ) : null}
 
@@ -211,7 +221,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
           <div className="cp-term-wizard-grid">
             <section className="cp-term-wizard-card is-keep" aria-label="保留内容">
               <header>
-                <CheckCircle2 size={17} aria-hidden="true" />
+                <CheckCircle2 size={16} aria-hidden="true" />
                 <h4>保留（原样带入新学期）</h4>
               </header>
               <ul>
@@ -237,7 +247,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
 
             <section className="cp-term-wizard-card is-reset" aria-label="清零内容">
               <header>
-                <Eraser size={17} aria-hidden="true" />
+                <Eraser size={16} aria-hidden="true" />
                 <h4>清零（回到起点）</h4>
               </header>
               <ul>
@@ -254,7 +264,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
 
             <section className="cp-term-wizard-card is-archive" aria-label="归档内容">
               <header>
-                <Archive size={17} aria-hidden="true" />
+                <Archive size={16} aria-hidden="true" />
                 <h4>归档（旧学期完整保留）</h4>
               </header>
               <ul>
@@ -281,15 +291,19 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
       ) : (
         <form id="cp-term-wizard-form" className="cp-term-wizard-form" onSubmit={(event) => void handleConfirm(event)} noValidate>
           <div className="cp-term-wizard-form-grid">
-            <div className="cp-term-field">
-              <label htmlFor="cp-term-new-name">新学期名称 *</label>
+            <div className="cp-field">
+              <label className="cp-field-label" htmlFor="cp-term-new-name">
+                新学期名称 <span className="cp-required" aria-hidden="true">*</span>
+              </label>
               <input
+                ref={nameInputRef}
                 id="cp-term-new-name"
-                className="cp-term-input"
+                className="cp-input"
                 type="text"
                 value={name}
                 maxLength={40}
                 placeholder="例：2027 春季学期"
+                autoComplete="off"
                 data-autofocus
                 disabled={busy}
                 aria-invalid={!nameValid}
@@ -299,19 +313,22 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
                 }}
               />
               {nameValid ? (
-                <span className="cp-term-hint">将作为新学期名称显示在总览、大屏与导出文件中（首尾空白会被去除）。</span>
+                <span className="cp-field-hint">将作为新学期名称显示在总览、大屏与导出文件中（首尾空白会被去除）。</span>
               ) : (
-                <span className="cp-term-field-error" role="alert">
+                <span className="cp-field-error" role="alert">
+                  <AlertCircle size={13} aria-hidden="true" />
                   新学期名称不能为空
                 </span>
               )}
             </div>
 
-            <div className="cp-term-field">
-              <label htmlFor="cp-term-new-date">开始日期 *</label>
+            <div className="cp-field">
+              <label className="cp-field-label" htmlFor="cp-term-new-date">
+                开始日期 <span className="cp-required" aria-hidden="true">*</span>
+              </label>
               <input
                 id="cp-term-new-date"
-                className="cp-term-input"
+                className="cp-input cp-term-date-input"
                 type="date"
                 value={startedAt}
                 disabled={busy}
@@ -322,9 +339,10 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
                 }}
               />
               {dateValid ? (
-                <span className="cp-term-hint">旧学期归档的结束日期（endedAt）也会记为该日期。</span>
+                <span className="cp-field-hint">旧学期归档的结束日期（endedAt）也会记为该日期。</span>
               ) : (
-                <span className="cp-term-field-error" role="alert">
+                <span className="cp-field-error" role="alert">
+                  <AlertCircle size={13} aria-hidden="true" />
                   请选择有效的开始日期（YYYY-MM-DD）
                 </span>
               )}
@@ -343,7 +361,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
             </span>
           </div>
 
-          <div className="cp-term-warning" role="note">
+          <div className="cp-banner cp-banner-warning cp-term-warning" role="note">
             <AlertTriangle size={16} aria-hidden="true" />
             <span>
               确认后会先自动创建本机备份（<code>before-term-reset</code>），随后成长值立即清零、当前学期批次全部转入归档。归档不可修改，只能查看、导出或删除（删除前也会自动备份）。
@@ -362,7 +380,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
             />
             <span>
               <strong>我已知晓成长值将清零，旧学期会归档</strong>
-              <span className="cp-term-hint">必须勾选后才能开启新学期。</span>
+              <span className="cp-field-hint">必须勾选后才能开启新学期。</span>
             </span>
           </label>
         </form>

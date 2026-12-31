@@ -1,5 +1,7 @@
 /**
- * 归档卡片：摘要 + 展开查看（按班级学生最终成长值/等级/宠物、批次概要及学生摘要）+ 导出 / 删除操作。
+ * 归档卡片（E.7）：白卡 hairline + 摘要 chips + 展开查看
+ * （按班级学生最终成长值 / 等级 / 进度 / 宠物、批次概要及可展开学生摘要）+ 导出 / 删除操作。
+ * 表格与进度条复用 components.css 的 .cp-table* / .cp-progress 原语。
  */
 import { useMemo, useState } from 'react';
 import {
@@ -127,9 +129,9 @@ export function ArchiveCard({
       <header className="cp-term-archive-head">
         <div className="cp-term-archive-title">
           <span className="cp-term-archive-icon" aria-hidden="true">
-            <Archive size={19} />
+            <Archive size={16} />
           </span>
-          <div>
+          <div className="cp-term-archive-title-text">
             <h3>{archive.name}</h3>
             <p className="cp-term-archive-dates">
               <span className="cp-num">
@@ -140,24 +142,29 @@ export function ArchiveCard({
           </div>
         </div>
         <div className="cp-term-archive-actions">
-          <button type="button" className="cp-btn cp-btn-secondary cp-btn-sm" onClick={onToggle} aria-expanded={expanded}>
+          <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={onToggle} aria-expanded={expanded}>
             {expanded ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
-            {expanded ? '收起详情' : '展开详情'}
+            {expanded ? '收起明细' : '展开明细'}
           </button>
-          <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={onExportJson}>
+          <button type="button" className="cp-btn cp-btn-secondary cp-btn-sm" onClick={onExportJson}>
             <Download size={14} aria-hidden="true" />
             导出归档 JSON
           </button>
           <button
             type="button"
-            className="cp-btn cp-btn-ghost cp-btn-sm"
+            className="cp-btn cp-btn-secondary cp-btn-sm"
             disabled={exportingXlsx}
+            aria-busy={exportingXlsx}
             onClick={onExportXlsx}
           >
-            <FileSpreadsheet size={14} aria-hidden="true" />
+            {exportingXlsx ? (
+              <span className="cp-spinner" aria-hidden="true" />
+            ) : (
+              <FileSpreadsheet size={14} aria-hidden="true" />
+            )}
             {exportingXlsx ? '正在生成…' : '导出归档成绩 XLSX'}
           </button>
-          <button type="button" className="cp-btn cp-term-btn-danger cp-btn-sm" onClick={onDelete}>
+          <button type="button" className="cp-btn cp-btn-danger-ghost cp-btn-sm" onClick={onDelete}>
             <Trash2 size={14} aria-hidden="true" />
             删除归档
           </button>
@@ -188,10 +195,10 @@ export function ArchiveCard({
           <section className="cp-term-archive-section" aria-label="学生最终成长值">
             <div className="cp-term-archive-section-head">
               <h4>
-                <Users size={16} aria-hidden="true" />
+                <Users size={15} aria-hidden="true" />
                 学生最终成长值与等级
               </h4>
-              <span className="cp-term-hint">
+              <span className="cp-helper">
                 按归档时的成长曲线 <code>[{thresholds.join(', ')}]</code> 计算；共 {classCount} 个班级 · {studentCount} 名学生
               </span>
             </div>
@@ -204,7 +211,7 @@ export function ArchiveCard({
                   <div className="cp-term-class-head">
                     <strong>{group.name}</strong>
                     {group.archived ? <span className="cp-term-badge is-muted">已归档班级</span> : null}
-                    <span className="cp-term-hint">
+                    <span className="cp-helper">
                       {group.students.filter((student) => student.active).length} 名在读
                       {group.students.some((student) => !student.active)
                         ? ` · ${group.students.filter((student) => !student.active).length} 名已删除`
@@ -214,13 +221,15 @@ export function ArchiveCard({
                   {group.students.length === 0 ? (
                     <p className="cp-term-empty-note">该班级在归档时没有学生。</p>
                   ) : (
-                    <div className="cp-term-table-wrap">
-                      <table className="cp-term-table">
+                    <div className="cp-table-wrap cp-term-table-wrap">
+                      <table className="cp-table cp-term-table">
                         <thead>
                           <tr>
                             <th scope="col">学生</th>
                             <th scope="col">学号</th>
-                            <th scope="col">最终成长值</th>
+                            <th scope="col" className="is-num">
+                              最终成长值
+                            </th>
                             <th scope="col">等级</th>
                             <th scope="col">本级进度</th>
                             <th scope="col">宠物</th>
@@ -232,7 +241,7 @@ export function ArchiveCard({
                             const progress = levelProgress(student.growth, thresholds);
                             const petName = petNames[student.petId];
                             return (
-                              <tr key={student.id} className={student.active ? '' : 'is-inactive'}>
+                              <tr key={student.id} className={student.active ? '' : 'is-muted'}>
                                 <td>
                                   <span className="cp-term-student-name">
                                     {student.englishName}
@@ -243,8 +252,8 @@ export function ArchiveCard({
                                   </span>
                                 </td>
                                 <td>{student.studentNo || '—'}</td>
-                                <td>
-                                  <strong className="cp-num">{student.growth}</strong>
+                                <td className="is-num">
+                                  <strong>{student.growth}</strong>
                                 </td>
                                 <td>
                                   <span className={`cp-term-level is-lv${level}`}>Lv.{level}</span>
@@ -261,7 +270,7 @@ export function ArchiveCard({
                                     >
                                       <div className="cp-progress-bar" style={{ width: `${progress.percent}%` }} />
                                     </div>
-                                    <span className="cp-term-hint cp-num">
+                                    <span className="cp-term-progress-text cp-num">
                                       {progress.isMax ? '已满级' : `${progress.percent}% · 差 ${progress.remaining}`}
                                     </span>
                                   </div>
@@ -282,7 +291,7 @@ export function ArchiveCard({
           <section className="cp-term-archive-section" aria-label="批次概要">
             <div className="cp-term-archive-section-head">
               <h4>批次概要（{batches.length} 个，最新在前）</h4>
-              <span className="cp-term-hint">含有效、已撤回与已被更正的批次；合计变化 = 该批次全部学生 appliedDelta 之和</span>
+              <span className="cp-helper">含有效、已撤回与已被更正的批次；合计变化 = 该批次全部学生 appliedDelta 之和</span>
             </div>
             {batches.length === 0 ? (
               <p className="cp-term-empty-note">该学期没有批次记录。</p>
@@ -320,7 +329,7 @@ export function ArchiveCard({
                           </span>
                           <button
                             type="button"
-                            className="cp-btn cp-btn-ghost cp-btn-sm"
+                            className="cp-btn cp-btn-ghost cp-btn-sm cp-term-batch-toggle"
                             aria-expanded={open}
                             onClick={() => toggleBatch(batch.id)}
                           >
@@ -331,15 +340,19 @@ export function ArchiveCard({
                       </div>
                       {open ? (
                         batch.students.length === 0 ? (
-                          <p className="cp-term-empty-note">该批次没有学生记录。</p>
+                          <p className="cp-term-empty-note cp-term-batch-empty">该批次没有学生记录。</p>
                         ) : (
-                          <div className="cp-term-table-wrap cp-term-batch-students">
-                            <table className="cp-term-table">
+                          <div className="cp-table-wrap cp-term-table-wrap cp-term-batch-students">
+                            <table className="cp-table cp-term-table">
                               <thead>
                                 <tr>
                                   <th scope="col">学生</th>
-                                  <th scope="col">请求变化</th>
-                                  <th scope="col">实际变化</th>
+                                  <th scope="col" className="is-num">
+                                    请求变化
+                                  </th>
+                                  <th scope="col" className="is-num">
+                                    实际变化
+                                  </th>
                                   <th scope="col">规则汇总</th>
                                 </tr>
                               </thead>
@@ -358,8 +371,8 @@ export function ArchiveCard({
                                   return (
                                     <tr key={`${batch.id}:${row.studentId}`}>
                                       <td>{label}</td>
-                                      <td className="cp-num">{signedText(row.requestedDelta)}</td>
-                                      <td className="cp-num">
+                                      <td className="is-num">{signedText(row.requestedDelta)}</td>
+                                      <td className="is-num">
                                         <strong>{signedText(row.appliedDelta)}</strong>
                                       </td>
                                       <td>{totalsText}</td>

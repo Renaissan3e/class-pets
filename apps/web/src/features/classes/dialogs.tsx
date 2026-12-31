@@ -21,13 +21,14 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import {
+  AlertCircle,
   AlertTriangle,
   CheckCircle2,
   ClipboardPaste,
   Dices,
   Info,
+  Trash2,
   UserPlus,
-  XCircle,
 } from 'lucide-react';
 import type {
   ClassData,
@@ -135,7 +136,7 @@ export function ClassFormDialog({ open, mode, classRoom = null, onClose, onCreat
       busy={busy}
       footer={
         <>
-          <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+          <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy}>
             取消
           </button>
           <button type="submit" form={formId} className="cp-btn cp-btn-primary" disabled={busy}>
@@ -148,7 +149,7 @@ export function ClassFormDialog({ open, mode, classRoom = null, onClose, onCreat
         <InlineError message={error} />
         <label className="cp-field">
           <span className="cp-field-label">
-            班级名称 <span className="cp-required">*</span>
+            班级名称 <span className="cp-required" aria-hidden="true">*</span>
           </span>
           <input
             type="text"
@@ -158,6 +159,7 @@ export function ClassFormDialog({ open, mode, classRoom = null, onClose, onCreat
             placeholder="例如：E4 睿学WX7"
             maxLength={40}
             autoComplete="off"
+            aria-required="true"
             data-autofocus
             disabled={busy}
           />
@@ -235,10 +237,12 @@ export function DeleteClassDialog({
       title={`删除班级「${classRoom?.name ?? ''}」？`}
       onClose={onClose}
       size="sm"
+      icon={<Trash2 size={18} aria-hidden="true" />}
+      iconTone={hasAnyStudent ? 'warning' : 'danger'}
       busy={busy}
       footer={
         <>
-          <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+          <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy} data-autofocus>
             取消
           </button>
           <button
@@ -246,7 +250,6 @@ export function DeleteClassDialog({
             className="cp-btn cp-btn-danger"
             onClick={() => void handleConfirm()}
             disabled={busy}
-            data-autofocus
           >
             {busy ? '处理中…' : hasAnyStudent ? '归档并删除' : '确认删除'}
           </button>
@@ -255,9 +258,9 @@ export function DeleteClassDialog({
     >
       <InlineError message={error} />
       {hasAnyStudent ? (
-        <div className="cp-confirm-note is-warning">
-          <AlertTriangle size={18} aria-hidden="true" />
-          <div>
+        <div className="cp-banner cp-banner-warning">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <div className="cp-banner-body">
             <p>
               该班共有 <strong>{totalCount}</strong> 名学生（其中在读 {activeCount} 人）。删除后：
             </p>
@@ -269,8 +272,8 @@ export function DeleteClassDialog({
           </div>
         </div>
       ) : (
-        <div className="cp-confirm-note">
-          <Info size={18} aria-hidden="true" />
+        <div className="cp-banner cp-banner-info">
+          <Info size={16} aria-hidden="true" />
           <p>这是一个空班级（没有学生，包括已删除学生），将被直接删除且不可恢复。</p>
         </div>
       )}
@@ -452,7 +455,7 @@ export function AddStudentDialog({
         footer={
           tab === 'single' ? (
             <>
-              <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+              <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy}>
                 取消
               </button>
               <button type="submit" form={singleFormId} className="cp-btn cp-btn-primary" disabled={busy}>
@@ -469,7 +472,7 @@ export function AddStudentDialog({
                     ? `将添加 ${parsed.validRows.length} 名学生`
                     : '粘贴名单后实时预览'}
               </span>
-              <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+              <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy}>
                 取消
               </button>
               <button
@@ -534,7 +537,7 @@ export function AddStudentDialog({
             <div className="cp-form-grid">
               <label className="cp-field">
                 <span className="cp-field-label">
-                  英文名 <span className="cp-required">*</span>
+                  英文名 <span className="cp-required" aria-hidden="true">*</span>
                 </span>
                 <input
                   type="text"
@@ -543,6 +546,7 @@ export function AddStudentDialog({
                   onChange={(event) => setEnglishName(event.target.value)}
                   placeholder="例如：Ada"
                   autoComplete="off"
+                  aria-required="true"
                   data-autofocus
                   disabled={busy}
                 />
@@ -599,7 +603,6 @@ export function AddStudentDialog({
               </div>
             </div>
             <p className="cp-field-hint">
-              <Info size={13} aria-hidden="true" style={{ verticalAlign: '-2px', marginRight: 4 }} />
               默认随机分配宠物（共 {pets.length || '—'} 只可选）；也可以点击「指定宠物」自己挑一只。宠物只影响形象，不影响成长值。
             </p>
           </form>
@@ -614,7 +617,7 @@ export function AddStudentDialog({
             <label className="cp-field">
               <span className="cp-field-label">粘贴名单（每行一名学生）</span>
               <textarea
-                className="cp-input cp-bulk-textarea"
+                className="cp-textarea is-code cp-bulk-textarea"
                 rows={6}
                 value={bulkText}
                 onChange={(event) => setBulkText(event.target.value)}
@@ -639,7 +642,7 @@ export function AddStudentDialog({
               </span>
               {parsed.errorRows.length > 0 ? (
                 <span className="cp-badge cp-badge-danger">
-                  <XCircle size={13} aria-hidden="true" />
+                  <AlertCircle size={13} aria-hidden="true" />
                   问题 {parsed.errorRows.length}
                 </span>
               ) : null}
@@ -701,7 +704,7 @@ export function AddStudentDialog({
                           </>
                         ) : (
                           <>
-                            <XCircle size={14} aria-hidden="true" />
+                            <AlertCircle size={14} aria-hidden="true" />
                             {row.errors.join('；')}
                           </>
                         )}
@@ -840,7 +843,7 @@ export function EditStudentDialog({ open, student, classes, level, onClose }: Ed
         busy={busy}
         footer={
           <>
-            <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+            <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy}>
               取消
             </button>
             <button type="submit" form={formId} className="cp-btn cp-btn-primary" disabled={busy}>
@@ -854,7 +857,7 @@ export function EditStudentDialog({ open, student, classes, level, onClose }: Ed
           <div className="cp-form-grid">
             <label className="cp-field">
               <span className="cp-field-label">
-                英文名 <span className="cp-required">*</span>
+                英文名 <span className="cp-required" aria-hidden="true">*</span>
               </span>
               <input
                 type="text"
@@ -862,6 +865,7 @@ export function EditStudentDialog({ open, student, classes, level, onClose }: Ed
                 value={englishName}
                 onChange={(event) => setEnglishName(event.target.value)}
                 autoComplete="off"
+                aria-required="true"
                 data-autofocus
                 disabled={busy}
               />
@@ -1025,7 +1029,7 @@ export function MoveStudentDialog({ open, student, classes, onClose }: MoveStude
           </button>
         ) : (
           <>
-            <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+            <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy}>
               取消
             </button>
             <button type="submit" form={formId} className="cp-btn cp-btn-primary" disabled={busy}>
@@ -1037,17 +1041,17 @@ export function MoveStudentDialog({ open, student, classes, onClose }: MoveStude
     >
       <InlineError message={error} />
       {others.length === 0 ? (
-        <div className="cp-confirm-note">
-          <Info size={18} aria-hidden="true" />
+        <div className="cp-banner cp-banner-info">
+          <Info size={16} aria-hidden="true" />
           <p>
-            还没有其它班级可以移动。<code>{student?.englishName}</code> 当前在「
+            还没有其它班级可以移动。<code className="cp-code-chip">{student?.englishName}</code> 当前在「
             {classes.find((item) => item.id === student?.classId)?.name ?? '当前班级'}」。请先在左侧「新建班级」，再回来移动。
           </p>
         </div>
       ) : (
         <form id={formId} className="cp-form-stack" onSubmit={(event) => void handleSubmit(event)}>
-          <div className="cp-confirm-note">
-            <Info size={18} aria-hidden="true" />
+          <div className="cp-banner cp-banner-info">
+            <Info size={16} aria-hidden="true" />
             <p>
               将 <strong>{student?.englishName}</strong>
               {student?.chineseName ? `（${student.chineseName}）` : ''} 从「
@@ -1131,10 +1135,12 @@ export function DeleteStudentDialog({ open, student, referenced, onClose }: Dele
       title={`删除学生「${student?.englishName ?? ''}」？`}
       onClose={onClose}
       size="sm"
+      icon={<Trash2 size={18} aria-hidden="true" />}
+      iconTone={referenced ? 'warning' : 'danger'}
       busy={busy}
       footer={
         <>
-          <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+          <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy} data-autofocus>
             取消
           </button>
           <button
@@ -1142,7 +1148,6 @@ export function DeleteStudentDialog({ open, student, referenced, onClose }: Dele
             className="cp-btn cp-btn-danger"
             onClick={() => void handleConfirm()}
             disabled={busy}
-            data-autofocus
           >
             {busy ? '删除中…' : referenced ? '移到已删除' : '彻底删除'}
           </button>
@@ -1151,9 +1156,9 @@ export function DeleteStudentDialog({ open, student, referenced, onClose }: Dele
     >
       <InlineError message={error} />
       {referenced ? (
-        <div className="cp-confirm-note">
-          <Info size={18} aria-hidden="true" />
-          <div>
+        <div className="cp-banner cp-banner-info">
+          <Info size={16} aria-hidden="true" />
+          <div className="cp-banner-body">
             <p>
               「{student?.englishName}
               {student?.chineseName ? `（${student.chineseName}）` : ''}」已有计分批次记录，删除后会：
@@ -1165,9 +1170,9 @@ export function DeleteStudentDialog({ open, student, referenced, onClose }: Dele
           </div>
         </div>
       ) : (
-        <div className="cp-confirm-note is-warning">
-          <AlertTriangle size={18} aria-hidden="true" />
-          <div>
+        <div className="cp-banner cp-banner-warning">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <div className="cp-banner-body">
             <p>
               「{student?.englishName}
               {student?.chineseName ? `（${student.chineseName}）` : ''}」还没有任何计分批次记录，删除后会被<strong>彻底删除</strong>且无法恢复
@@ -1304,10 +1309,12 @@ export function BatchRandomPetDialog({ open, students, onClose }: BatchRandomPet
       description="将从素材包中为每名学生各随机抽一只宠物，覆盖当前宠物；成长值、等级与历史记录不变。"
       onClose={onClose}
       size="sm"
+      icon={<Dices size={18} aria-hidden="true" />}
+      iconTone="info"
       busy={busy}
       footer={
         <>
-          <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+          <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy} data-autofocus>
             取消
           </button>
           <button
@@ -1315,7 +1322,6 @@ export function BatchRandomPetDialog({ open, students, onClose }: BatchRandomPet
             className="cp-btn cp-btn-primary"
             onClick={() => void handleConfirm()}
             disabled={busy || students.length === 0}
-            data-autofocus
           >
             <Dices size={16} aria-hidden="true" />
             {busy ? '分配中…' : '确认随机更换'}

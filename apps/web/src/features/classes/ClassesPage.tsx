@@ -3,11 +3,16 @@
  *  - 左侧班级列表：新建 / 重命名 / 删除 / 当前高亮 / 人数；也是跨班拖拽的落点；
  *  - 右侧学生名单：搜索、勾选批量换宠物、上移/下移/拖拽排序、编辑、移动、删除、恢复；
  *  - 所有写操作 dispatch core 命令（class.* / student.*），失败时展示 core 返回的 message。
+ *
+ * 视觉（docs/ui-redesign-plan.md E.2）：「点名册的秩序」——桌面 56px 行高的点名册列表，
+ * 成长列用 8 段成长阶梯（GrowthLadder）+「Lv.N / 成长值 X · 再 +N 升级」承载语义；
+ * 窄屏改为三行卡片式（姓名 / 宠物+成长 / 排序），行高约 130px。
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowDown,
+  ArrowLeftRight,
   ArrowRightLeft,
   ArrowUp,
   CheckSquare,
@@ -17,10 +22,8 @@ import {
   Dices,
   FolderPlus,
   GripVertical,
-  Info,
   PawPrint,
   Pencil,
-  Plus,
   RotateCcw,
   Search,
   Sparkles,
@@ -39,6 +42,7 @@ import {
   type StudentData,
   type StudentMoveData,
 } from '@class-pets/core';
+import { GrowthLadder } from '../../components/GrowthLadder';
 import { useToast } from '../../components/ToastProvider';
 import { useAppStore } from '../../store/appStore';
 import { activeClasses, activeStudents, resolveCurrentClassId } from '../../store/selectors';
@@ -59,6 +63,13 @@ import {
 import './classes.css';
 
 const DRAG_MIME = 'application/x-cp-student';
+
+/** 当前等级内进度 0..1（满级恒为 1），供 GrowthLadder 使用 */
+function ladderFill(progress: { isMax: boolean; current: number; required: number }): number {
+  if (progress.isMax) return 1;
+  if (!Number.isFinite(progress.required) || progress.required <= 0) return 0;
+  return Math.min(1, Math.max(0, progress.current / progress.required));
+}
 
 export default function ClassesPage() {
   const snapshot = useAppStore((state) => state.snapshot);
@@ -116,6 +127,15 @@ export default function ClassesPage() {
     }
     return map;
   }, [snapshot]);
+  /** 当前学期批次里出现过的学生 id（有记录 → 删除=软删；无记录 → 彻底删除） */
+  const referencedStudentIds = useMemo(() => {
+    const ids = new Set<string>();
+    if (!snapshot) return ids;
+    for (const batch of snapshot.batches) {
+      for (const row of batch.students) ids.add(row.studentId);
+    }
+    return ids;
+  }, [snapshot]);
   const thresholds = snapshot?.settings.levelThresholds ?? DEFAULT_LEVEL_THRESHOLDS;
   const petNameOf = useCallback((petId: string) => getPetDisplayName(pack, petId), [pack]);
 
@@ -138,14 +158,10 @@ export default function ClassesPage() {
   const allChecked = students.length > 0 && checkedStudents.length === students.length;
   const someChecked = checkedStudents.length > 0 && !allChecked;
 
-  const deleteReferenced = useMemo(
-    () =>
-      deleteStudentTarget !== null && snapshot !== null
-        ? snapshot.batches.some((batch) => batch.students.some((row) => row.studentId === deleteStudentTarget.id))
-        : false,
-    [deleteStudentTarget, snapshot],
-  );
-  const deleteClassCounts = deleteClassTarget ? classCounts.get(deleteClassTarget.id) ?? { active: 0, total: 0 } : { active: 0, total: 0 };
+  const deleteReferenced = deleteStudentTarget !== null && referencedStudentIds.has(deleteStudentTarget.id);
+  const deleteClassCounts = deleteClassTarget
+    ? classCounts.get(deleteClassTarget.id) ?? { active: 0, total: 0 }
+    : { active: 0, total: 0 };
 
   // 当前班级写入 devicePrefs.currentClassId（含偏好失效时的回退）
   useEffect(() => {
@@ -374,7 +390,7 @@ export default function ClassesPage() {
     return (
       <div className="cp-card cp-empty">
         <div className="cp-empty-icon">
-          <Users size={30} aria-hidden="true" />
+          <Users size={22} aria-hidden="true" />
         </div>
         <h3>正在加载班级数据…</h3>
         <p>如果长时间没有响应，请刷新页面重试。</p>
@@ -389,15 +405,8 @@ export default function ClassesPage() {
     <div className="cp-classes-page">
       <header className="cp-page-header">
         <div>
-          <span className="cp-eyebrow">
-            <Users size={14} aria-hidden="true" />
-            CLASSES &amp; STUDENTS · 班级与学生
-          </span>
           <h2>班级与学生</h2>
-          <p>
-            管理班级名单、宠物分配与班内顺序。英文名班内唯一（忽略大小写与空白）；删除学生默认软删可恢复；
-            拖动学生行首的手柄可排序，或直接拖到左侧的其它班级完成跨班移动。
-          </p>
+          <p>管理名单、宠物与顺序；删除后可在「已删除学生」恢复。</p>
         </div>
         <div className="cp-classes-head-actions">
           <button
@@ -414,19 +423,17 @@ export default function ClassesPage() {
       {classes.length === 0 ? (
         <section className="cp-card cp-empty" aria-label="还没有班级">
           <div className="cp-empty-icon">
-            <FolderPlus size={30} aria-hidden="true" />
+            <FolderPlus size={22} aria-hidden="true" />
           </div>
           <h3>还没有班级，先创建一个吧</h3>
-          <p>
-            创建班级后就可以添加学生、选择宠物并开始加减分；也可以在「总览」页一键载入演示数据先体验完整流程。
-          </p>
+          <p>创建班级后就可以添加学生、选择宠物并开始加减分；也可以在「总览」页一键载入演示数据先体验完整流程。</p>
           <div className="cp-empty-actions">
             <button
               type="button"
               className="cp-btn cp-btn-primary"
               onClick={() => setClassForm({ mode: 'create', classRoom: null })}
             >
-              <FolderPlus size={17} aria-hidden="true" />
+              <FolderPlus size={16} aria-hidden="true" />
               新建班级
             </button>
             <Link to="/" className="cp-btn cp-btn-secondary">
@@ -437,19 +444,11 @@ export default function ClassesPage() {
       ) : (
         <div className="cp-classes-layout">
           {/* 左侧：班级列表 */}
-          <aside className="cp-card cp-card-compact cp-classes-sidebar" aria-label="班级列表">
+          <aside className="cp-classes-sidebar" aria-label="班级列表">
             <div className="cp-classes-sidebar-head">
               <h3>
-                班级 <span className="cp-count-pill">{classes.length}</span>
+                班级 <span className="cp-count">{classes.length}</span>
               </h3>
-              <button
-                type="button"
-                className="cp-btn cp-btn-primary cp-btn-sm"
-                onClick={() => setClassForm({ mode: 'create', classRoom: null })}
-              >
-                <Plus size={15} aria-hidden="true" />
-                新建
-              </button>
             </div>
             <ul className="cp-class-list">
               {classes.map((item) => {
@@ -476,6 +475,7 @@ export default function ClassesPage() {
                       <span className="cp-class-name">{item.name}</span>
                       <span className="cp-class-meta">
                         {counts.active} 人{counts.total > counts.active ? ` · 已删 ${counts.total - counts.active}` : ''}
+                        {isCurrent ? ' · 当前班' : ''}
                       </span>
                       {isDropOver ? <span className="cp-class-drop-hint">松开鼠标，移入此班</span> : null}
                     </button>
@@ -487,7 +487,7 @@ export default function ClassesPage() {
                         title="重命名班级"
                         onClick={() => setClassForm({ mode: 'rename', classRoom: item })}
                       >
-                        <Pencil size={14} aria-hidden="true" />
+                        <Pencil size={15} aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -496,22 +496,19 @@ export default function ClassesPage() {
                         title="删除班级"
                         onClick={() => setDeleteClassTarget(item)}
                       >
-                        <Trash2 size={14} aria-hidden="true" />
+                        <Trash2 size={15} aria-hidden="true" />
                       </button>
                     </div>
                   </li>
                 );
               })}
             </ul>
-            <p className="cp-classes-sidebar-hint">
-              <Info size={13} aria-hidden="true" />
-              <span>拖动学生左侧的手柄到其它班级，可直接把该学生移过去（成长值、宠物与历史保留）。</span>
-            </p>
+            <p className="cp-classes-sidebar-hint">拖到其它班级可跨班移动，成长值随学生保留。</p>
           </aside>
 
           {/* 右侧：当前班级学生 */}
           <div className="cp-classes-main">
-            <div className="cp-card cp-card-compact cp-classes-toolbar">
+            <div className="cp-classes-toolbar">
               <div className="cp-classes-title">
                 <h3>{currentClass?.name ?? '班级'}</h3>
                 <span className="cp-classes-sub">
@@ -536,7 +533,7 @@ export default function ClassesPage() {
                   <ClipboardPaste size={15} aria-hidden="true" />
                   批量粘贴
                 </button>
-                <Link to="/score" className="cp-btn cp-btn-ghost cp-btn-sm">
+                <Link to="/score" className="cp-btn cp-btn-ghost is-accent cp-btn-sm">
                   <Sparkles size={15} aria-hidden="true" />
                   去加减分
                 </Link>
@@ -605,7 +602,7 @@ export default function ClassesPage() {
             {students.length === 0 ? (
               <div className="cp-card cp-empty">
                 <div className="cp-empty-icon">
-                  <UserPlus size={28} aria-hidden="true" />
+                  <UserPlus size={22} aria-hidden="true" />
                 </div>
                 <h3>{deletedStudents.length > 0 ? '当前没有在读学生' : '这个班还没有学生'}</h3>
                 <p>
@@ -635,7 +632,7 @@ export default function ClassesPage() {
             ) : filteredStudents.length === 0 ? (
               <div className="cp-card cp-empty">
                 <div className="cp-empty-icon">
-                  <Search size={26} aria-hidden="true" />
+                  <Search size={22} aria-hidden="true" />
                 </div>
                 <h3>没有找到匹配「{query.trim()}」的学生</h3>
                 <p>可以按英文名、中文名、学号或宠物名搜索。</p>
@@ -646,7 +643,7 @@ export default function ClassesPage() {
                 </div>
               </div>
             ) : (
-              <div className="cp-card cp-card-compact cp-student-card">
+              <div className="cp-card cp-card-flush cp-student-card">
                 <div className="cp-student-list-head">
                   <span className="cp-student-check-col">
                     <input
@@ -673,6 +670,10 @@ export default function ClassesPage() {
                     const checked = checkedIds.has(student.id);
                     const isDragging = draggingId === student.id;
                     const isDropTarget = dropTargetId === student.id;
+                    const subParts = [
+                      student.chineseName?.trim() ?? '',
+                      student.studentNo?.trim() ? `学号 ${student.studentNo.trim()}` : '',
+                    ].filter((part) => part !== '');
                     return (
                       <li
                         key={student.id}
@@ -683,22 +684,25 @@ export default function ClassesPage() {
                         onDragLeave={(event) => rowDragLeave(event, student.id)}
                         onDrop={(event) => rowDrop(event, student.id)}
                       >
-                        <span className="cp-student-check-col">
+                        <label className="cp-student-check-col">
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleChecked(student.id)}
                             aria-label={`选择 ${student.englishName}`}
                           />
-                        </span>
+                        </label>
 
                         <div className="cp-student-sort">
+                          <span className="cp-drag-handle" draggable onDragStart={(event) => handleDragStart(event, student.id)} onDragEnd={handleDragEnd} role="img" aria-label={`拖动 ${student.englishName} 排序，或拖到左侧其它班级`} title="按住拖动：班内排序；拖到左侧班级：跨班移动">
+                            <GripVertical size={16} aria-hidden="true" />
+                          </span>
                           <span className="cp-order-index" title={`当前第 ${index + 1} 位`}>
                             {index + 1}
                           </span>
                           <button
                             type="button"
-                            className="cp-icon-btn cp-icon-btn-xs"
+                            className="cp-icon-btn cp-icon-btn-sm"
                             onClick={() => moveBy(student.id, -1)}
                             disabled={index <= 0}
                             aria-label={`上移 ${student.englishName}`}
@@ -708,7 +712,7 @@ export default function ClassesPage() {
                           </button>
                           <button
                             type="button"
-                            className="cp-icon-btn cp-icon-btn-xs"
+                            className="cp-icon-btn cp-icon-btn-sm"
                             onClick={() => moveBy(student.id, 1)}
                             disabled={index >= students.length - 1}
                             aria-label={`下移 ${student.englishName}`}
@@ -716,32 +720,11 @@ export default function ClassesPage() {
                           >
                             <ArrowDown size={15} aria-hidden="true" />
                           </button>
-                          <span
-                            className="cp-drag-handle"
-                            draggable
-                            onDragStart={(event) => handleDragStart(event, student.id)}
-                            onDragEnd={handleDragEnd}
-                            role="img"
-                            aria-label={`拖动 ${student.englishName} 排序，或拖到左侧其它班级`}
-                            title="按住拖动：班内排序；拖到左侧班级：跨班移动"
-                          >
-                            <GripVertical size={16} aria-hidden="true" />
-                          </span>
                         </div>
 
                         <div className="cp-student-name">
                           <strong title={student.englishName}>{student.englishName}</strong>
-                          <div className="cp-student-sub">
-                            <span className={student.chineseName ? undefined : 'is-muted'}>
-                              {student.chineseName || '未填中文名'}
-                            </span>
-                            <span className="cp-dot" aria-hidden="true">
-                              ·
-                            </span>
-                            <span className={student.studentNo ? undefined : 'is-muted'}>
-                              学号 {student.studentNo || '—'}
-                            </span>
-                          </div>
+                          <div className="cp-student-sub">{subParts.length > 0 ? subParts.join(' · ') : '—'}</div>
                         </div>
 
                         <button
@@ -754,35 +737,32 @@ export default function ClassesPage() {
                           <PetAvatar petId={student.petId} level={progress.level} size="sm" alt="" />
                           <span className="cp-student-pet-text">
                             <strong>{petNameOf(student.petId)}</strong>
-                            <span>点击更换</span>
+                          </span>
+                          <ArrowLeftRight size={14} className="cp-student-pet-hint-icon" aria-hidden="true" />
+                          <span className="cp-student-pet-hover-label" aria-hidden="true">
+                            更换
                           </span>
                         </button>
 
                         <div className="cp-student-growth">
                           <div className="cp-student-growth-top">
-                            <span className="cp-badge cp-badge-primary">Lv.{progress.level}</span>
-                            <span
-                              className={`cp-growth-pill${student.growth === 0 ? ' is-zero' : ''}`}
-                              title="当前成长值"
-                            >
-                              {student.growth}
+                            <span className={`cp-badge cp-student-lv${progress.isMax ? ' is-max' : ' cp-badge-primary'}`}>
+                              Lv.{progress.level}
                             </span>
+                            <GrowthLadder
+                              level={progress.level}
+                              maxLevel={thresholds.length}
+                              progress={ladderFill(progress)}
+                              size="md"
+                              tone={progress.isMax ? 'max' : 'default'}
+                              className="cp-student-ladder"
+                            />
                           </div>
-                          <div className="cp-student-progress">
-                            <div
-                              className="cp-progress"
-                              role="progressbar"
-                              aria-label={`${student.englishName} 本级进度`}
-                              aria-valuemin={0}
-                              aria-valuemax={100}
-                              aria-valuenow={progress.percent}
-                            >
-                              <div className="cp-progress-bar" style={{ width: `${progress.percent}%` }} />
-                            </div>
-                            <span className="cp-student-progress-hint">
-                              {progress.isMax ? '已满级' : `本级 ${progress.current}/${progress.required} · 差 ${progress.remaining} 升级`}
-                            </span>
-                          </div>
+                          <span className="cp-student-growth-hint">
+                            {progress.isMax
+                              ? `成长值 ${student.growth} · 已满级`
+                              : `成长值 ${student.growth} · 再 +${progress.remaining} 升级`}
+                          </span>
                         </div>
 
                         <div className="cp-student-actions">
@@ -822,7 +802,7 @@ export default function ClassesPage() {
             )}
 
             {deletedStudents.length > 0 ? (
-              <section className="cp-card cp-card-compact cp-deleted-panel" aria-label="已删除学生">
+              <section className="cp-card cp-card-flush cp-deleted-panel" aria-label="已删除学生">
                 <button
                   type="button"
                   className="cp-deleted-toggle"
@@ -832,7 +812,7 @@ export default function ClassesPage() {
                 >
                   <span className="cp-deleted-title">
                     <UserX size={16} aria-hidden="true" />
-                    已删除学生 <span className="cp-count-pill">{deletedStudents.length}</span>
+                    已删除学生（{deletedStudents.length}）
                   </span>
                   <span className="cp-deleted-toggle-text">
                     {showDeleted ? '收起' : '展开恢复'}
@@ -847,6 +827,7 @@ export default function ClassesPage() {
                     <ul className="cp-deleted-list">
                       {deletedStudents.map((student) => {
                         const lv = levelProgress(student.growth, thresholds).level;
+                        const referenced = referencedStudentIds.has(student.id);
                         return (
                           <li key={student.id} className="cp-deleted-row">
                             <PetAvatar petId={student.petId} level={lv} size="xs" alt="" />
@@ -858,14 +839,26 @@ export default function ClassesPage() {
                                 Lv.{lv} · 成长值 {student.growth}
                               </span>
                             </div>
-                            <button
-                              type="button"
-                              className="cp-btn cp-btn-secondary cp-btn-sm"
-                              onClick={() => void handleRestore(student)}
-                            >
-                              <RotateCcw size={14} aria-hidden="true" />
-                              恢复
-                            </button>
+                            <div className="cp-deleted-row-actions">
+                              {!referenced ? (
+                                <button
+                                  type="button"
+                                  className="cp-btn cp-btn-danger-ghost cp-btn-sm"
+                                  onClick={() => setDeleteStudentTarget(student)}
+                                >
+                                  <Trash2 size={14} aria-hidden="true" />
+                                  彻底删除
+                                </button>
+                              ) : null}
+                              <button
+                                type="button"
+                                className="cp-btn cp-btn-secondary cp-btn-sm"
+                                onClick={() => void handleRestore(student)}
+                              >
+                                <RotateCcw size={14} aria-hidden="true" />
+                                恢复
+                              </button>
+                            </div>
                           </li>
                         );
                       })}

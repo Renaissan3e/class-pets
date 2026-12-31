@@ -1,10 +1,11 @@
 /**
- * 新建 / 编辑规则弹窗。
+ * 新建 / 编辑规则弹窗（docs/ui-redesign-plan.md E.9）：共享 Dialog + 共享表单原语（.cp-form-grid / .cp-input / .cp-select / .cp-check）。
  * 字段：名称、分类（三大预设 + 自定义）、生效范围、手动可用、方向、分值（1–100）、别名、排序值。
  * 保存调用 core 命令 rule.add / rule.update，错误同时 inline + toast 显示。
  * 编辑既有规则时不提交 autoImport 补丁，完整保留 core 中已有值（旧数据兼容）。
  */
 import { useState, type FormEvent } from 'react';
+import { AlertCircle, Pencil, Plus } from 'lucide-react';
 import {
   RULE_POINTS_MAX,
   RULE_POINTS_MIN,
@@ -159,6 +160,8 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
       open
       onClose={onClose}
       busy={busy}
+      size="md"
+      icon={rule !== null ? <Pencil size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
       title={rule !== null ? `编辑规则「${rule.name}」` : '新建规则'}
       subtitle={
         isEdit
@@ -170,7 +173,8 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
           <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy}>
             取消
           </button>
-          <button type="submit" form={FORM_ID} className="cp-btn cp-btn-primary" disabled={busy}>
+          <button type="submit" form={FORM_ID} className="cp-btn cp-btn-primary" disabled={busy} aria-busy={busy}>
+            {busy ? <span className="cp-spinner" aria-hidden="true" /> : null}
             {busy ? '正在保存…' : isEdit ? '保存修改' : '创建规则'}
           </button>
         </>
@@ -178,36 +182,43 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
     >
       <form id={FORM_ID} className="cp-set-form" onSubmit={(event) => void handleSubmit(event)} noValidate>
         {error !== null ? (
-          <div className="cp-set-inline-error" role="alert">
-            {error}
+          <div className="cp-form-error" role="alert">
+            <AlertCircle size={15} aria-hidden="true" />
+            <span>{error}</span>
           </div>
         ) : null}
 
-        <div className="cp-set-field">
-          <label htmlFor="cp-rule-name">规则名称 *</label>
-          <input
-            id="cp-rule-name"
-            className="cp-set-input"
-            type="text"
-            value={name}
-            maxLength={40}
-            placeholder="例：课堂积极发言"
-            data-autofocus
-            onChange={(event) => setName(event.target.value)}
-          />
-          {rule !== null ? (
-            <span className="cp-set-hint">
-              固定 id：<code>{rule.id}</code>
-            </span>
-          ) : null}
-        </div>
+        <div className="cp-form-grid">
+          <div className="cp-field is-full">
+            <label className="cp-field-label" htmlFor="cp-rule-name">
+              规则名称 <span className="cp-required" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="cp-rule-name"
+              className="cp-input"
+              type="text"
+              value={name}
+              maxLength={40}
+              placeholder="例：课堂积极发言"
+              autoComplete="off"
+              spellCheck={false}
+              data-autofocus
+              onChange={(event) => setName(event.target.value)}
+            />
+            {rule !== null ? (
+              <span className="cp-field-hint">
+                固定 id：<code className="cp-set-code">{rule.id}</code>
+              </span>
+            ) : null}
+          </div>
 
-        <div className="cp-set-form-grid">
-          <div className="cp-set-field">
-            <label htmlFor="cp-rule-category">分类 *</label>
+          <div className="cp-field">
+            <label className="cp-field-label" htmlFor="cp-rule-category">
+              分类 <span className="cp-required" aria-hidden="true">*</span>
+            </label>
             <select
               id="cp-rule-category"
-              className="cp-set-select"
+              className="cp-select"
               value={categoryChoice}
               onChange={(event) => setCategoryChoice(event.target.value)}
             >
@@ -220,22 +231,25 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
             </select>
             {categoryChoice === CUSTOM_CATEGORY ? (
               <input
-                className="cp-set-input cp-set-input-sub"
+                className="cp-input cp-set-input-sub"
                 type="text"
                 value={customCategory}
                 maxLength={20}
                 placeholder="输入自定义分类名称"
+                autoComplete="off"
                 aria-label="自定义分类名称"
                 onChange={(event) => setCustomCategory(event.target.value)}
               />
             ) : null}
           </div>
 
-          <div className="cp-set-field">
-            <label htmlFor="cp-rule-scope">生效范围 *</label>
+          <div className="cp-field">
+            <label className="cp-field-label" htmlFor="cp-rule-scope">
+              生效范围 <span className="cp-required" aria-hidden="true">*</span>
+            </label>
             <select
               id="cp-rule-scope"
-              className="cp-set-select"
+              className="cp-select"
               value={scope}
               onChange={(event) => setScope(event.target.value)}
             >
@@ -250,89 +264,101 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
                 </option>
               ))}
             </select>
-            <span className="cp-set-hint">指定班级后，该规则只在对应班级的加减分面板出现。</span>
+            <span className="cp-field-hint">指定班级后，该规则只在对应班级的加减分面板出现。</span>
           </div>
-        </div>
 
-        <fieldset className="cp-set-fieldset">
-          <legend>计分配置</legend>
+          <fieldset className="cp-set-fieldset is-full">
+            <legend>计分配置</legend>
 
-          <label className="cp-set-check">
-            <input
-              type="checkbox"
-              checked={manualEnabled}
-              onChange={(event) => setManualEnabled(event.target.checked)}
-            />
-            <span>
-              <strong>允许手动加减分</strong>
-              <span className="cp-set-hint">在「加减分操作台」中作为按钮出现。</span>
-            </span>
-          </label>
+            <label className="cp-check">
+              <input
+                type="checkbox"
+                checked={manualEnabled}
+                onChange={(event) => setManualEnabled(event.target.checked)}
+              />
+              <span className="cp-check-text">
+                <strong>允许手动加减分</strong>
+                <span className="cp-field-hint">在「加减分操作台」中作为按钮出现。</span>
+              </span>
+            </label>
 
-          {showScoreFields ? (
-            <div className="cp-set-form-grid">
-              <div className="cp-set-field">
-                <label htmlFor="cp-rule-direction">方向 *</label>
-                <select
-                  id="cp-rule-direction"
-                  className="cp-set-select"
-                  value={direction}
-                  onChange={(event) => setDirection(event.target.value === 'deduct' ? 'deduct' : 'add')}
-                >
-                  <option value="add">加分（+）</option>
-                  <option value="deduct">扣分（−）</option>
-                </select>
-                {!manualEnabled && hasLegacyAutoImport ? (
-                  <span className="cp-set-hint">该规则当前不提供手动分值；勾选「允许手动加减分」后会按此方向与分值在加减分面板出现。</span>
-                ) : null}
+            {showScoreFields ? (
+              <div className="cp-form-grid cp-set-fieldset-grid">
+                <div className="cp-field">
+                  <label className="cp-field-label" htmlFor="cp-rule-direction">
+                    方向 <span className="cp-required" aria-hidden="true">*</span>
+                  </label>
+                  <select
+                    id="cp-rule-direction"
+                    className="cp-select"
+                    value={direction}
+                    onChange={(event) => setDirection(event.target.value === 'deduct' ? 'deduct' : 'add')}
+                  >
+                    <option value="add">加分（+）</option>
+                    <option value="deduct">扣分（−）</option>
+                  </select>
+                  {!manualEnabled && hasLegacyAutoImport ? (
+                    <span className="cp-field-hint">该规则当前不提供手动分值；勾选「允许手动加减分」后会按此方向与分值在加减分面板出现。</span>
+                  ) : null}
+                </div>
+                <div className="cp-field">
+                  <label className="cp-field-label" htmlFor="cp-rule-points">
+                    分值（{RULE_POINTS_MIN}–{RULE_POINTS_MAX} 正整数）{' '}
+                    <span className="cp-required" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="cp-rule-points"
+                    className="cp-input cp-set-points-input"
+                    type="text"
+                    inputMode="numeric"
+                    value={pointsInput}
+                    autoComplete="off"
+                    onChange={(event) => setPointsInput(event.target.value)}
+                  />
+                  <span className="cp-field-hint">
+                    实际分值：{direction === 'add' ? '+' : '−'}
+                    {/^\d+$/.test(pointsInput.trim()) ? pointsInput.trim() : '?'}
+                  </span>
+                </div>
               </div>
-              <div className="cp-set-field">
-                <label htmlFor="cp-rule-points">分值（{RULE_POINTS_MIN}–{RULE_POINTS_MAX} 正整数）*</label>
-                <input
-                  id="cp-rule-points"
-                  className="cp-set-input"
-                  type="text"
-                  inputMode="numeric"
-                  value={pointsInput}
-                  onChange={(event) => setPointsInput(event.target.value)}
-                />
-                <span className="cp-set-hint">
-                  实际分值：{direction === 'add' ? '+' : '−'}
-                  {/^\d+$/.test(pointsInput.trim()) ? pointsInput.trim() : '?'}
-                </span>
+            ) : (
+              <div className="cp-field-hint">
+                该规则当前不提供手动加减分；勾选上方选项后可设置方向与分值，并在加减分操作台使用。
               </div>
-            </div>
-          ) : (
-            <div className="cp-set-hint">
-              该规则当前不提供手动加减分；勾选上方选项后可设置方向与分值，并在加减分操作台使用。
-            </div>
-          )}
-        </fieldset>
+            )}
+          </fieldset>
 
-        <div className="cp-set-form-grid">
-          <div className="cp-set-field">
-            <label htmlFor="cp-rule-aliases">别名（可选）</label>
+          <div className="cp-field">
+            <label className="cp-field-label" htmlFor="cp-rule-aliases">
+              别名 <span className="cp-field-optional">可选</span>
+            </label>
             <input
               id="cp-rule-aliases"
-              className="cp-set-input"
+              className="cp-input"
               type="text"
               value={aliasesInput}
               placeholder="用逗号分隔，例：积极举手，发言"
+              autoComplete="off"
+              spellCheck={false}
               onChange={(event) => setAliasesInput(event.target.value)}
             />
-            <span className="cp-set-hint">逗号 / 顿号 / 分号分隔；用于识别同一规则的其他叫法。</span>
+            <span className="cp-field-hint">逗号 / 顿号 / 分号分隔；用于识别同一规则的其他叫法。</span>
           </div>
-          <div className="cp-set-field">
-            <label htmlFor="cp-rule-sort">排序值（越小越靠前）</label>
+
+          <div className="cp-field">
+            <label className="cp-field-label" htmlFor="cp-rule-sort">
+              排序值（越小越靠前）
+            </label>
             <input
               id="cp-rule-sort"
-              className="cp-set-input"
+              className="cp-input cp-set-points-input"
               type="text"
               inputMode="numeric"
               value={sortOrderInput}
+              autoComplete="off"
               onChange={(event) => setSortOrderInput(event.target.value)}
             />
-            <span className="cp-set-hint">也可在列表中用上移 / 下移调整同分类内顺序。</span>
+            <span className="cp-field-hint">也可在列表中用上移 / 下移调整同分类内顺序。</span>
           </div>
         </div>
       </form>

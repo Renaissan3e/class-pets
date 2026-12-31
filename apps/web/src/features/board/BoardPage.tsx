@@ -25,15 +25,14 @@ import {
 import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
+  ArrowLeft,
   CalendarDays,
-  Crown,
   LockKeyhole,
   Maximize2,
   Minimize2,
   PawPrint,
   RefreshCw,
   ShieldCheck,
-  X,
 } from 'lucide-react';
 import {
   BOARD_POLL_DEFAULT,
@@ -45,6 +44,8 @@ import {
   type PetDefinition,
   type Student,
 } from '@class-pets/core';
+import { Dialog } from '../../components/Dialog';
+import { GrowthLadder } from '../../components/GrowthLadder';
 import { useToast } from '../../components/ToastProvider';
 import { displayName, formatClock, signedText } from '../../lib/format';
 import { useAppStore } from '../../store/appStore';
@@ -59,6 +60,31 @@ const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '�
 const DEFAULT_PET_COLOR = '#EDE7FF';
 
 type ExitModal = null | 'pin' | 'confirm';
+
+/** 大屏密度分档（纯展示映射，见 docs/ui-redesign-plan.md E.4 / D.8）：按在读学生数选择列×行。 */
+export type BoardDensity =
+  | 'd-1-4'
+  | 'd-5-6'
+  | 'd-7-12'
+  | 'd-13-18'
+  | 'd-19-24'
+  | 'd-25-32'
+  | 'd-33-40'
+  | 'd-41-50'
+  | 'd-many';
+
+export function densityOf(count: number): BoardDensity {
+  const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+  if (n <= 4) return 'd-1-4';
+  if (n <= 6) return 'd-5-6';
+  if (n <= 12) return 'd-7-12';
+  if (n <= 18) return 'd-13-18';
+  if (n <= 24) return 'd-19-24';
+  if (n <= 32) return 'd-25-32';
+  if (n <= 40) return 'd-33-40';
+  if (n <= 50) return 'd-41-50';
+  return 'd-many';
+}
 
 interface BubbleInfo {
   key: number;
@@ -166,7 +192,13 @@ function StudentCard({ student, thresholds, nameMode, pet, bubble, packLoading }
   const emoji = pet?.emoji !== undefined && pet.emoji.trim() !== '' ? pet.emoji : '🐾';
   const altText = `${pet?.name ?? '宠物'} Lv.${progress.level}`;
   const showLoadingPlaceholder = pet === null && packLoading;
-  const cardStyle = { '--cpb-pet-color': petColor } as CSSProperties;
+  const cardStyle = { '--cpb-pet': petColor } as CSSProperties;
+  const ladderProgress = progress.isMax
+    ? 1
+    : progress.required > 0
+      ? Math.min(1, Math.max(0, progress.current / progress.required))
+      : 0;
+  const maxLevel = thresholds.length;
 
   return (
     <article className={`cpb-card${progress.isMax ? ' is-max' : ''}`} style={cardStyle} data-student-id={student.id}>
@@ -199,10 +231,10 @@ function StudentCard({ student, thresholds, nameMode, pet, bubble, packLoading }
             <span aria-hidden="true">{emoji}</span>
           </div>
         )}
-        <span className="cpb-level-badge">
-          {progress.isMax ? <Crown aria-hidden="true" /> : null}
-          Lv.{progress.level}
-        </span>
+        <div className="cpb-badges">
+          <span className="cpb-level-badge cp-num">Lv.{progress.level}</span>
+          {progress.isMax ? <span className="cpb-max-tag">满级</span> : null}
+        </div>
       </div>
 
       <h3 className="cpb-name" title={name}>
@@ -210,22 +242,33 @@ function StudentCard({ student, thresholds, nameMode, pet, bubble, packLoading }
       </h3>
 
       <div
-        className="cpb-progress"
+        className="cpb-progress-wrap"
         role="progressbar"
         aria-label={`${name} 本级进度`}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress.percent}
         aria-valuetext={`Lv.${progress.level} 本级 ${progress.current}/${progress.required}`}
-        title={`本级进度 ${progress.current}/${progress.required}（${progress.percent}%）`}
+        title={`Lv.${progress.level} 本级 ${progress.current}/${progress.required}（${progress.percent}%）`}
       >
-        <div className="cpb-progress-fill" style={{ width: `${progress.percent}%` }} />
+        <GrowthLadder
+          level={progress.level}
+          maxLevel={maxLevel}
+          progress={ladderProgress}
+          size="lg"
+          tone={progress.isMax ? 'max' : 'default'}
+        />
       </div>
 
       <p className="cpb-growth cp-num">
-        {progress.isMax
-          ? `已满级 · 成长值 ${student.growth}`
-          : `成长值 ${student.growth} / 距下一级 ${progress.remaining}`}
+        {progress.isMax ? (
+          `成长值 ${student.growth} · 已满级`
+        ) : (
+          <>
+            成长值 {student.growth} · 距 Lv.{progress.level + 1}{' '}
+            <span className="cpb-growth-rest">还差 {progress.remaining}</span>
+          </>
+        )}
       </p>
     </article>
   );
@@ -367,16 +410,52 @@ export default function BoardPage() {
     }
   }, [showToast]);
 
-  /* ---------- 挂载：锁定页面滚动；卸载：退出全屏 ---------- */
+  /* ---------- 挂载：锁定页面滚动、焦点移入大屏；卸载：退出全屏 ---------- */
+  const rootRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     const previousOverscroll = document.body.style.overscrollBehavior;
     document.body.style.overflow = 'hidden';
     document.body.style.overscrollBehavior = 'none';
+    // 大屏覆盖在 AppLayout 之上：把初始焦点移入大屏，避免 Tab 落到被遮挡的侧栏/顶栏
+    rootRef.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previousOverflow;
       document.body.style.overscrollBehavior = previousOverscroll;
     };
+  }, []);
+
+  // 焦点圈闭在大屏内（弹窗打开时交给共享 Dialog 自己处理）；
+  // 工具栏隐藏时按 Tab 聚焦其内控件会触发 focus-within 恢复可见。
+  useEffect(() => {
+    const TABBABLE =
+      'button:not([disabled]), select:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const onTabKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || modalOpenRef.current) return;
+      const root = rootRef.current;
+      if (root === null) return;
+      const focusables = Array.from(root.querySelectorAll<HTMLElement>(TABBABLE)).filter(
+        (element) => element.offsetParent !== null,
+      );
+      if (focusables.length === 0) return;
+      const first = focusables[0] as HTMLElement;
+      const last = focusables[focusables.length - 1] as HTMLElement;
+      const active = document.activeElement;
+      if (active === null || active === root || !root.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+        return;
+      }
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onTabKeyDown, true);
+    return () => window.removeEventListener('keydown', onTabKeyDown, true);
   }, []);
 
   useEffect(
@@ -535,22 +614,15 @@ export default function BoardPage() {
   }, []);
 
   useEffect(() => {
-    if (exitModal !== 'pin') return;
-    const timer = window.setTimeout(() => pinInputRef.current?.focus(), 40);
-    return () => window.clearTimeout(timer);
-  }, [exitModal]);
-
-  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (modalOpenRef.current) {
         if (verifyingRef.current) return;
         event.preventDefault();
-        setExitModal(null);
-        setPin('');
-        setPinError(null);
-        setVerifying(false);
-        window.setTimeout(() => exitButtonRef.current?.focus(), 30);
+        closeExitModal();
+        window.setTimeout(() => {
+          if (document.activeElement === document.body) exitButtonRef.current?.focus();
+        }, 40);
         return;
       }
       event.preventDefault();
@@ -558,7 +630,7 @@ export default function BoardPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [openExitFlow]);
+  }, [openExitFlow, closeExitModal]);
 
   const handleExitConfirmed = useCallback(() => {
     setExitModal(null);
@@ -612,7 +684,9 @@ export default function BoardPage() {
 
   return (
     <div
+      ref={rootRef}
       className="cpb-root"
+      tabIndex={-1}
       onPointerMove={revealToolbar}
       onPointerDown={revealToolbar}
       onKeyDown={onRootKeyDown}
@@ -718,13 +792,21 @@ export default function BoardPage() {
       {isEmpty ? (
         <section className="cpb-empty" aria-label="大屏暂无学生">
           <div className="cpb-empty-icon" aria-hidden="true">
-            <PawPrint strokeWidth={2.2} />
+            <PawPrint size={26} strokeWidth={2.2} />
           </div>
           <h2>请先在教师端创建班级并添加学生</h2>
           <p>大屏仅用于展示学生的宠物成长，不提供任何编辑入口；添加班级与学生后，这里会自动出现宠物卡片。</p>
+          <button type="button" className="cp-btn cp-btn-secondary cpb-empty-btn" onClick={() => navigate('/')}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            返回总览
+          </button>
         </section>
       ) : (
-        <main className="cpb-grid" aria-label={`${currentClass?.name ?? '当前班级'} 宠物卡片`}>
+        <main
+          className="cpb-grid"
+          data-density={densityOf(students.length)}
+          aria-label={`${currentClass?.name ?? '当前班级'} 宠物卡片`}
+        >
           {students.map((student) => (
             <StudentCard
               key={student.id}
@@ -745,105 +827,91 @@ export default function BoardPage() {
         </div>
       ) : null}
 
-      {exitModal === 'pin' ? (
-        <div
-          className="cpb-modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeExitModal();
-          }}
-        >
-          <div className="cpb-modal" role="dialog" aria-modal="true" aria-labelledby="cpb-pin-title">
-            <div className="cpb-modal-head">
-              <span className="cpb-modal-icon" aria-hidden="true">
-                <LockKeyhole />
-              </span>
-              <h3 id="cpb-pin-title">退出只读大屏</h3>
-            </div>
-            <p className="cpb-modal-desc">大屏已设置 PIN 保护。请输入 4–6 位数字 PIN，验证通过后将返回教师端总览。</p>
-            <form className="cpb-pin-form" onSubmit={(event) => void submitPin(event)} noValidate>
-              <label className="cpb-field-label" htmlFor="cpb-pin-input">
-                大屏 PIN（4–6 位数字）
-              </label>
-              <input
-                ref={pinInputRef}
-                id="cpb-pin-input"
-                className={`cpb-pin-input${pinError !== null ? ' has-error' : ''}`}
-                type="password"
-                inputMode="numeric"
-                autoComplete="off"
-                spellCheck={false}
-                maxLength={PIN_MAX_LENGTH}
-                placeholder="••••"
-                value={pin}
-                onChange={(event) => {
-                  const next = event.target.value.replace(/\D/g, '').slice(0, PIN_MAX_LENGTH);
-                  setPin(next);
-                  if (pinError !== null) setPinError(null);
-                }}
-                aria-invalid={pinError !== null ? true : undefined}
-                aria-describedby={pinError !== null ? 'cpb-pin-error' : undefined}
-                disabled={verifying}
-              />
-              {pinError !== null ? (
-                <p id="cpb-pin-error" className="cpb-modal-error" role="alert">
-                  <AlertTriangle aria-hidden="true" />
-                  {pinError}
-                </p>
-              ) : null}
-              <div className="cpb-modal-actions">
-                <button
-                  type="button"
-                  className="cpb-modal-btn cpb-modal-btn-ghost"
-                  onClick={closeExitModal}
-                  disabled={verifying}
-                >
-                  取消
-                </button>
-                <button type="submit" className="cpb-modal-btn cpb-modal-btn-primary" disabled={verifying}>
-                  {verifying ? '验证中…' : '退出大屏'}
-                </button>
-              </div>
-              <p className="cpb-modal-hint">按 Esc 取消；连续输错可重新输入</p>
-            </form>
-          </div>
-        </div>
-      ) : null}
-
-      {exitModal === 'confirm' ? (
-        <div
-          className="cpb-modal-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeExitModal();
-          }}
-        >
-          <div className="cpb-modal" role="dialog" aria-modal="true" aria-labelledby="cpb-confirm-title">
-            <div className="cpb-modal-head">
-              <span className="cpb-modal-icon is-warning" aria-hidden="true">
-                <AlertTriangle />
-              </span>
-              <h3 id="cpb-confirm-title">尚未设置大屏 PIN，仍要退出吗？</h3>
-            </div>
-            <p className="cpb-modal-desc">
-              退出后将返回教师端总览。建议在「设置 → 大屏」中设置大屏 PIN，防止学生在大屏上随意退出只读展示。
+      <Dialog
+        open={exitModal === 'pin'}
+        title="退出只读大屏"
+        onClose={closeExitModal}
+        size="sm"
+        busy={verifying}
+        className="cpb-modal"
+        icon={<LockKeyhole size={18} aria-hidden="true" />}
+        footer={
+          <>
+            <button type="button" className="cp-btn cp-btn-secondary" onClick={closeExitModal} disabled={verifying}>
+              取消
+            </button>
+            <button
+              type="submit"
+              form="cpb-pin-form"
+              className="cp-btn cp-btn-primary"
+              disabled={verifying}
+              aria-busy={verifying ? true : undefined}
+            >
+              {verifying ? '验证中…' : '退出大屏'}
+            </button>
+          </>
+        }
+      >
+        <p className="cpb-modal-desc">大屏已设置 PIN 保护。请输入 4–6 位数字 PIN，验证通过后将返回教师端总览。</p>
+        <form id="cpb-pin-form" className="cpb-pin-form" onSubmit={(event) => void submitPin(event)} noValidate>
+          <label className="cp-field-label" htmlFor="cpb-pin-input">
+            大屏 PIN（4–6 位数字）
+          </label>
+          <input
+            ref={pinInputRef}
+            id="cpb-pin-input"
+            className="cp-input cpb-pin-input"
+            data-autofocus
+            type="password"
+            inputMode="numeric"
+            autoComplete="off"
+            spellCheck={false}
+            maxLength={PIN_MAX_LENGTH}
+            placeholder="••••"
+            value={pin}
+            onChange={(event) => {
+              const next = event.target.value.replace(/\D/g, '').slice(0, PIN_MAX_LENGTH);
+              setPin(next);
+              if (pinError !== null) setPinError(null);
+            }}
+            aria-invalid={pinError !== null ? true : undefined}
+            aria-describedby={pinError !== null ? 'cpb-pin-error' : undefined}
+            disabled={verifying}
+          />
+          {pinError !== null ? (
+            <p id="cpb-pin-error" className="cpb-modal-error" role="alert">
+              <AlertTriangle size={14} aria-hidden="true" />
+              {pinError}
             </p>
-            <div className="cpb-modal-actions">
-              <button
-                type="button"
-                className="cpb-modal-btn cpb-modal-btn-ghost"
-                onClick={closeExitModal}
-                autoFocus
-              >
-                <X aria-hidden="true" />
-                取消
-              </button>
-              <button type="button" className="cpb-modal-btn cpb-modal-btn-primary" onClick={handleExitConfirmed}>
-                仍要退出
-              </button>
-            </div>
-            <p className="cpb-modal-hint">按 Esc 取消</p>
-          </div>
-        </div>
-      ) : null}
+          ) : null}
+        </form>
+        <p className="cpb-modal-hint">按 Esc 取消；连续输错可重新输入</p>
+      </Dialog>
+
+      <Dialog
+        open={exitModal === 'confirm'}
+        title="尚未设置大屏 PIN，仍要退出吗？"
+        onClose={closeExitModal}
+        size="sm"
+        className="cpb-modal"
+        icon={<AlertTriangle size={18} aria-hidden="true" />}
+        iconTone="warning"
+        footer={
+          <>
+            <button type="button" className="cp-btn cp-btn-secondary" onClick={closeExitModal} data-autofocus>
+              取消
+            </button>
+            <button type="button" className="cp-btn cp-btn-danger" onClick={handleExitConfirmed}>
+              仍要退出
+            </button>
+          </>
+        }
+      >
+        <p className="cpb-modal-desc">
+          退出后将返回教师端总览。建议在「设置 → 大屏与显示」中设置大屏 PIN，防止学生在大屏上随意退出只读展示。
+        </p>
+        <p className="cpb-modal-hint">按 Esc 取消</p>
+      </Dialog>
     </div>
   );
 }

@@ -1,15 +1,19 @@
 /**
- * 设置 → 加减分规则：
- *  - 按分类分组展示 snapshot.rules（含已停用 archived）；
- *  - 新建 / 编辑（RuleEditorModal）、上移 / 下移（rule.reorder）、启用 / 停用（rule.update archived）；
- *  - 删除自定义规则（rule.delete：被批次/模板引用或固定 id 时 core 只停用，界面按返回值提示）；
- *  - 恢复默认规则库（rule.resetDefaults，确认后显示移除/保留统计）。
+ * 设置 → 加减分规则（docs/ui-redesign-plan.md E.9）：
+ *  - 顶栏（标题 + 计数 + 恢复默认规则库 / 新建规则）+ 一行 helper 说明；
+ *  - 启用中的规则按分类分组，每组一张 cp-card cp-card-flush 紧凑列表（每行 ≥48px；名称 + 分值徽章 + 元信息 + 操作）；
+ *    列表不暴露固定规则 id（放到 title 与编辑弹窗中）；
+ *  - 已停用规则折叠进 <details class="cp-set-archived">，行内提供 启用 / 编辑 /（自定义）删除；
+ *  - 新建 / 编辑（RuleEditorModal）、上移 / 下移（rule.reorder）、停用 / 启用（rule.update archived）、
+ *    删除自定义规则（rule.delete：被引用时 core 只停用，界面按返回值提示）、恢复默认规则库（rule.resetDefaults）。
+ * 弹窗经 Modal.tsx 薄封装使用共享 Dialog。
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import {
+  AlertCircle,
   ArrowDown,
   ArrowUp,
-  CircleHelp,
+  Info,
   Pencil,
   Plus,
   RotateCcw,
@@ -30,6 +34,22 @@ import { categoryTone, ruleSignedLabel } from './ruleMeta';
 
 type ConfirmState = { kind: 'delete'; rule: Rule } | { kind: 'reset' };
 
+interface PointsBadge {
+  text: string;
+  className: string;
+}
+
+function pointsBadgeOf(rule: Rule): PointsBadge {
+  const manual = rule.manual;
+  if (manual !== null && manual.enabled) {
+    return {
+      text: ruleSignedLabel(manual),
+      className: `cp-badge cp-set-rule-points ${manual.direction === 'add' ? 'is-add' : 'is-deduct'}`,
+    };
+  }
+  return { text: '不可手动', className: 'cp-badge cp-badge-neutral cp-set-rule-points is-off' };
+}
+
 export function RulesSection() {
   const snapshot = useAppStore((state) => state.snapshot);
   const dispatch = useAppStore((state) => state.dispatch);
@@ -46,14 +66,17 @@ export function RulesSection() {
 
   const groups = useMemo(() => {
     if (!snapshot) return [] as { category: string; rules: Rule[] }[];
+    const activeRules = ordered.filter((rule) => !rule.archived);
     const categories: string[] = ['学习类指标', '行为类指标', '健康类指标'];
-    for (const rule of ordered) {
+    for (const rule of activeRules) {
       if (!categories.includes(rule.category)) categories.push(rule.category);
     }
     return categories
-      .map((category) => ({ category, rules: ordered.filter((rule) => rule.category === category) }))
+      .map((category) => ({ category, rules: activeRules.filter((rule) => rule.category === category) }))
       .filter((group) => group.rules.length > 0);
   }, [ordered, snapshot]);
+
+  const archivedRules = useMemo(() => ordered.filter((rule) => rule.archived), [ordered]);
 
   const classOptions = useMemo<RuleClassOption[]>(() => {
     if (!snapshot) return [];
@@ -84,15 +107,21 @@ export function RulesSection() {
   }
 
   async function moveRule(rule: Rule, direction: -1 | 1): Promise<void> {
-    const ids = ordered.map((item) => item.id);
-    const from = ids.indexOf(rule.id);
+    // 只在「启用中」的同分类规则之间移动（已停用规则折叠在详情里，不参与上移 / 下移）
+    const activeOrdered = ordered.filter((item) => !item.archived);
+    const from = activeOrdered.findIndex((item) => item.id === rule.id);
     if (from < 0) return;
     let to = from + direction;
-    while (to >= 0 && to < ordered.length && ordered[to]!.category !== rule.category) to += direction;
-    if (to < 0 || to >= ordered.length) return;
-    const tmp = ids[from]!;
-    ids[from] = ids[to]!;
-    ids[to] = tmp;
+    while (to >= 0 && to < activeOrdered.length && activeOrdered[to]!.category !== rule.category) to += direction;
+    if (to < 0 || to >= activeOrdered.length) return;
+    const otherId = activeOrdered[to]!.id;
+    const ids = ordered.map((item) => item.id);
+    const i = ids.indexOf(rule.id);
+    const j = ids.indexOf(otherId);
+    if (i < 0 || j < 0) return;
+    const tmp = ids[i]!;
+    ids[i] = ids[j]!;
+    ids[j] = tmp;
     const result = await dispatch({ type: 'rule.reorder', orderedIds: ids });
     if (!result.ok) showToast({ message: result.message, tone: 'error' });
   }
@@ -129,7 +158,7 @@ export function RulesSection() {
         setConfirm(null);
         showToast({
           message: result.data.archived
-            ? `规则「${target.name}」已被历史批次或模板引用，已停用并保留记录`
+            ? `规则「${target.name}」已被历史批次引用，已停用并保留记录`
             : `已删除自定义规则「${target.name}」`,
           tone: result.data.archived ? 'info' : 'success',
         });
@@ -159,147 +188,196 @@ export function RulesSection() {
     }
   }
 
+  function openDeleteConfirm(rule: Rule): void {
+    setConfirmError(null);
+    setConfirm({ kind: 'delete', rule });
+  }
+
+  function renderRuleRow(rule: Rule, options: { archived: boolean; indexInGroup?: number; groupLength?: number }): ReactElement {
+    const isDefaultId = DEFAULT_RULE_ID_SET.has(rule.id);
+    const badge = pointsBadgeOf(rule);
+    const { archived } = options;
+    return (
+      <article
+        key={rule.id}
+        className={`cp-set-rule${archived ? ' is-archived' : ''}`}
+        aria-label={rule.name}
+        title={isDefaultId ? `固定 id：${rule.id}` : '自定义规则'}
+      >
+        <div className="cp-set-rule-main">
+          <div className="cp-set-rule-title">
+            <strong className="cp-set-rule-name">{rule.name}</strong>
+            {archived ? <span className="cp-badge cp-badge-neutral cp-set-rule-archived-tag">已停用</span> : null}
+          </div>
+          {rule.aliases.length > 0 ? (
+            <span className="cp-set-rule-aliases">别名：{rule.aliases.join('、')}</span>
+          ) : null}
+        </div>
+
+        <span className={badge.className} title={rule.manual?.enabled ? '手动加减分分值' : '不提供手动加减分'}>
+          {badge.text}
+        </span>
+
+        <div className="cp-set-rule-meta">
+          <span>{archived ? rule.category : scopeLabel(rule.scope)}</span>
+          <span className="cp-set-rule-meta-sep" aria-hidden="true">
+            ·
+          </span>
+          <span>{archived ? scopeLabel(rule.scope) : `排序 ${rule.sortOrder}`}</span>
+          {archived ? (
+            <>
+              <span className="cp-set-rule-meta-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>排序 {rule.sortOrder}</span>
+            </>
+          ) : null}
+        </div>
+
+        <div className="cp-set-rule-actions">
+          {archived ? (
+            <>
+              <button
+                type="button"
+                className="cp-btn cp-btn-ghost is-accent cp-btn-sm"
+                onClick={() => void toggleArchived(rule)}
+              >
+                启用
+              </button>
+              <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={() => setEditor({ rule })}>
+                <Pencil size={14} aria-hidden="true" />
+                编辑
+              </button>
+              {!isDefaultId ? (
+                <button
+                  type="button"
+                  className="cp-btn cp-btn-danger-ghost cp-btn-sm"
+                  onClick={() => openDeleteConfirm(rule)}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  删除
+                </button>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="cp-icon-btn cp-icon-btn-sm"
+                title="上移"
+                aria-label={`上移规则 ${rule.name}`}
+                disabled={options.indexInGroup === 0}
+                onClick={() => void moveRule(rule, -1)}
+              >
+                <ArrowUp size={15} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="cp-icon-btn cp-icon-btn-sm"
+                title="下移"
+                aria-label={`下移规则 ${rule.name}`}
+                disabled={options.indexInGroup === (options.groupLength ?? 1) - 1}
+                onClick={() => void moveRule(rule, 1)}
+              >
+                <ArrowDown size={15} aria-hidden="true" />
+              </button>
+              <button type="button" className="cp-btn cp-btn-ghost is-accent cp-btn-sm" onClick={() => setEditor({ rule })}>
+                <Pencil size={14} aria-hidden="true" />
+                编辑
+              </button>
+              <button
+                type="button"
+                className="cp-btn cp-btn-ghost cp-btn-sm cp-set-rule-stop"
+                onClick={() => void toggleArchived(rule)}
+              >
+                停用
+              </button>
+              {!isDefaultId ? (
+                <button
+                  type="button"
+                  className="cp-btn cp-btn-danger-ghost cp-btn-sm"
+                  onClick={() => openDeleteConfirm(rule)}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  删除
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+      </article>
+    );
+  }
+
   return (
     <div className="cp-set-stack">
-      <section className="cp-card cp-card-compact cp-set-toolbar" aria-label="规则库概览">
+      <div className="cp-set-rules-head">
         <div>
-          <h3 className="cp-set-card-title">加减分规则库</h3>
-          <p className="cp-set-hint">
-            共 {snapshot.rules.length} 条规则：启用 {activeCount} 条 · 停用 {archivedCount} 条。修改名称、分值或分类只影响之后的加减分，历史批次保留当时的分值快照。
+          <h3 className="cp-set-section-title">加减分规则库</h3>
+          <p className="cp-set-rules-count">
+            共 {snapshot.rules.length} 条 · 启用 {activeCount} · 停用 {archivedCount}
           </p>
         </div>
         <div className="cp-set-toolbar-actions">
           <button
             type="button"
-            className="cp-btn cp-btn-secondary"
+            className="cp-btn cp-btn-secondary cp-btn-sm"
             onClick={() => {
               setConfirmError(null);
               setConfirm({ kind: 'reset' });
             }}
           >
-            <RotateCcw size={16} aria-hidden="true" />
+            <RotateCcw size={15} aria-hidden="true" />
             恢复默认规则库
           </button>
-          <button type="button" className="cp-btn cp-btn-primary" onClick={() => setEditor({ rule: null })}>
-            <Plus size={17} aria-hidden="true" />
+          <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => setEditor({ rule: null })}>
+            <Plus size={16} aria-hidden="true" />
             新建规则
           </button>
         </div>
-      </section>
-
-      <div className="cp-set-info">
-        <CircleHelp size={16} aria-hidden="true" />
-        <span>
-          「停用」后规则不再出现在加减分面板，但历史批次仍保留原规则名与分值；删除自定义规则时，若已被批次或模板引用，core 会自动改为停用而不是物理删除。
-        </span>
       </div>
 
-      {groups.length === 0 ? (
+      <p className="cp-helper cp-set-rules-helper">
+        <Info size={14} aria-hidden="true" />
+        <span>停用后规则不再出现在加减分操作台；历史批次仍保留当时的分值与规则名。删除有引用的自定义规则会自动改为停用。</span>
+      </p>
+
+      {groups.length === 0 && archivedRules.length === 0 ? (
         <section className="cp-card cp-empty">
           <h3>规则库为空</h3>
           <p>可以点击「恢复默认规则库」载入 15 条默认规则，或点击「新建规则」创建第一条自定义规则。</p>
         </section>
       ) : (
-        groups.map((group) => {
-          const tone = categoryTone(group.category);
-          return (
-            <section key={group.category} className="cp-set-rule-group" aria-label={`${group.category}规则`}>
-              <header className="cp-set-rule-group-head">
-                <span className={`cp-set-cat-dot is-${tone}`} aria-hidden="true" />
-                <h4>{group.category}</h4>
-                <span className="cp-badge cp-badge-neutral">{group.rules.length} 条</span>
-              </header>
-              <div className="cp-set-rule-list">
-                {group.rules.map((rule, indexInGroup) => {
-                  const isDefaultId = DEFAULT_RULE_ID_SET.has(rule.id);
-                  const manual = rule.manual;
-                  return (
-                    <article
-                      key={rule.id}
-                      className={`cp-set-rule${rule.archived ? ' is-archived' : ''}`}
-                      aria-label={rule.name}
-                    >
-                      <div className="cp-set-rule-main">
-                        <div className="cp-set-rule-title">
-                          <strong>{rule.name}</strong>
-                          {rule.archived ? <span className="cp-badge cp-badge-neutral">已停用</span> : null}
-                          {manual !== null && manual.enabled ? (
-                            <span
-                              className={`cp-badge ${manual.direction === 'add' ? 'cp-badge-success' : 'cp-badge-danger'}`}
-                              title="手动加减分方向与分值"
-                            >
-                              手动 {ruleSignedLabel(manual)}
-                            </span>
-                          ) : (
-                            <span className="cp-badge cp-badge-neutral" title="不提供手动加减分">
-                              不可手动
-                            </span>
-                          )}
-                        </div>
-                        <div className="cp-set-rule-meta">
-                          <span>范围：{scopeLabel(rule.scope)}</span>
-                          <span>排序：{rule.sortOrder}</span>
-                          {rule.aliases.length > 0 ? <span>别名：{rule.aliases.join('、')}</span> : null}
-                          {isDefaultId ? <code className="cp-set-rule-id">{rule.id}</code> : <span>自定义规则</span>}
-                        </div>
-                      </div>
-                      <div className="cp-set-rule-actions">
-                        <button
-                          type="button"
-                          className="cp-set-icon-btn"
-                          title="上移"
-                          aria-label={`上移规则 ${rule.name}`}
-                          disabled={indexInGroup === 0}
-                          onClick={() => void moveRule(rule, -1)}
-                        >
-                          <ArrowUp size={15} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          className="cp-set-icon-btn"
-                          title="下移"
-                          aria-label={`下移规则 ${rule.name}`}
-                          disabled={indexInGroup === group.rules.length - 1}
-                          onClick={() => void moveRule(rule, 1)}
-                        >
-                          <ArrowDown size={15} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          className="cp-btn cp-btn-ghost cp-btn-sm"
-                          onClick={() => setEditor({ rule })}
-                        >
-                          <Pencil size={14} aria-hidden="true" />
-                          编辑
-                        </button>
-                        <button
-                          type="button"
-                          className="cp-btn cp-btn-ghost cp-btn-sm"
-                          onClick={() => void toggleArchived(rule)}
-                        >
-                          {rule.archived ? '启用' : '停用'}
-                        </button>
-                        {!isDefaultId ? (
-                          <button
-                            type="button"
-                            className="cp-btn cp-set-btn-danger cp-btn-sm"
-                            onClick={() => {
-                              setConfirmError(null);
-                              setConfirm({ kind: 'delete', rule });
-                            }}
-                          >
-                            <Trash2 size={14} aria-hidden="true" />
-                            删除
-                          </button>
-                        ) : null}
-                      </div>
-                    </article>
-                  );
-                })}
+        <>
+          {groups.length === 0 ? <p className="cp-helper">当前没有启用中的规则，可在下方「已停用规则」中重新启用。</p> : null}
+
+          {groups.map((group) => {
+            const tone = categoryTone(group.category);
+            return (
+              <section key={group.category} className="cp-set-rule-group" aria-label={`${group.category}规则`}>
+                <header className="cp-set-rule-group-head">
+                  <span className={`cp-set-cat-dot is-${tone}`} aria-hidden="true" />
+                  <h4>{group.category}</h4>
+                  <span className="cp-count">{group.rules.length}</span>
+                </header>
+                <div className="cp-card cp-card-flush cp-set-rule-list">
+                  {group.rules.map((rule, indexInGroup) =>
+                    renderRuleRow(rule, { archived: false, indexInGroup, groupLength: group.rules.length }),
+                  )}
+                </div>
+              </section>
+            );
+          })}
+
+          {archivedRules.length > 0 ? (
+            <details className="cp-set-archived">
+              <summary>已停用规则（{archivedRules.length}）</summary>
+              <div className="cp-card cp-card-flush cp-set-rule-list cp-set-archived-list">
+                {archivedRules.map((rule) => renderRuleRow(rule, { archived: true }))}
               </div>
-            </section>
-          );
-        })
+            </details>
+          ) : null}
+        </>
       )}
 
       {editor !== null ? (
@@ -318,8 +396,16 @@ export function RulesSection() {
             if (!confirmBusy) setConfirm(null);
           }}
           busy={confirmBusy}
-          tone={confirm.kind === 'delete' ? 'danger' : 'default'}
           size="sm"
+          tone={confirm.kind === 'delete' ? 'danger' : 'default'}
+          icon={
+            confirm.kind === 'delete' ? (
+              <Trash2 size={18} aria-hidden="true" />
+            ) : (
+              <RotateCcw size={18} aria-hidden="true" />
+            )
+          }
+          iconTone={confirm.kind === 'delete' ? 'danger' : 'default'}
           title={confirm.kind === 'delete' ? `删除自定义规则「${confirm.rule.name}」？` : '恢复默认规则库？'}
           footer={
             <>
@@ -327,40 +413,44 @@ export function RulesSection() {
                 type="button"
                 className="cp-btn cp-btn-secondary"
                 disabled={confirmBusy}
+                data-autofocus
                 onClick={() => setConfirm(null)}
               >
                 取消
               </button>
               <button
                 type="button"
-                className={`cp-btn ${confirm.kind === 'delete' ? 'cp-set-btn-danger-solid' : 'cp-btn-primary'}`}
+                className={`cp-btn ${confirm.kind === 'delete' ? 'cp-btn-danger' : 'cp-btn-primary'}`}
                 disabled={confirmBusy}
+                aria-busy={confirmBusy}
                 onClick={() => void handleConfirm()}
               >
+                {confirmBusy ? <span className="cp-spinner" aria-hidden="true" /> : null}
                 {confirmBusy ? '正在处理…' : confirm.kind === 'delete' ? '确认删除' : '确认恢复默认'}
               </button>
             </>
           }
         >
           {confirmError !== null ? (
-            <div className="cp-set-inline-error" role="alert">
-              {confirmError}
+            <div className="cp-form-error" role="alert">
+              <AlertCircle size={15} aria-hidden="true" />
+              <span>{confirmError}</span>
             </div>
           ) : null}
           {confirm.kind === 'delete' ? (
             <div className="cp-set-stack-sm">
               <p>
-                将删除规则「{confirm.rule.name}」。如果该规则已被历史批次或模板引用，core 只会将其
+                将删除规则「{confirm.rule.name}」。如果该规则已被历史批次引用，会将其
                 <strong>停用并保留记录</strong>
                 （历史仍可读），不会物理删除。
               </p>
-              <p className="cp-set-hint">删除后无法在规则库中重新启用；如需保留，请改用「停用」。</p>
+              <p className="cp-helper">删除后无法在规则库中重新启用；如需保留，请改用「停用」。</p>
             </div>
           ) : (
             <div className="cp-set-stack-sm">
               <p>将把 15 条默认规则恢复为初始状态（名称、分类、分值、排序、启用状态），并重置当前学期全部默认规则的自定义修改。</p>
               <ul className="cp-set-list">
-                <li>未被任何批次 / 模板引用的自定义规则：将被移除。</li>
+                <li>未被任何批次引用的自定义规则：将被移除。</li>
                 <li>已被引用的自定义规则：保留但停用，排在默认规则之后。</li>
                 <li>历史批次不受影响，仍保留当时的分值快照。</li>
               </ul>

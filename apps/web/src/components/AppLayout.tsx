@@ -30,7 +30,7 @@ function Brand() {
       </span>
       <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <span className="cp-brand-name">班级宠物</span>
-        <span className="cp-brand-sub">Class Pets · 本地版</span>
+        <span className="cp-brand-sub">Class Pets · 纯本地工具</span>
       </span>
     </NavLink>
   );
@@ -43,7 +43,7 @@ function SidebarFooter() {
         <span className="cp-dot is-success" aria-hidden="true" />
         仅保存在本机
       </span>
-      <span className="cp-sidebar-note">已开启离线 · 最近备份自动保留 10 份</span>
+      <span className="cp-sidebar-note">离线可用 · 最近备份自动保留 10 份</span>
     </div>
   );
 }

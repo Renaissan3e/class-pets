@@ -35,6 +35,7 @@ import { useAppStore } from '../../store/appStore';
 import { activeClasses, activeStudents, resolveCurrentClassId } from '../../store/selectors';
 import { DEMO_CLASS_NAME, ensureDemoClass } from '../demo/demoClass';
 import { buildPastePreview, type PastePreview, type PastePreviewRow } from './pasteImport';
+import './import.css';
 
 interface PasteCompletion {
   batchTitle: string;
@@ -260,8 +261,8 @@ export default function PasteImportPanel() {
 
   if (!snapshot) {
     return (
-      <div className="cp-card imp-loading">
-        <div className="qi-empty">
+      <div className="cp-card imp-loading" aria-busy="true">
+        <div className="cp-empty qi-empty">
           <h3>正在加载本地数据…</h3>
           <p>如果长时间没有响应，请刷新页面重试。</p>
         </div>
@@ -272,7 +273,7 @@ export default function PasteImportPanel() {
   // ---- 无班级：引导建班或载入演示班级 ----
   if (classes.length === 0) {
     return (
-      <section className="cp-card qi-empty" aria-label="还没有班级">
+      <section className="cp-card cp-empty qi-empty" aria-label="还没有班级">
         <div className="cp-empty-icon">
           <Users size={30} aria-hidden="true" />
         </div>
@@ -281,7 +282,7 @@ export default function PasteImportPanel() {
           批量导入会把分数记到当前班每名学生的成长值上。你可以先到「班级与学生」新建班级与名单，或一键载入演示班级（
           {DEMO_CLASS_NAME}，11 名假名学生）马上体验。
         </p>
-        <div className="cp-empty-actions">
+        <div className="cp-empty-actions qi-empty-actions">
           <button type="button" className="cp-btn cp-btn-primary" onClick={() => navigate('/classes')}>
             <Users size={16} aria-hidden="true" /> 前往班级与学生
           </button>
@@ -297,215 +298,246 @@ export default function PasteImportPanel() {
 
   return (
     <div className="qi-panel">
-      {/* 完成态 */}
-      {completion !== null ? (
-        <section className="cp-card qi-done" aria-live="polite">
-          <div className="qi-done-icon">
-            <CheckCircle2 size={28} aria-hidden="true" />
-          </div>
-          <div className="qi-done-main">
-            <h3>
-              批量导入成功：{completion.count} 人，合计 {signedText(completion.requestedDelta)}，实际生效 {signedText(completion.appliedDelta)}
-            </h3>
-            <p>
-              {completion.batchTitle} · 已生成本批次，可在评价历史中按学生查看明细或「撤回整批」精确恢复。
-              {completion.trimmedCount > 0
-                ? ` 其中 ${completion.trimmedCount} 人因成长值最低为 0 被截断（请求 ${signedText(completion.requestedDelta)} → 实际 ${signedText(completion.appliedDelta)}）。`
-                : ''}
-            </p>
-            <div className="qi-done-actions">
-              <button type="button" className="cp-btn cp-btn-secondary cp-btn-sm" onClick={() => navigate('/history')}>
-                <History size={15} aria-hidden="true" /> 查看评价历史
-              </button>
-              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={focusPasteBox}>
-                <RotateCcw size={15} aria-hidden="true" /> 继续导入下一课
-              </button>
-              <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={() => navigate('/board')}>
-                <MonitorPlay size={15} aria-hidden="true" /> 打开大屏
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {/* 1. 班级与英文名参考清单 */}
-      <section className="cp-card qi-card">
-        <div className="qi-card-head">
-          <div>
-            <h3>
-              <span className="qi-step-chip">1</span> 选择班级与英文名参考清单
-            </h3>
-            <p>粘贴的姓名只匹配当前班级的在读学生，不会跨班写入；名单里存在但没粘贴的学生保持不动。</p>
-          </div>
-        </div>
-        <div className="qi-class-row">
-          <label className="qi-field qi-class-select">
-            <span>目标班级</span>
-            <select
-              className="qi-input"
-              value={classId ?? ''}
-              onChange={(event) => handleClassChange(event.target.value)}
-              aria-label="选择目标班级"
-            >
-              {classes.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}（{activeStudents(snapshot, item.id).length} 人）
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="qi-class-meta">
-            <span className="qi-pill">
-              <Users size={13} aria-hidden="true" /> {selectedClass?.name ?? '未选择班级'} · {students.length} 名在读学生
-            </span>
-            <span className="qi-pill is-soft">当前学期：{snapshot.term.name}</span>
-          </div>
-        </div>
-
-        {noStudents ? (
-          <div className="qi-no-students">
-            <div className="cp-banner cp-banner-warning qi-inline-banner">
-              <AlertTriangle size={16} aria-hidden="true" />
-              <div>
-                当前班级「{selectedClass?.name ?? '—'}」还没有在读学生，无法匹配姓名。请先到「班级与学生」添加学生，或一键载入/切换到演示班级。
-              </div>
-            </div>
-            <div className="qi-empty-actions">
-              <button type="button" className="cp-btn cp-btn-primary" onClick={() => navigate('/classes')}>
-                <Users size={16} aria-hidden="true" /> 去班级与学生添加
-              </button>
-              <button type="button" className="cp-btn cp-btn-secondary" onClick={() => void handleLoadDemo()} disabled={demoLoading}>
-                <Sparkles size={16} aria-hidden="true" /> {demoLoading ? '正在载入…' : '一键载入演示班级'}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="qi-roster">
-            <div className="qi-roster-toolbar">
-              <button
-                type="button"
-                className="cp-btn cp-btn-secondary cp-btn-sm"
-                onClick={() => setRosterOpen((open) => !open)}
-                aria-expanded={rosterOpen}
-              >
-                {rosterOpen ? '收起英文名参考清单' : `展开英文名参考清单（${students.length} 人）`}
-              </button>
-              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => void handleCopyEnglishNames()}>
-                <Copy size={15} aria-hidden="true" /> 复制英文名列
-              </button>
-              {copyHint !== null ? (
-                <span className="qi-copy-hint" role="status">
-                  <CheckCircle2 size={14} aria-hidden="true" /> {copyHint}
-                </span>
-              ) : (
-                <span className="qi-hint-text">点「复制英文名列」后可直接粘贴到 Excel 作为第一列，再用函数算第二列分数</span>
-              )}
-            </div>
-            {rosterOpen ? (
-              <ul className="qi-roster-list" aria-label="本班英文名与中文名参考清单">
-                {students.map((student) => (
-                  <li key={student.id} className="qi-roster-item">
-                    <strong>{student.englishName}</strong>
-                    <span>{student.chineseName ?? '—'}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        )}
-      </section>
-
-      {!noStudents ? (
-        <>
-          {/* 2. 粘贴与课次信息 */}
+      <div className={`qi-layout${noStudents ? ' is-single' : ''}`}>
+        {/* 1. 班级与英文名参考清单 */}
+        <aside className="qi-side" aria-label="班级与英文名参考清单">
           <section className="cp-card qi-card">
             <div className="qi-card-head">
               <div>
                 <h3>
-                  <span className="qi-step-chip">2</span> 粘贴「英文名 + 分数」并填写课次
+                  <span className="qi-step-chip">1</span> 选择班级与英文名参考清单
                 </h3>
-                <p>
-                  直接从 Excel 复制两列（英文名、分数）粘贴到下面即可。支持 Tab、逗号、中文逗号或 2 个以上空格分隔；单个空格不会拆分英文名（如 Daniel
-                  D）。空行自动忽略，表头行（英文名/分数）自动跳过。
-                </p>
+                <p>只匹配当前班在读学生，不会跨班写入；没粘贴的学生保持不变。</p>
               </div>
-              {hasPasteContent ? (
-                <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={handleResetInput} disabled={submitting}>
-                  <RotateCcw size={14} aria-hidden="true" /> 清空粘贴框
-                </button>
-              ) : null}
+            </div>
+            <div className="qi-class-row">
+              <label className="cp-field qi-field qi-class-select">
+                <span className="cp-field-label">目标班级</span>
+                <select
+                  className="cp-select qi-input qi-select"
+                  value={classId ?? ''}
+                  onChange={(event) => handleClassChange(event.target.value)}
+                  aria-label="选择目标班级"
+                >
+                  {classes.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}（{activeStudents(snapshot, item.id).length} 人）
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="qi-class-meta">
+                <span className="qi-pill">
+                  <Users size={13} aria-hidden="true" /> {selectedClass?.name ?? '未选择班级'} · {students.length} 名在读学生
+                </span>
+                <span className="qi-pill is-soft">当前学期：{snapshot.term.name}</span>
+              </div>
             </div>
 
-            <div className="qi-grid-2">
-              <label className="qi-field qi-paste-field">
-                <span>粘贴区（每行：姓名 + 分数）</span>
+            {noStudents ? (
+              <div className="qi-no-students">
+                <div className="cp-banner cp-banner-warning qi-inline-banner">
+                  <AlertTriangle size={16} aria-hidden="true" />
+                  <div>
+                    当前班级「{selectedClass?.name ?? '—'}」还没有在读学生，无法匹配姓名。请先到「班级与学生」添加学生，或一键载入/切换到演示班级。
+                  </div>
+                </div>
+                <div className="cp-empty-actions qi-empty-actions">
+                  <button type="button" className="cp-btn cp-btn-primary" onClick={() => navigate('/classes')}>
+                    <Users size={16} aria-hidden="true" /> 去班级与学生添加
+                  </button>
+                  <button type="button" className="cp-btn cp-btn-secondary" onClick={() => void handleLoadDemo()} disabled={demoLoading}>
+                    <Sparkles size={16} aria-hidden="true" /> {demoLoading ? '正在载入…' : '一键载入演示班级'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="qi-roster">
+                <div className="qi-roster-toolbar">
+                  <button
+                    type="button"
+                    className="cp-btn cp-btn-secondary cp-btn-sm"
+                    onClick={() => setRosterOpen((open) => !open)}
+                    aria-expanded={rosterOpen}
+                  >
+                    {rosterOpen ? '收起英文名参考清单' : `展开英文名参考清单（${students.length} 人）`}
+                  </button>
+                  <button type="button" className="cp-btn cp-btn-secondary cp-btn-sm" onClick={() => void handleCopyEnglishNames()}>
+                    <Copy size={15} aria-hidden="true" /> 复制英文名列
+                  </button>
+                  {copyHint !== null ? (
+                    <span className="qi-copy-hint" role="status">
+                      <CheckCircle2 size={14} aria-hidden="true" /> {copyHint}
+                    </span>
+                  ) : (
+                    <span
+                      className="qi-hint-text"
+                      title="点「复制英文名列」后可直接粘贴到 Excel 作为第一列，再用函数算第二列分数"
+                    >
+                      复制后可粘贴到 Excel 第一列
+                    </span>
+                  )}
+                </div>
+                {rosterOpen ? (
+                  <ul className="qi-roster-list" aria-label="本班英文名与中文名参考清单">
+                    {students.map((student) => (
+                      <li key={student.id} className="qi-roster-item">
+                        <strong>{student.englishName}</strong>
+                        <span>{student.chineseName ?? '—'}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            )}
+          </section>
+        </aside>
+
+        {!noStudents ? (
+          <div className="qi-main">
+            {/* 完成态 */}
+            {completion !== null ? (
+              <section className="cp-card qi-done" aria-live="polite">
+                <div className="qi-done-icon">
+                  <CheckCircle2 size={24} aria-hidden="true" />
+                </div>
+                <div className="qi-done-main">
+                  <h3>
+                    批量导入成功：{completion.count} 人，合计 {signedText(completion.requestedDelta)}，实际生效 {signedText(completion.appliedDelta)}
+                  </h3>
+                  <p>
+                    {completion.batchTitle} · 已生成本批次，可在评价历史中按学生查看明细或「撤回整批」精确恢复。
+                    {completion.trimmedCount > 0
+                      ? ` 其中 ${completion.trimmedCount} 人因成长值最低为 0 被截断（请求 ${signedText(completion.requestedDelta)} → 实际 ${signedText(completion.appliedDelta)}）。`
+                      : ''}
+                  </p>
+                  <div className="qi-done-actions">
+                    <button type="button" className="cp-btn cp-btn-secondary cp-btn-sm" onClick={() => navigate('/history')}>
+                      <History size={15} aria-hidden="true" /> 查看评价历史
+                    </button>
+                    <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={focusPasteBox}>
+                      <RotateCcw size={15} aria-hidden="true" /> 继续导入下一课
+                    </button>
+                    <button type="button" className="cp-btn cp-btn-ghost is-accent cp-btn-sm" onClick={() => navigate('/board')}>
+                      <MonitorPlay size={15} aria-hidden="true" /> 打开大屏
+                    </button>
+                  </div>
+                </div>
+              </section>
+            ) : null}
+
+            {/* 2. 粘贴与课次信息 */}
+            <section className="cp-card qi-card">
+              <div className="qi-card-head">
+                <div>
+                  <h3>
+                    <span className="qi-step-chip">2</span> 粘贴「英文名 + 分数」并填写课次
+                  </h3>
+                </div>
+                {hasPasteContent ? (
+                  <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={handleResetInput} disabled={submitting}>
+                    <RotateCcw size={14} aria-hidden="true" /> 清空粘贴框
+                  </button>
+                ) : null}
+              </div>
+
+              <label className="cp-field qi-field qi-paste-field">
+                <span className="cp-field-label">粘贴区（每行：姓名 + 分数）</span>
                 <textarea
                   ref={textareaRef}
-                  className="qi-textarea"
+                  className="cp-textarea is-code qi-textarea"
                   value={pasteText}
                   onChange={(event) => handlePasteChange(event.target.value)}
-                  placeholder={'Ava\t+3\nBen\t-2\nCara\t1\nDrew\t0'}
+                  placeholder={'Ava\t+3\nBen\t-2'}
                   rows={10}
                   spellCheck={false}
+                  autoComplete="off"
                   disabled={submitting}
                   aria-label="粘贴英文名和分数"
                 />
-                <small className="qi-hint-text">
+                <small className="cp-field-hint qi-hint-text">
+                  每行「英文名 + 分数」，支持 Tab / 逗号 / 中文逗号 / 2 个以上空格；粘贴自 Excel 即可。
+                </small>
+                <small className="cp-field-hint qi-hint-text">
                   分数范围 {CUSTOM_SCORE_MIN} 到 +{CUSTOM_SCORE_MAX} 的整数（允许 +3、3、-2、−1）；0 分视为无需变动并跳过；小数/非数字/超范围会标为无效行且不导入。
                 </small>
               </label>
 
-              <div className="qi-meta-fields">
-                <label className="qi-field">
-                  <span>
-                    课次 / 备注 <em className="qi-req">*</em>
+              <div className="qi-meta-row">
+                <label className="cp-field qi-field">
+                  <span className="cp-field-label qi-field-head">
+                    <span>
+                      课次 / 备注 <em className="cp-required qi-req" aria-hidden="true">*</em>
+                    </span>
+                    <span className="qi-char-count" aria-hidden="true">
+                      {trimmedLabel.length}/{CUSTOM_REASON_MAX_LENGTH}
+                    </span>
                   </span>
                   <input
-                    className={`qi-input ${labelError !== null && hasPasteContent ? 'is-invalid' : ''}`}
+                    id="qi-label-input"
+                    className={`cp-input qi-input ${labelError !== null && hasPasteContent ? 'is-invalid' : ''}`}
                     type="text"
                     value={label}
                     maxLength={CUSTOM_REASON_MAX_LENGTH}
                     onChange={(event) => setLabel(event.target.value)}
                     placeholder="如：第 3 课 / 第 2 单元测验 / 批量加分"
                     disabled={submitting}
+                    autoComplete="off"
+                    name="lessonLabel"
+                    required
+                    aria-required="true"
                     aria-invalid={labelError !== null}
+                    aria-describedby={labelError !== null && hasPasteContent ? 'qi-label-error' : 'qi-label-hint'}
                   />
                   {labelError !== null && hasPasteContent ? (
-                    <small className="qi-error-text">{labelError}</small>
+                    <small id="qi-label-error" className="cp-field-error qi-error-text">
+                      <AlertTriangle size={14} aria-hidden="true" />
+                      {labelError}
+                    </small>
                   ) : (
-                    <small className="qi-hint-text">会写入批次标题与每条记录的原因，历史页一眼看出是哪次课（最多 {CUSTOM_REASON_MAX_LENGTH} 字）</small>
+                    <small id="qi-label-hint" className="cp-field-hint qi-hint-text">
+                      会写入批次标题与每条记录的原因，历史页一眼看出是哪次课（最多 {CUSTOM_REASON_MAX_LENGTH} 字）
+                    </small>
                   )}
                 </label>
-                <label className="qi-field">
-                  <span>日期</span>
+                <label className="cp-field qi-field">
+                  <span className="cp-field-label">日期</span>
                   <input
-                    className={`qi-input ${dateError !== null ? 'is-invalid' : ''}`}
+                    id="qi-date-input"
+                    className={`cp-input qi-input ${dateError !== null ? 'is-invalid' : ''}`}
                     type="date"
                     value={date}
                     onChange={(event) => setDate(event.target.value)}
                     disabled={submitting}
+                    name="lessonDate"
                     aria-invalid={dateError !== null}
+                    aria-describedby={dateError !== null ? 'qi-date-error' : 'qi-date-hint'}
                   />
                   {dateError !== null ? (
-                    <small className="qi-error-text">{dateError}</small>
+                    <small id="qi-date-error" className="cp-field-error qi-error-text">
+                      <AlertTriangle size={14} aria-hidden="true" />
+                      {dateError}
+                    </small>
                   ) : (
-                    <small className="qi-hint-text">默认今天；会显示在批次标题中（清空则按导入当天）</small>
+                    <small id="qi-date-hint" className="cp-field-hint qi-hint-text">
+                      默认今天；显示在批次标题中（清空则按导入当天）
+                    </small>
                   )}
                 </label>
-                <div className="qi-title-preview" aria-live="polite">
-                  <span>写入批次标题预览</span>
-                  <code>
-                    {trimmedLabel === DEFAULT_LABEL
-                      ? `${DEFAULT_LABEL}（${trimmedDate !== '' ? trimmedDate : formatLocalDate()}）`
-                      : `${DEFAULT_LABEL} · ${trimmedLabel !== '' ? trimmedLabel : '（课次/备注）'}（${trimmedDate !== '' ? trimmedDate : formatLocalDate()}）`}{' '}
-                    · {preview.matchedCount > 0 ? preview.matchedCount : 'N'} 人
-                  </code>
-                </div>
               </div>
-            </div>
-          </section>
 
-          {/* 3. 预览与确认 */}
+              <div className="qi-title-preview" aria-live="polite">
+                <span>将写入批次标题</span>
+                <code>
+                  {trimmedLabel === DEFAULT_LABEL
+                    ? `${DEFAULT_LABEL}（${trimmedDate !== '' ? trimmedDate : formatLocalDate()}）`
+                    : `${DEFAULT_LABEL} · ${trimmedLabel !== '' ? trimmedLabel : '（课次/备注）'}（${trimmedDate !== '' ? trimmedDate : formatLocalDate()}）`}{' '}
+                  · {preview.matchedCount > 0 ? preview.matchedCount : 'N'} 人
+                </code>
+              </div>
+            </section>
+
+            {/* 3. 预览与确认 */}
           <section className="cp-card qi-card qi-preview-card">
             <div className="qi-card-head">
               <div>
@@ -518,7 +550,7 @@ export default function PasteImportPanel() {
 
             {!hasPasteContent ? (
               <div className="qi-preview-empty">
-                <ListChecks size={26} aria-hidden="true" />
+                <ListChecks size={24} aria-hidden="true" />
                 <div>
                   <strong>把「英文名 + 分数」粘贴到上方后，这里会实时显示预览</strong>
                   <span>预览包含：匹配到的学生、成长值与等级前后变化、被 0 截断提示、0 分跳过、名单外/无效/重复行。</span>
@@ -580,37 +612,37 @@ export default function PasteImportPanel() {
                 </div>
 
                 {preview.matchedRows.length > 0 ? (
-                  <div className="qi-table-wrap">
-                    <table className="qi-table qi-preview-table">
+                  <div className="cp-table-wrap qi-table-wrap">
+                    <table className="cp-table qi-table qi-preview-table">
                       <thead>
                         <tr>
                           <th>行</th>
                           <th>英文名</th>
                           <th>中文名</th>
-                          <th className="qi-num">分数</th>
-                          <th className="qi-num">成长值 前 → 后</th>
-                          <th className="qi-num">等级 前 → 后</th>
+                          <th className="qi-num is-num">分数</th>
+                          <th className="qi-num is-num">成长值 前 → 后</th>
+                          <th className="qi-num is-num">等级 前 → 后</th>
                           <th>说明</th>
                         </tr>
                       </thead>
                       <tbody>
                         {preview.matchedRows.map((row) => (
                           <tr key={row.line} className={row.trimmed ? 'is-trimmed' : ''}>
-                            <td className="qi-line-no">{row.line}</td>
+                            <td className="qi-line-no is-num">{row.line}</td>
                             <td>
                               <strong>{row.englishName}</strong>
                               {row.rawName !== row.englishName ? <span className="qi-sub">表中：{row.rawName}</span> : null}
                             </td>
                             <td>{row.chineseName ?? <span className="qi-muted">—</span>}</td>
-                            <td className="qi-num">
+                            <td className="qi-num is-num">
                               <strong className={scoreTone(row.score ?? 0)}>{signedText(row.score ?? 0)}</strong>
                             </td>
-                            <td className="qi-num">
+                            <td className="qi-num is-num">
                               <span className="qi-growth">
                                 {row.growthBefore} <span className="qi-arrow">→</span> <strong>{row.growthAfter}</strong>
                               </span>
                             </td>
-                            <td className="qi-num">
+                            <td className="qi-num is-num">
                               Lv.{row.levelBefore} <span className="qi-arrow">→</span>{' '}
                               <strong>
                                 Lv.{row.levelAfter}
@@ -640,10 +672,10 @@ export default function PasteImportPanel() {
                           <td colSpan={3}>
                             <strong>合计（{preview.matchedCount} 人）</strong>
                           </td>
-                          <td className="qi-num">
+                          <td className="qi-num is-num">
                             <strong className={scoreTone(preview.requestedTotal)}>{signedText(preview.requestedTotal)}</strong>
                           </td>
-                          <td className="qi-num" colSpan={2}>
+                          <td className="qi-num is-num" colSpan={2}>
                             实际生效 <strong>{signedText(preview.appliedTotal)}</strong>
                             {preview.trimmedCount > 0 ? <span className="qi-trim-note">（{preview.trimmedCount} 人被截断）</span> : null}
                           </td>
@@ -724,14 +756,14 @@ export default function PasteImportPanel() {
               </div>
               <button
                 type="button"
-                className="cp-btn cp-btn-primary qi-submit-btn"
+                className="cp-btn cp-btn-primary cp-btn-lg qi-submit-btn"
                 disabled={!canSubmit}
                 onClick={() => void handleSubmit()}
                 title={!canSubmit ? (preview.matchedCount === 0 ? '没有可导入的有效行' : metaError ?? '请检查输入') : '一次原子写入一个可撤回批次'}
               >
                 {submitting ? (
                   <>
-                    <span className="qi-spinner" aria-hidden="true" /> 正在写入…
+                    <span className="cp-spinner qi-spinner" aria-hidden="true" /> 正在写入…
                   </>
                 ) : (
                   <>
@@ -742,8 +774,9 @@ export default function PasteImportPanel() {
               </button>
             </div>
           </section>
-        </>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

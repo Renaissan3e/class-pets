@@ -1,11 +1,13 @@
 /**
- * 设置 → 数据与备份：
+ * 设置 → 数据与备份（docs/ui-redesign-plan.md E.9）：
  *  - 导出完整 JSON（Blob 下载，文件名带日期）；导入 JSON（解析 → checkSchemaVersion + validateSnapshot → 预览 → 二次确认 → 先 backupNow('before-backup-restore') → installSnapshot）；
  *  - 导出评价明细 XLSX（当前学期全部批次扁平化）与学期成绩 XLSX（按班 + 各规则累计分）；
  *  - 本机备份列表（下载 JSON / 恢复 / 刷新）、立即备份（manual）、清除本机数据（危险，输入确认；先备份 before-clear 再 installSnapshot(createEmptySnapshot(...))，保留备份）。
+ * 视觉：卡片 padding 20；表格复用共享 .cp-table；弹窗经 Modal.tsx 薄封装使用共享 Dialog；业务逻辑与原实现一致。
  */
 import { useRef, useState } from 'react';
 import {
+  AlertCircle,
   AlertTriangle,
   CheckCircle2,
   DatabaseBackup,
@@ -377,29 +379,30 @@ export function DataSection() {
   return (
     <div className="cp-set-stack">
       {/* 1. JSON 导出 / 导入 */}
-      <section className="cp-card" aria-label="JSON 快照导出与导入">
+      <section className="cp-card cp-set-card" aria-label="JSON 快照导出与导入">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <FileJson size={18} aria-hidden="true" />
               完整快照 JSON（导出 / 导入）
             </h3>
-            <p className="cp-set-hint">
-              导出的 JSON 包含当前学期、班级、学生、规则库、批次、归档与全部设置（不含任何账号或凭据）。可用于换设备迁移或手工备份。
+            <p className="cp-set-card-desc">
+              本机快照，可用于换设备迁移或手工备份。包含当前学期、班级、学生、规则库、批次、归档与全部设置。
             </p>
           </div>
           <div className="cp-set-toolbar-actions">
-            <button type="button" className="cp-btn cp-btn-primary" onClick={handleExportJson}>
-              <Download size={16} aria-hidden="true" />
+            <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={handleExportJson}>
+              <Download size={15} aria-hidden="true" />
               导出完整 JSON
             </button>
             <button
               type="button"
-              className="cp-btn cp-btn-secondary"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
               disabled={importing || importBusy}
+              aria-busy={importing}
               onClick={() => fileInputRef.current?.click()}
             >
-              <Upload size={16} aria-hidden="true" />
+              {importing ? <span className="cp-spinner" aria-hidden="true" /> : <Upload size={15} aria-hidden="true" />}
               {importing ? '正在读取…' : '导入 JSON…'}
             </button>
             <input
@@ -419,9 +422,15 @@ export function DataSection() {
         </div>
 
         {importError !== null ? (
-          <div className="cp-set-inline-error cp-set-inline-error-row" role="alert">
-            <span>{importError}</span>
-            <button type="button" className="cp-set-icon-btn" aria-label="关闭错误提示" onClick={() => setImportError(null)}>
+          <div className="cp-form-error cp-set-import-error" role="alert">
+            <AlertCircle size={15} aria-hidden="true" />
+            <span className="cp-set-import-error-text">{importError}</span>
+            <button
+              type="button"
+              className="cp-icon-btn cp-icon-btn-sm"
+              aria-label="关闭错误提示"
+              onClick={() => setImportError(null)}
+            >
               <X size={15} aria-hidden="true" />
             </button>
           </div>
@@ -434,9 +443,11 @@ export function DataSection() {
                 <strong>
                   <CheckCircle2 size={16} aria-hidden="true" /> 校验通过 · {importPreview.fileName}
                 </strong>
-                <span className="cp-set-hint">以下为即将导入的快照预览，请核对后确认。</span>
+                <span className="cp-field-hint">以下为即将导入的快照预览，请核对后确认。</span>
               </div>
-              <span className="cp-badge cp-badge-success">schema v{preview.schemaVersion} · revision {preview.revision}</span>
+              <span className="cp-badge cp-badge-success">
+                schema v{preview.schemaVersion} · revision {preview.revision}
+              </span>
             </div>
             <dl className="cp-set-kv cp-set-kv-compact">
               <div>
@@ -445,47 +456,57 @@ export function DataSection() {
               </div>
               <div>
                 <dt>开始日期</dt>
-                <dd>{preview.term.startedAt}</dd>
+                <dd>
+                  <span className="cp-num">{preview.term.startedAt}</span>
+                </dd>
               </div>
               <div>
                 <dt>班级数</dt>
                 <dd>
-                  {preview.classes.length} 个（在读 {previewActiveClasses} 个）
+                  <strong className="cp-num">{preview.classes.length}</strong> 个（在读 {previewActiveClasses} 个）
                 </dd>
               </div>
               <div>
                 <dt>学生数</dt>
                 <dd>
-                  共 {preview.students.length} 人（在读 {previewActiveStudents} 人）
+                  共 <strong className="cp-num">{preview.students.length}</strong> 人（在读 {previewActiveStudents} 人）
                 </dd>
               </div>
               <div>
                 <dt>规则数</dt>
-                <dd>{preview.rules.length} 条（启用 {preview.rules.filter((rule) => !rule.archived).length} 条）</dd>
+                <dd>
+                  <strong className="cp-num">{preview.rules.length}</strong> 条（启用{' '}
+                  {preview.rules.filter((rule) => !rule.archived).length} 条）
+                </dd>
               </div>
               <div>
                 <dt>批次数</dt>
                 <dd>
-                  共 {preview.batches.length} 个（有效 {previewActiveBatches} 个）
+                  共 <strong className="cp-num">{preview.batches.length}</strong> 个（有效 {previewActiveBatches} 个）
                 </dd>
               </div>
               <div>
                 <dt>归档数</dt>
-                <dd>{preview.archives.length} 个</dd>
+                <dd>
+                  <strong className="cp-num">{preview.archives.length}</strong> 个
+                </dd>
               </div>
               <div>
                 <dt>更新时间</dt>
                 <dd>{formatDateTime(preview.clientUpdatedAt)}</dd>
               </div>
             </dl>
-            <div className="cp-set-inline-warning" role="note">
-              <strong>导入将替换本机当前全部数据</strong>（当前学期 {snapshot.term.name}：{snapshot.classes.length} 个班级 /{' '}
-              {snapshot.students.length} 名学生 / {snapshot.batches.length} 个批次）。确认后系统会先自动创建一份本机备份（before-backup-restore），再写入导入的快照；本操作只影响当前浏览器，不影响其他设备。
+            <div className="cp-banner cp-banner-warning" role="note">
+              <AlertTriangle size={16} aria-hidden="true" />
+              <span>
+                <strong>导入将替换本机当前全部数据</strong>（当前学期 {snapshot.term.name}：{snapshot.classes.length} 个班级 /{' '}
+                {snapshot.students.length} 名学生 / {snapshot.batches.length} 个批次）。确认后系统会先自动创建一份本机备份（before-backup-restore），再写入导入的快照；本操作只影响当前浏览器，不影响其他设备。
+              </span>
             </div>
             <div className="cp-set-actions-row">
               <button
                 type="button"
-                className="cp-btn cp-btn-secondary"
+                className="cp-btn cp-btn-secondary cp-btn-sm"
                 disabled={importBusy}
                 onClick={() => {
                   setImportPreview(null);
@@ -496,10 +517,12 @@ export function DataSection() {
               </button>
               <button
                 type="button"
-                className="cp-btn cp-btn-primary"
+                className="cp-btn cp-btn-primary cp-btn-sm"
                 disabled={importBusy}
+                aria-busy={importBusy}
                 onClick={() => void handleConfirmImport()}
               >
+                {importBusy ? <span className="cp-spinner" aria-hidden="true" /> : null}
                 {importBusy ? '正在备份并导入…' : '确认导入并替换本机数据'}
               </button>
             </div>
@@ -508,14 +531,14 @@ export function DataSection() {
       </section>
 
       {/* 2. XLSX 导出 */}
-      <section className="cp-card" aria-label="导出 Excel">
+      <section className="cp-card cp-set-card" aria-label="导出 Excel">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <FileSpreadsheet size={18} aria-hidden="true" />
               导出 Excel（XLSX）
             </h3>
-            <p className="cp-set-hint">使用 SheetJS 在浏览器本地生成，不上传任何数据。旧学期成绩请在「学期归档」页导出。</p>
+            <p className="cp-set-card-desc">使用 SheetJS 在浏览器本地生成，不上传任何数据。旧学期成绩请在「学期归档」页导出。</p>
           </div>
         </div>
 
@@ -523,34 +546,44 @@ export function DataSection() {
           <div className="cp-set-export-row">
             <div className="cp-set-export-info">
               <strong>评价明细 XLSX</strong>
-              <span className="cp-set-hint">
+              <span className="cp-set-export-desc">
                 当前学期全部批次按「学生 × 规则效果」扁平化：批次 / 类型 / 状态 / 时间 / 班级 / 学生 / 规则 / 来源列 / 原始值 / 分值 / 请求变化 / 实际变化；附「批次汇总」工作表（共 {snapshot.batches.length} 个批次）。
               </span>
             </div>
             <button
               type="button"
-              className="cp-btn cp-btn-secondary"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
               disabled={exporting !== null}
+              aria-busy={exporting === 'eval'}
               onClick={() => void handleExportEvaluation()}
             >
-              <Download size={16} aria-hidden="true" />
+              {exporting === 'eval' ? (
+                <span className="cp-spinner" aria-hidden="true" />
+              ) : (
+                <Download size={15} aria-hidden="true" />
+              )}
               {exporting === 'eval' ? '正在生成…' : '导出评价明细'}
             </button>
           </div>
           <div className="cp-set-export-row">
             <div className="cp-set-export-info">
               <strong>学期成绩 XLSX</strong>
-              <span className="cp-set-hint">
+              <span className="cp-set-export-desc">
                 按班分工作表：学生英文名 / 中文名 / 学号 / 成长值 / 等级 / 宠物 / 各规则累计分（本学期 active 批次 ruleTotals 汇总，已撤回与已被更正的批次不计）；附「学期概况」。
               </span>
             </div>
             <button
               type="button"
-              className="cp-btn cp-btn-secondary"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
               disabled={exporting !== null}
+              aria-busy={exporting === 'scores'}
               onClick={() => void handleExportTermScores()}
             >
-              <Download size={16} aria-hidden="true" />
+              {exporting === 'scores' ? (
+                <span className="cp-spinner" aria-hidden="true" />
+              ) : (
+                <Download size={15} aria-hidden="true" />
+              )}
               {exporting === 'scores' ? '正在生成…' : '导出学期成绩'}
             </button>
           </div>
@@ -558,14 +591,14 @@ export function DataSection() {
       </section>
 
       {/* 3. 本机备份 */}
-      <section className="cp-card" aria-label="本机备份">
+      <section className="cp-card cp-set-card" aria-label="本机备份">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <DatabaseBackup size={18} aria-hidden="true" />
               本机备份（最近 {MAX_BACKUPS} 份）
             </h3>
-            <p className="cp-set-hint">
+            <p className="cp-set-card-desc">
               开启新学期、导入 / 恢复 JSON、删除归档、清除本机数据前都会自动备份；超出 {MAX_BACKUPS} 份时自动移除最旧的一份。
               {persistence === 'memory' ? ' 当前为仅内存模式：备份只在本次会话有效，刷新后会丢失。' : ''}
             </p>
@@ -573,20 +606,26 @@ export function DataSection() {
           <div className="cp-set-toolbar-actions">
             <button
               type="button"
-              className="cp-btn cp-btn-secondary"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
               disabled={refreshing}
+              aria-busy={refreshing}
               onClick={() => void handleRefreshBackups()}
             >
-              <RefreshCw size={16} aria-hidden="true" />
+              {refreshing ? <span className="cp-spinner" aria-hidden="true" /> : <RefreshCw size={15} aria-hidden="true" />}
               {refreshing ? '刷新中…' : '刷新'}
             </button>
             <button
               type="button"
-              className="cp-btn cp-btn-primary"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
               disabled={manualBusy}
+              aria-busy={manualBusy}
               onClick={() => void handleManualBackup()}
             >
-              <DatabaseBackup size={16} aria-hidden="true" />
+              {manualBusy ? (
+                <span className="cp-spinner" aria-hidden="true" />
+              ) : (
+                <DatabaseBackup size={15} aria-hidden="true" />
+              )}
               {manualBusy ? '正在备份…' : '立即备份'}
             </button>
           </div>
@@ -598,8 +637,8 @@ export function DataSection() {
             <span>还没有本机备份。点击「立即备份」创建第一份（最多保留最近 {MAX_BACKUPS} 份），之后可在任意破坏性操作前一键回滚。</span>
           </div>
         ) : (
-          <div className="cp-set-table-wrap">
-            <table className="cp-set-table cp-set-backup-table">
+          <div className="cp-table-wrap cp-set-backup-wrap">
+            <table className="cp-table cp-set-table cp-set-backup-table">
               <thead>
                 <tr>
                   <th scope="col">时间</th>
@@ -612,17 +651,15 @@ export function DataSection() {
               <tbody>
                 {backups.map((backup, index) => (
                   <tr key={backup.id ?? `${backup.createdAt}-${index}`}>
-                    <td className="cp-num" style={{ whiteSpace: 'nowrap' }}>
-                      {formatDateTime(backup.createdAt)}
-                    </td>
+                    <td className="cp-set-backup-time">{formatDateTime(backup.createdAt)}</td>
                     <td>
-                      <span className="cp-badge cp-badge-neutral">{reasonLabel(backup.reason)}</span>
-                      <div className="cp-set-hint">
-                        <code>{backup.reason}</code>
+                      <div className="cp-set-backup-reason">
+                        <span className="cp-badge cp-badge-neutral">{reasonLabel(backup.reason)}</span>
+                        <code className="cp-set-backup-code">{backup.reason}</code>
                       </div>
                     </td>
                     <td>{backup.label !== backup.reason ? backup.label : '—'}</td>
-                    <td>{backupSummary(backup)}</td>
+                    <td className="cp-set-backup-summary">{backupSummary(backup)}</td>
                     <td>
                       <div className="cp-set-row-actions">
                         <button
@@ -655,33 +692,33 @@ export function DataSection() {
       </section>
 
       {/* 4. 清除本机数据 */}
-      <section className="cp-card cp-set-danger-card" aria-label="清除本机数据">
-        <div className="cp-set-card-head">
+      <section className="cp-card cp-set-card cp-set-danger-card" aria-label="清除本机数据">
+        <div className="cp-set-danger-row">
           <div>
-            <h3 className="cp-set-card-title">
-              <AlertTriangle size={18} aria-hidden="true" />
+            <h3 className="cp-set-danger-title">
+              <AlertTriangle size={17} aria-hidden="true" />
               危险操作：清除本机数据
             </h3>
-            <p className="cp-set-hint">
+            <p className="cp-set-card-desc">
               把当前学期、班级、学生、批次、规则库与设置重置为初始快照（term「当前学期」+ 15 条默认规则）。清除前会自动创建本机备份（before-clear）并保留备份列表，之后可在上方备份中恢复；本操作只影响当前浏览器，不影响其他设备。
             </p>
           </div>
           <button
             type="button"
-            className="cp-btn cp-set-btn-danger-solid"
+            className="cp-btn cp-btn-danger cp-set-danger-btn"
             onClick={() => {
               setClearError(null);
               setClearPhrase('');
               setClearOpen(true);
             }}
           >
-            <Trash2 size={16} aria-hidden="true" />
+            <Trash2 size={15} aria-hidden="true" />
             清除本机数据…
           </button>
         </div>
       </section>
 
-      {/* 恢复备份确认弹窗 */}
+      {/* 恢复备份确认弹窗（共享 Dialog） */}
       {restoreTarget !== null ? (
         <Modal
           open
@@ -690,6 +727,7 @@ export function DataSection() {
           }}
           busy={restoreBusy}
           size="sm"
+          icon={<RotateCcw size={18} aria-hidden="true" />}
           title="恢复本机备份？"
           subtitle={`${formatDateTime(restoreTarget.createdAt)} · ${reasonLabel(restoreTarget.reason)} · ${backupSummary(restoreTarget)}`}
           footer={
@@ -698,6 +736,7 @@ export function DataSection() {
                 type="button"
                 className="cp-btn cp-btn-secondary"
                 disabled={restoreBusy}
+                data-autofocus
                 onClick={() => setRestoreTarget(null)}
               >
                 取消
@@ -706,16 +745,19 @@ export function DataSection() {
                 type="button"
                 className="cp-btn cp-btn-primary"
                 disabled={restoreBusy}
+                aria-busy={restoreBusy}
                 onClick={() => void handleConfirmRestore()}
               >
+                {restoreBusy ? <span className="cp-spinner" aria-hidden="true" /> : null}
                 {restoreBusy ? '正在恢复…' : '确认恢复'}
               </button>
             </>
           }
         >
           {restoreError !== null ? (
-            <div className="cp-set-inline-error" role="alert">
-              {restoreError}
+            <div className="cp-form-error" role="alert">
+              <AlertCircle size={15} aria-hidden="true" />
+              <span>{restoreError}</span>
             </div>
           ) : null}
           <div className="cp-set-stack-sm">
@@ -723,14 +765,15 @@ export function DataSection() {
               将把本机当前数据（{snapshot.term.name} · {snapshot.classes.length} 个班级 · {snapshot.students.length} 名学生 ·{' '}
               {snapshot.batches.length} 个批次）替换为该备份中的快照。
             </p>
-            <div className="cp-set-inline-warning" role="note">
-              恢复前会先自动创建一份本机备份（before-backup-restore），如恢复后发现选错，可在备份列表中找回当前数据。
+            <div className="cp-banner cp-banner-warning" role="note">
+              <AlertTriangle size={16} aria-hidden="true" />
+              <span>恢复前会先自动创建一份本机备份（before-backup-restore），如恢复后发现选错，可在备份列表中找回当前数据。</span>
             </div>
           </div>
         </Modal>
       ) : null}
 
-      {/* 清除本机数据确认弹窗 */}
+      {/* 清除本机数据确认弹窗（共享 Dialog） */}
       {clearOpen ? (
         <Modal
           open
@@ -740,6 +783,8 @@ export function DataSection() {
           busy={clearBusy}
           size="sm"
           tone="danger"
+          icon={<Trash2 size={18} aria-hidden="true" />}
+          iconTone="danger"
           title="清除本机数据（危险操作）"
           footer={
             <>
@@ -753,24 +798,30 @@ export function DataSection() {
               </button>
               <button
                 type="button"
-                className="cp-btn cp-set-btn-danger-solid"
+                className="cp-btn cp-btn-danger"
                 disabled={clearBusy || clearPhrase.trim() !== CLEAR_PHRASE}
+                aria-busy={clearBusy}
                 onClick={() => void handleConfirmClear()}
               >
+                {clearBusy ? <span className="cp-spinner" aria-hidden="true" /> : null}
                 {clearBusy ? '正在备份并清除…' : '确认清除本机数据'}
               </button>
             </>
           }
         >
           {clearError !== null ? (
-            <div className="cp-set-inline-error" role="alert">
-              {clearError}
+            <div className="cp-form-error" role="alert">
+              <AlertCircle size={15} aria-hidden="true" />
+              <span>{clearError}</span>
             </div>
           ) : null}
           <div className="cp-set-stack-sm">
-            <div className="cp-set-inline-warning" role="alert">
-              <strong>此操作不可撤销（但会先自动备份）。</strong>
-              将清空当前学期的班级、学生、批次、归档与自定义规则 / 设置，并重置为初始快照。
+            <div className="cp-banner cp-banner-danger" role="alert">
+              <AlertTriangle size={16} aria-hidden="true" />
+              <span>
+                <strong>此操作不可撤销（但会先自动备份）。</strong>
+                将清空当前学期的班级、学生、批次、归档与自定义规则 / 设置，并重置为初始快照。
+              </span>
             </div>
             <ul className="cp-set-list">
               <li>清除前自动创建本机备份（原因 before-clear），本机备份列表会保留，可用于恢复。</li>
@@ -780,13 +831,13 @@ export function DataSection() {
                 {snapshot.batches.length} 个批次 · {snapshot.archives.length} 个归档。
               </li>
             </ul>
-            <div className="cp-set-field">
-              <label htmlFor="cp-clear-phrase">
-                请输入「{CLEAR_PHRASE}」以确认：
+            <div className="cp-field">
+              <label className="cp-field-label" htmlFor="cp-clear-phrase">
+                请输入「{CLEAR_PHRASE}」以确认
               </label>
               <input
                 id="cp-clear-phrase"
-                className="cp-set-input"
+                className="cp-input"
                 type="text"
                 value={clearPhrase}
                 autoComplete="off"

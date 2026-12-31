@@ -1,5 +1,6 @@
 /**
- * 设置 → 关于：版本、schemaVersion、素材授权说明、本地运行说明与运行时统计。
+ * 设置 → 关于（docs/ui-redesign-plan.md E.9）：版本、schemaVersion、素材授权说明、本地运行说明与运行时统计。
+ * 平面信息卡（无浮起盒、无深色代码块、无紫底 banner）；文案口径与原实现一致。
  */
 import { BookOpen, HeartHandshake, Info, PawPrint, Terminal } from 'lucide-react';
 import { SCHEMA_VERSION } from '@class-pets/core';
@@ -16,14 +17,16 @@ export function AboutSection() {
 
   return (
     <div className="cp-set-stack">
-      <section className="cp-card" aria-label="应用信息">
+      <section className="cp-card cp-set-card" aria-label="应用信息">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <PawPrint size={18} aria-hidden="true" />
               班级宠物（Class Pets）· 本地版 {APP_VERSION}
             </h3>
-            <p className="cp-set-hint">面向英语老师自用的班级积分宠物养成网站：自定义加减分规则、粘贴「英文名 + 分数」批量加分、8 级成长曲线、8 阶段授权宠物素材、大屏展示、本机备份与学期一键归档。</p>
+            <p className="cp-set-card-desc">
+              面向英语老师自用的班级积分宠物养成网站：自定义加减分规则、粘贴「英文名 + 分数」批量加分、8 级成长曲线、8 阶段授权宠物素材、大屏展示、本机备份与学期一键归档。
+            </p>
           </div>
           <span className="cp-badge cp-badge-primary">本地优先 · 无账号 · 无外网依赖</span>
         </div>
@@ -42,7 +45,8 @@ export function AboutSection() {
               {snapshot ? (
                 <>
                   {' '}
-                  · 本机快照 <strong className="cp-num">v{snapshot.schemaVersion}</strong>（revision {snapshot.revision}）
+                  · 本机快照 <strong className="cp-num">v{snapshot.schemaVersion}</strong>（revision{' '}
+                  <strong className="cp-num">{snapshot.revision}</strong>）
                 </>
               ) : null}
             </dd>
@@ -62,22 +66,28 @@ export function AboutSection() {
             <dd>
               {snapshot ? (
                 <>
-                  {snapshot.classes.filter((item) => item.archived !== true).length} 个班级 · {activeStudents} 名在读学生 ·{' '}
-                  {snapshot.batches.length} 个批次 · {snapshot.archives.length} 个归档 · {activeRules}/{snapshot.rules.length} 条启用规则
+                  <strong className="cp-num">{snapshot.classes.filter((item) => item.archived !== true).length}</strong> 个班级 ·{' '}
+                  <strong className="cp-num">{activeStudents}</strong> 名在读学生 ·{' '}
+                  <strong className="cp-num">{snapshot.batches.length}</strong> 个批次 ·{' '}
+                  <strong className="cp-num">{snapshot.archives.length}</strong> 个归档 ·{' '}
+                  <strong className="cp-num">
+                    {activeRules}/{snapshot.rules.length}
+                  </strong>{' '}
+                  条启用规则
                 </>
               ) : (
                 '—'
               )}
             </dd>
           </div>
-          <div>
+          <div className="cp-set-kv-full">
             <dt>技术栈</dt>
             <dd>React + Vite + TypeScript · Zustand · Dexie（IndexedDB）· SheetJS（xlsx）· @class-pets/core 纯函数命令</dd>
           </div>
         </dl>
       </section>
 
-      <section className="cp-card" aria-label="素材授权说明">
+      <section className="cp-card cp-set-card" aria-label="素材授权说明">
         <h4 className="cp-set-subtitle">
           <HeartHandshake size={17} aria-hidden="true" />
           宠物素材来源与授权
@@ -98,24 +108,24 @@ export function AboutSection() {
         </ul>
       </section>
 
-      <section className="cp-card" aria-label="本地运行说明">
+      <section className="cp-card cp-set-card" aria-label="本地运行说明">
         <h4 className="cp-set-subtitle">
           <Terminal size={17} aria-hidden="true" />
           本地运行与文档
         </h4>
-        <div className="cp-set-form-grid">
+        <div className="cp-set-about-grid">
           <div>
             <p className="cp-set-strong-label">运行（开发）</p>
             <pre className="cp-set-code-block">{'npm install\nnpm run dev'}</pre>
-            <p className="cp-set-hint">启动 Vite 开发服务器（默认 http://127.0.0.1:5173），数据写入当前浏览器的 IndexedDB。</p>
+            <p className="cp-field-hint">启动 Vite 开发服务器（默认 http://127.0.0.1:5173），数据写入当前浏览器的 IndexedDB。</p>
           </div>
           <div>
             <p className="cp-set-strong-label">构建与预览</p>
             <pre className="cp-set-code-block">{'npm run typecheck\nnpm run build\nnpm run preview'}</pre>
-            <p className="cp-set-hint">产物输出到 apps/web/dist，使用 HashRouter，可部署在任意静态路径（如 GitHub Pages）。</p>
+            <p className="cp-field-hint">产物输出到 apps/web/dist，使用 HashRouter，可部署在任意静态路径（如 GitHub Pages）。</p>
           </div>
         </div>
-        <ul className="cp-set-list cp-set-list-tight">
+        <ul className="cp-set-list cp-set-list-tight cp-set-about-list">
           <li>
             <BookOpen size={14} aria-hidden="true" /> 数据只保存在本机浏览器；换设备或清理浏览器前，请在「数据与备份」中导出完整 JSON。
           </li>
@@ -124,12 +134,12 @@ export function AboutSection() {
         </ul>
       </section>
 
-      <div className="cp-set-info">
-        <Info size={16} aria-hidden="true" />
+      <p className="cp-helper cp-set-about-note">
+        <Info size={14} aria-hidden="true" />
         <span>
           版本说明：{APP_VERSION} 为首个可用版本（纯本地工具），已包含规则库、成长曲线、粘贴批量加分、大屏 PIN / 轮询、显示名、JSON 导入导出、XLSX 导出、本机备份与恢复、清除本机数据、学期归档与开启新学期，以及 PWA 安装、离线壳与版本更新提示。数据只保存在当前浏览器；换设备请在「数据与备份」中导出 JSON 后再导入。
         </span>
-      </div>
+      </p>
     </div>
   );
 }

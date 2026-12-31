@@ -1,9 +1,10 @@
 /**
- * 设置 → 成长曲线：8 级阈值（Lv.1 固定 0），严格递增整数校验、每级增量、
- * 保存调用 settings.update { levelThresholds }，恢复默认 [0,3,8,14,21,29,37,46]。
+ * 设置 → 成长曲线（docs/ui-redesign-plan.md E.9）：
+ * 8 级阈值（Lv.1 固定 0），严格递增整数校验、每级增量、保存 settings.update { levelThresholds }、
+ * 恢复默认 [0,3,8,14,21,29,37,46]。表格复用共享 .cp-table / .cp-input / .cp-badge 原语。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { RotateCcw, Save, TrendingUp } from 'lucide-react';
+import { AlertCircle, RotateCcw, Save, TrendingUp } from 'lucide-react';
 import { DEFAULT_LEVEL_THRESHOLDS, levelOf } from '@class-pets/core';
 import { useToast } from '../../components/ToastProvider';
 import { useAppStore } from '../../store/appStore';
@@ -159,31 +160,38 @@ export function GrowthSection() {
     }
   }
 
+  const statusText = !parsed.valid
+    ? '当前输入不合法，修正后才能保存（阈值须为严格递增的非负整数）。'
+    : !dirty
+      ? '当前输入与已保存的成长曲线一致。'
+      : '有未保存修改；保存后大屏、总览与加减分立即按新曲线显示等级。';
+
   return (
     <div className="cp-set-stack">
-      <section className="cp-card" aria-label="成长曲线编辑">
+      <section className="cp-card cp-set-card" aria-label="成长曲线编辑">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <TrendingUp size={18} aria-hidden="true" />
               成长曲线（8 级）
             </h3>
-            <p className="cp-set-hint">
-              等级 = 成长值所在阈值区间，实时查表、不落库。当前生效：
+            <p className="cp-set-card-desc">
+              成长值所在区间决定等级，实时重算，不落库。当前生效：
               <code className="cp-set-code">[{saved.join(', ')}]</code>
-              {dirty ? <span className="cp-badge cp-badge-warning">有未保存修改</span> : null}
             </p>
           </div>
+          {dirty ? <span className="cp-badge cp-badge-warning">有未保存修改</span> : null}
         </div>
 
         {error !== null ? (
-          <div className="cp-set-inline-error" role="alert">
-            {error}
+          <div className="cp-form-error cp-set-alert" role="alert">
+            <AlertCircle size={15} aria-hidden="true" />
+            <span>{error}</span>
           </div>
         ) : null}
 
-        <div className="cp-set-table-wrap">
-          <table className="cp-set-table cp-set-growth-table">
+        <div className="cp-table-wrap cp-set-table-wrap">
+          <table className="cp-table cp-set-growth-table">
             <thead>
               <tr>
                 <th scope="col">等级</th>
@@ -196,8 +204,10 @@ export function GrowthSection() {
               {LEVEL_LABELS.map((label, index) => {
                 const isFirst = index === 0;
                 const fieldError = parsed.errors[index];
+                const hasError = fieldError !== null && fieldError !== undefined;
+                const increment = parsed.increments[index];
                 return (
-                  <tr key={label} className={fieldError !== null && fieldError !== undefined ? 'has-error' : ''}>
+                  <tr key={label} className={hasError ? 'has-error' : ''}>
                     <th scope="row">
                       <span className={`cp-set-level-pill is-lv${index + 1}`}>{label}</span>
                     </th>
@@ -205,21 +215,23 @@ export function GrowthSection() {
                       {isFirst ? (
                         <span className="cp-set-fixed-zero">
                           <strong className="cp-num">0</strong>
-                          <span className="cp-set-hint">固定（最低成长值 0）</span>
+                          <span className="cp-field-hint">固定（最低成长值 0）</span>
                         </span>
                       ) : (
                         <div className="cp-set-threshold-cell">
                           <input
-                            className="cp-set-input cp-set-input-num"
+                            className="cp-input cp-set-threshold-input"
                             type="text"
                             inputMode="numeric"
                             value={inputs[index] ?? ''}
                             aria-label={`${label} 阈值`}
-                            aria-invalid={fieldError !== null && fieldError !== undefined}
+                            aria-invalid={hasError}
+                            autoComplete="off"
                             onChange={(event) => updateAt(index, event.target.value)}
                           />
-                          {fieldError !== null && fieldError !== undefined ? (
-                            <span className="cp-set-field-error" role="alert">
+                          {hasError ? (
+                            <span className="cp-field-error" role="alert">
+                              <AlertCircle size={13} aria-hidden="true" />
                               {fieldError}
                             </span>
                           ) : null}
@@ -228,19 +240,19 @@ export function GrowthSection() {
                     </td>
                     <td>
                       {isFirst ? (
-                        <span className="cp-set-hint">—</span>
-                      ) : parsed.increments[index] !== null && parsed.increments[index] !== undefined ? (
-                        <span className="cp-badge cp-badge-primary">+{parsed.increments[index]}</span>
+                        <span className="cp-set-dash">—</span>
+                      ) : increment !== null && increment !== undefined ? (
+                        <span className="cp-badge cp-badge-neutral cp-set-increment">+{increment}</span>
                       ) : (
-                        <span className="cp-set-hint">—</span>
+                        <span className="cp-set-dash">—</span>
                       )}
                     </td>
                     <td>
-                      <span className="cp-set-hint">
+                      <span className="cp-set-growth-desc">
                         {isFirst
                           ? 'Lv.1 起点；成长值最低 0，扣分不会低于 0'
-                          : parsed.increments[index] !== null && parsed.increments[index] !== undefined
-                            ? `从 ${LEVEL_LABELS[index - 1]} 升到 ${label} 需要 ${parsed.increments[index]} 成长值`
+                          : increment !== null && increment !== undefined
+                            ? `${LEVEL_LABELS[index - 1]} → ${label}`
                             : '等待合法阈值后显示增量'}
                       </span>
                     </td>
@@ -251,36 +263,35 @@ export function GrowthSection() {
           </table>
         </div>
 
-        <div className="cp-set-actions-row">
-          <button
-            type="button"
-            className="cp-btn cp-btn-secondary"
-            disabled={busy || (isDefaultSaved && inputsAreDefault)}
-            onClick={() => void handleRestoreDefaults()}
-          >
-            <RotateCcw size={16} aria-hidden="true" />
-            恢复默认 [0, 3, 8, 14, 21, 29, 37, 46]
-          </button>
-          <button
-            type="button"
-            className="cp-btn cp-btn-primary"
-            disabled={busy || !parsed.valid || !dirty}
-            onClick={() => void handleSave()}
-          >
-            <Save size={16} aria-hidden="true" />
-            {busy ? '正在保存…' : '保存成长曲线'}
-          </button>
+        <div className="cp-set-table-foot">
+          <div className="cp-set-toolbar-actions">
+            <button
+              type="button"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
+              disabled={busy || (isDefaultSaved && inputsAreDefault)}
+              onClick={() => void handleRestoreDefaults()}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              恢复默认 [0, 3, 8, 14, 21, 29, 37, 46]
+            </button>
+            <button
+              type="button"
+              className="cp-btn cp-btn-primary cp-btn-sm"
+              disabled={busy || !parsed.valid || !dirty}
+              aria-busy={busy}
+              onClick={() => void handleSave()}
+            >
+              {busy ? <span className="cp-spinner" aria-hidden="true" /> : <Save size={15} aria-hidden="true" />}
+              {busy ? '正在保存…' : '保存成长曲线'}
+            </button>
+          </div>
+          <p className={parsed.valid ? 'cp-helper' : 'cp-field-error cp-set-table-status'}>{statusText}</p>
         </div>
-        {!parsed.valid ? (
-          <p className="cp-set-field-error">当前输入不合法，修正后才能保存（阈值须为严格递增的非负整数）。</p>
-        ) : !dirty ? (
-          <p className="cp-set-hint">当前输入与已保存的成长曲线一致。</p>
-        ) : null}
       </section>
 
-      <section className="cp-card cp-card-compact" aria-label="成长曲线说明">
-        <h4 className="cp-set-subtitle">口径说明</h4>
-        <ul className="cp-set-list">
+      <section className="cp-card cp-set-card" aria-label="成长曲线说明">
+        <h3 className="cp-set-subtitle">口径说明</h3>
+        <ul className="cp-set-explain-list">
           <li>
             <strong>净成长值</strong>：加分 − 扣分，整数，最低 0；扣分可降级（例如 Lv.4 扣到 Lv.3 甚至 Lv.1）。
           </li>
@@ -293,9 +304,7 @@ export function GrowthSection() {
           <li>
             <strong>校验规则</strong>：长度 8、首项固定 0、严格递增的非负整数；任一字段非法则整条曲线不会保存。
           </li>
-          <li>
-            若部分学生长期停留在 Lv.1，可适当调低前几级阈值（例如 Lv.2 改为 2）。
-          </li>
+          <li>若部分学生长期停留在 Lv.1，可适当调低前几级阈值（例如 Lv.2 改为 2）。</li>
         </ul>
         <div className="cp-set-stat-row">
           <div className="cp-set-stat">

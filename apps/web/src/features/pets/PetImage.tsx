@@ -2,7 +2,7 @@
  * 宠物图片组件：按 petId + level（1..8）取对应阶段图。
  *
  * 降级链：
- *  1. 素材包加载中 → 骨架占位；
+ *  1. 素材包加载中 → 骨架占位（.cp-skeleton）；
  *  2. 图片可加载 → <img>（lazy/async，加载失败 onError 切换）；
  *  3. 图片失败但宠物存在 → 宠物 color 圆形/圆角底 + emoji（+ 可选等级角标）；
  *  4. petId 缺失/未知 → pets/egg.webp；蛋图也失败 → 🥚 占位。
@@ -29,7 +29,7 @@ export interface PetImageProps {
 }
 
 const EGG_URL = joinAssetUrl(EGG_IMAGE_PATH);
-const FALLBACK_COLOR = '#FFF1DC';
+const FALLBACK_COLOR = 'var(--cp-surface-muted)';
 
 export function PetImage({
   petId,
@@ -55,7 +55,7 @@ export function PetImage({
   if (pack === null && packLoading) {
     return (
       <span className={`${wrapperClass} is-loading`} {...a11y}>
-        <span className="cp-pet-skeleton" />
+        <span className="cp-pet-skeleton cp-skeleton" />
       </span>
     );
   }

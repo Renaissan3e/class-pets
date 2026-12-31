@@ -1,6 +1,7 @@
 /**
  * 宠物选择弹窗：47 只宠物搜索 / 网格选择 / 当前选中高亮 / 随机选一只 / 确认取消。
  * 供班级管理（单个添加、编辑、批量指定、单人更换）与其它页面复用。
+ * 基于共享 Dialog；搜索框复用共享 .cp-search-box；底部为左（随机 + 当前选择）右（取消 / 确认）两组。
  */
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, Check, Dices, RefreshCw, Search, X } from 'lucide-react';
@@ -94,9 +95,8 @@ export function PetPickerModal({
       onClose={onCancel}
       size="lg"
       busy={busy}
-      className="cp-picker-dialog"
       footer={
-        <>
+        <div className="cp-picker-foot">
           <div className="cp-picker-foot-left">
             <button
               type="button"
@@ -118,7 +118,7 @@ export function PetPickerModal({
             )}
           </div>
           <div className="cp-picker-foot-right">
-            <button type="button" className="cp-btn cp-btn-ghost" onClick={onCancel} disabled={busy}>
+            <button type="button" className="cp-btn cp-btn-secondary" onClick={onCancel} disabled={busy}>
               取消
             </button>
             <button
@@ -130,7 +130,7 @@ export function PetPickerModal({
               {busy ? '处理中…' : confirmLabel}
             </button>
           </div>
-        </>
+        </div>
       }
     >
       {error ? (
@@ -151,11 +151,11 @@ export function PetPickerModal({
         </div>
       ) : null}
 
-      <form className="cp-picker-search" onSubmit={handleSearchSubmit} role="search">
-        <Search size={17} className="cp-picker-search-icon" aria-hidden="true" />
+      <form className="cp-search-box cp-picker-search" onSubmit={handleSearchSubmit} role="search">
+        <Search size={17} className="cp-search-icon" aria-hidden="true" />
         <input
           type="search"
-          className="cp-input cp-picker-search-input"
+          className="cp-input cp-search-input"
           placeholder="搜索宠物名称或 id，例如：羊驼 / llama"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -164,12 +164,7 @@ export function PetPickerModal({
           disabled={busy}
         />
         {query !== '' ? (
-          <button
-            type="button"
-            className="cp-picker-search-clear"
-            aria-label="清空搜索"
-            onClick={() => setQuery('')}
-          >
+          <button type="button" className="cp-search-clear" aria-label="清空搜索" onClick={() => setQuery('')}>
             <X size={15} aria-hidden="true" />
           </button>
         ) : null}
@@ -180,9 +175,11 @@ export function PetPickerModal({
           '正在加载宠物素材包…'
         ) : (
           <>
-            显示 <strong>{filtered.length}</strong> / {pets.length} 只宠物
+            <span>
+              显示 <strong>{filtered.length}</strong> / {pets.length} 只宠物
+            </span>
             {randomMode && selectedId !== null ? (
-              <span className="cp-badge cp-badge-primary" style={{ marginLeft: 8 }}>
+              <span className="cp-badge cp-badge-primary">
                 <Dices size={13} aria-hidden="true" />
                 随机抽中 {getPetDisplayName(pack, selectedId)}
               </span>
@@ -195,14 +192,14 @@ export function PetPickerModal({
         <div className="cp-picker-grid" aria-busy="true" aria-label="正在加载宠物">
           {Array.from({ length: 12 }, (_, index) => (
             <div className="cp-picker-tile is-skeleton" key={index} aria-hidden="true">
-              <span className="cp-picker-skeleton-img" />
-              <span className="cp-picker-skeleton-line" />
+              <span className="cp-picker-skeleton-img cp-skeleton" />
+              <span className="cp-picker-skeleton-line cp-skeleton" />
             </div>
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="cp-picker-empty">
-          <Search size={26} aria-hidden="true" />
+          <Search size={22} aria-hidden="true" />
           <p>{pets.length === 0 ? '暂时没有可选择的宠物（素材包为空或未加载）。' : `没有找到匹配「${query.trim()}」的宠物`}</p>
           {query !== '' ? (
             <button type="button" className="cp-btn cp-btn-secondary cp-btn-sm" onClick={() => setQuery('')}>
@@ -229,10 +226,12 @@ export function PetPickerModal({
               >
                 <PetImage petId={pet.id} level={level ?? 1} size="md" alt="" />
                 <span className="cp-picker-name">{pet.name}</span>
-                <span className="cp-picker-id">{pet.id}</span>
+                <span className="cp-picker-id" translate="no">
+                  {pet.id}
+                </span>
                 {selected ? (
                   <span className="cp-picker-check" aria-hidden="true">
-                    <Check size={14} strokeWidth={3} />
+                    <Check size={12} strokeWidth={3} />
                   </span>
                 ) : null}
               </button>

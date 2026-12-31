@@ -1,17 +1,20 @@
 /**
- * 学期归档页（/archives）：
- *  - 顶部当前学期信息（名称、开始日期、学生数、本学期 active/all 批次数、成长值合计）+「开启新学期」主按钮；
+ * 学期归档页（/archives）— docs/ui-redesign-plan.md E.7：
+ *  - 页头（h2 学期归档 + 一行描述）→ 白底「当前学期」卡（左：名称 / meta / 4 项平面统计；右：开启新学期说明 + 主按钮）；
  *  - 新学期向导（NewTermWizard：保留 / 清零 / 归档 清单 → 名称与日期 → 强制勾选 → 先备份再 term.startNew）；
- *  - 归档列表（倒序）：ArchiveCard 展示摘要 / 展开学生最终成长值与批次概要 / 导出 JSON、XLSX / 删除（先备份再 archive.delete）。
+ *  - 历史归档（倒序）：ArchiveCard 摘要 / 展开明细 / 导出 JSON、XLSX / 删除（先备份再 archive.delete）；空态为虚线平面块。
+ * 弹窗统一经 Modal.tsx 薄封装使用共享 components/Dialog。
  */
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
+  AlertTriangle,
   Archive,
   CalendarPlus,
-  Clock,
-  Rocket,
-  ShieldCheck,
-  Users,
+  CheckCircle2,
+  Eraser,
+  Trash2,
 } from 'lucide-react';
 import type { TermArchive } from '@class-pets/core';
 import { useToast } from '../../components/ToastProvider';
@@ -52,9 +55,18 @@ export default function ArchivesPage() {
 
   if (snapshot === null) {
     return (
-      <div className="cp-card cp-empty">
-        <h3>正在载入学期信息…</h3>
-        <p>请稍候，本机数据载入后会自动显示。</p>
+      <div className="cp-term-page">
+        <header className="cp-page-header">
+          <div>
+            <h2>学期归档</h2>
+            <p>管理当前学期与旧学期快照；开启新学期会先自动备份，再清零成长值并归档。</p>
+          </div>
+        </header>
+        <div className="cp-card cp-term-loading" aria-busy="true" aria-label="正在载入学期信息">
+          <div className="cp-skeleton cp-term-skeleton-line" />
+          <div className="cp-skeleton cp-term-skeleton-block" />
+          <div className="cp-skeleton cp-term-skeleton-block" />
+        </div>
       </div>
     );
   }
@@ -148,16 +160,26 @@ export default function ArchivesPage() {
 
   return (
     <div className="cp-term-page">
-      <section className="cp-term-hero" aria-label="当前学期">
-        <div className="cp-term-hero-main">
-          <span className="cp-eyebrow">
-            <Clock size={14} aria-hidden="true" />
-            CURRENT TERM · 当前学期
-          </span>
-          <h2>{term.name}</h2>
-          <p className="cp-term-hero-sub">
+      <header className="cp-page-header">
+        <div>
+          <h2>学期归档</h2>
+          <p>管理当前学期与旧学期快照；开启新学期会先自动备份，再清零成长值并归档。</p>
+        </div>
+      </header>
+
+      {/* 当前学期卡（白底简报，替代旧紫色渐变 Hero） */}
+      <section className="cp-card cp-term-current" aria-label="当前学期">
+        <div className="cp-term-current-main">
+          <div className="cp-term-current-title">
+            <span className="cp-badge cp-badge-primary">当前学期</span>
+            <h3 className="cp-term-current-name">{term.name}</h3>
+          </div>
+          <p className="cp-term-current-meta">
             开始于 <span className="cp-num">{term.startedAt}</span> · {activeClassCount} 个未归档班级
-            {archivedClassCount > 0 ? `（另有 ${archivedClassCount} 个已归档班级）` : ''} · 数据仅保存在本机浏览器
+            {archivedClassCount > 0 ? `（另有 ${archivedClassCount} 个已归档班级）` : ''} · {activeStudentCount} 名在读学生 · 本学期批次{' '}
+            <span className="cp-num">
+              {activeBatchCount} 有效 / {totalBatchCount} 全部
+            </span>
           </p>
 
           <div className="cp-term-hero-stats">
@@ -187,50 +209,53 @@ export default function ArchivesPage() {
           </div>
         </div>
 
-        <div className="cp-term-hero-side">
-          <button type="button" className="cp-btn cp-term-btn-primary-lg" onClick={() => setWizardOpen(true)}>
-            <Rocket size={18} aria-hidden="true" />
+        <aside className="cp-term-current-side" aria-label="开启新学期说明">
+          <h4 className="cp-term-side-title">开启新学期会做什么</h4>
+          <ul className="cp-term-facts">
+            <li>
+              <CheckCircle2 size={15} aria-hidden="true" />
+              <span>
+                <strong>保留</strong>：班级、名单、宠物、规则、图片标注、成长曲线、显示设置
+              </span>
+            </li>
+            <li>
+              <Eraser size={15} aria-hidden="true" />
+              <span>
+                <strong>清零</strong>：所有学生成长值 → 0，回到 Lv.1
+              </span>
+            </li>
+            <li>
+              <Archive size={15} aria-hidden="true" />
+              <span>
+                <strong>归档</strong>：本学期全部批次与学生最终成长值
+              </span>
+            </li>
+          </ul>
+          <button type="button" className="cp-btn cp-btn-primary cp-term-start-btn" onClick={() => setWizardOpen(true)}>
+            <CalendarPlus size={17} aria-hidden="true" />
             开启新学期
           </button>
-          <p>
-            <ShieldCheck size={14} aria-hidden="true" />
-            成长值清零 · 旧学期归档 · 操作前自动备份
-          </p>
-          <ul className="cp-term-hero-facts">
-            <li>保留：班级、名单、宠物选择、规则库、图片标注、成长曲线、显示 / 大屏设置</li>
-            <li>清零：所有学生成长值 → 0（回到 Lv.1）</li>
-            <li>归档：当前学期全部批次与学生最终成长值</li>
-          </ul>
-        </div>
+          <p className="cp-term-side-foot">操作前自动备份，可随时回滚</p>
+        </aside>
       </section>
 
       <section className="cp-term-section" aria-label="历史归档">
         <div className="cp-section-head">
           <h3>历史归档</h3>
-          <span className="cp-badge cp-badge-neutral">
-            <Archive size={13} aria-hidden="true" />共 {archives.length} 个 · 按归档时间倒序
-          </span>
+          <span className="cp-count">共 {archives.length} 个 · 按归档时间倒序</span>
         </div>
 
         {archives.length === 0 ? (
-          <div className="cp-card cp-empty" aria-label="暂无归档">
-            <div className="cp-empty-icon">
-              <Archive size={30} aria-hidden="true" />
-            </div>
-            <h3>还没有学期归档</h3>
+          <div className="cp-term-empty" aria-label="暂无归档">
+            <span className="cp-term-empty-icon" aria-hidden="true">
+              <Archive size={18} />
+            </span>
             <p>
-              点击「开启新学期」后，当前学期「{term.name}」的全部批次、学生最终成长值与规则快照会被完整归档到这里；新学期从 0 成长值开始，班级、名单、宠物选择与规则全部保留。
+              还没有学期归档。点击「开启新学期」后，当前学期「{term.name}」的批次、最终成长值与规则快照会归档到这里。
             </p>
-            <div className="cp-empty-actions">
-              <button type="button" className="cp-btn cp-btn-primary" onClick={() => setWizardOpen(true)}>
-                <CalendarPlus size={17} aria-hidden="true" />
-                开启新学期
-              </button>
-              <a href="#/settings" className="cp-btn cp-btn-secondary">
-                <Users size={16} aria-hidden="true" />
-                前往设置管理规则与备份
-              </a>
-            </div>
+            <Link to="/settings" className="cp-btn cp-btn-ghost is-accent cp-btn-sm">
+              前往设置管理规则与备份
+            </Link>
           </div>
         ) : (
           <div className="cp-term-archive-list">
@@ -265,6 +290,8 @@ export default function ArchivesPage() {
           busy={deleteBusy}
           size="sm"
           tone="danger"
+          icon={<Trash2 size={18} aria-hidden="true" />}
+          iconTone="danger"
           title={`删除归档「${deleteTarget.name}」？`}
           subtitle={`${deleteTarget.startedAt} ~ ${deleteTarget.endedAt} · 归档于 ${deleteTarget.archivedAt.slice(0, 10)}`}
           footer={
@@ -273,24 +300,28 @@ export default function ArchivesPage() {
                 type="button"
                 className="cp-btn cp-btn-secondary"
                 disabled={deleteBusy}
+                data-autofocus
                 onClick={() => setDeleteTarget(null)}
               >
                 取消
               </button>
               <button
                 type="button"
-                className="cp-btn cp-term-btn-danger-solid"
+                className="cp-btn cp-btn-danger"
                 disabled={deleteBusy}
+                aria-busy={deleteBusy}
                 onClick={() => void handleConfirmDelete()}
               >
+                {deleteBusy ? <span className="cp-spinner" aria-hidden="true" /> : null}
                 {deleteBusy ? '正在备份并删除…' : '确认删除归档'}
               </button>
             </>
           }
         >
           {deleteError !== null ? (
-            <div className="cp-term-inline-error" role="alert">
-              {deleteError}
+            <div className="cp-form-error" role="alert">
+              <AlertCircle size={15} aria-hidden="true" />
+              <span>{deleteError}</span>
             </div>
           ) : null}
           <div className="cp-term-stack-sm">
@@ -299,8 +330,8 @@ export default function ArchivesPage() {
               {deleteTarget.summary.studentCount} 名学生 · {deleteTarget.summary.batchCount} 个批次（有效{' '}
               {deleteTarget.summary.activeBatchCount} 个）· 总成长值 {deleteTarget.summary.totalGrowth}。
             </p>
-            <div className="cp-term-warning" role="note">
-              <ShieldCheck size={16} aria-hidden="true" />
+            <div className="cp-banner cp-banner-warning cp-term-warning" role="note">
+              <AlertTriangle size={16} aria-hidden="true" />
               <span>
                 删除前会自动创建一份本机备份（原因 <code>before-archive-delete</code>），如误删可在「设置 → 数据与备份」中恢复。当前学期数据不受影响。
               </span>

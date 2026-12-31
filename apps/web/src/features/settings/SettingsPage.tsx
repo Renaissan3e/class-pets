@@ -1,6 +1,7 @@
 /**
- * 设置页（/settings）：标签页分区
- *  A 加减分规则 · B 成长曲线 · C 大屏与显示 · D 数据与备份 · E 关于
+ * 设置页（/settings）— docs/ui-redesign-plan.md E.9：
+ *  5 个标签页：加减分规则 · 成长曲线 · 大屏与显示 · 数据与备份 · 关于（纯本地工具，无云同步 UI）。
+ * 页头使用共享 .cp-page-header（h2 设置 + 一行描述，无眉标）；标签保留 role=tablist / 漫游 tabindex / 方向键 / Home / End。
  * 所有写操作都走 store.dispatch（core 纯函数命令），错误以 inline + toast 显示。
  */
 import { useRef, useState, type KeyboardEvent } from 'react';
@@ -9,7 +10,6 @@ import {
   Info,
   ListChecks,
   MonitorPlay,
-  Settings2,
   TrendingUp,
   type LucideIcon,
 } from 'lucide-react';
@@ -45,9 +45,19 @@ export default function SettingsPage() {
 
   if (snapshot === null) {
     return (
-      <div className="cp-card cp-empty">
-        <h3>正在载入设置…</h3>
-        <p>请稍候，本机数据载入后会自动显示。</p>
+      <div className="cp-set-page">
+        <header className="cp-page-header">
+          <div>
+            <h2>设置</h2>
+            <p>规则、成长曲线、大屏与显示、本机备份都即时保存在这台设备。</p>
+          </div>
+        </header>
+        <div className="cp-card cp-set-loading" aria-busy="true" aria-label="正在载入设置">
+          <div className="cp-skeleton cp-set-skeleton-tabs" />
+          <div className="cp-skeleton cp-set-skeleton-line" />
+          <div className="cp-skeleton cp-set-skeleton-block" />
+          <div className="cp-skeleton cp-set-skeleton-block" />
+        </div>
       </div>
     );
   }
@@ -75,17 +85,10 @@ export default function SettingsPage() {
 
   return (
     <div className="cp-set-page">
-      <header className="cp-set-header">
+      <header className="cp-page-header">
         <div>
-          <span className="cp-eyebrow">
-            <Settings2 size={14} aria-hidden="true" />
-            SETTINGS · 设置
-          </span>
           <h2>设置</h2>
-          <p>
-            规则库、成长曲线、大屏 PIN 与显示、本机备份都在这里管理。当前学期「{snapshot.term.name}」· {snapshot.classes.length} 个班级 ·{' '}
-            {snapshot.students.length} 名学生；所有修改即时写入本机 IndexedDB。
-          </p>
+          <p>规则、成长曲线、大屏与显示、本机备份都即时保存在这台设备。</p>
         </div>
       </header>
 

@@ -67,11 +67,7 @@ export function CustomScoreDialog({
     setTouched(true);
   }
 
-  const submitLabel = busy
-    ? '提交中…'
-    : parsed.value !== null
-      ? `确认 ${signedText(parsed.value)}（${students.length} 人）`
-      : `确认（${students.length} 人）`;
+  const submitLabel = `确认（${students.length} 人）`;
 
   return (
     <Dialog
@@ -79,15 +75,28 @@ export function CustomScoreDialog({
       title="自定义分值"
       description="给已选学生统一加 / 减一个自定义分值（−50 到 +50 的非 0 整数），原因可选；计入评价历史，可随时撤销。"
       onClose={onClose}
-      size="md"
+      size="sm"
       busy={busy}
       footer={
         <>
-          <button type="button" className="cp-btn cp-btn-ghost" onClick={onClose} disabled={busy}>
+          <button type="button" className="cp-btn cp-btn-secondary" onClick={onClose} disabled={busy}>
             取消
           </button>
-          <button type="submit" form={formId} className="cp-btn cp-btn-primary" disabled={!canSubmit}>
-            {submitLabel}
+          <button
+            type="submit"
+            form={formId}
+            className="cp-btn cp-btn-primary"
+            disabled={!canSubmit}
+            aria-busy={busy || undefined}
+          >
+            {busy ? (
+              <>
+                <span className="cp-spinner" aria-hidden="true" />
+                提交中…
+              </>
+            ) : (
+              submitLabel
+            )}
           </button>
         </>
       }

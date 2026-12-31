@@ -31,7 +31,9 @@ export function ScorePreviewList({ preview, nameOf }: ScorePreviewListProps) {
               {item.levelAfter !== item.levelBefore ? (
                 <>
                   <ArrowRight size={12} aria-hidden="true" />
-                  <span className={`cp-badge ${item.levelAfter > item.levelBefore ? 'cp-badge-success' : 'cp-badge-danger'}`}>
+                  <span
+                    className={`cp-badge ${item.levelAfter > item.levelBefore ? 'cp-badge-success' : 'cp-badge-danger'}`}
+                  >
                     Lv.{item.levelAfter}
                   </span>
                 </>
@@ -43,14 +45,19 @@ export function ScorePreviewList({ preview, nameOf }: ScorePreviewListProps) {
               <strong className={item.applied > 0 ? 'is-up' : item.applied < 0 ? 'is-down' : 'is-flat'}>
                 {item.growthAfter}
               </strong>
-              {item.trimmed ? <em className="cp-score-trim-tag">已为 0，实际扣减 0</em> : null}
             </span>
+            {item.trimmed ? (
+              <em className="cp-score-trim-tag">
+                <AlertTriangle size={12} aria-hidden="true" />
+                已为 0，实际扣减 0
+              </em>
+            ) : null}
           </li>
         ))}
       </ul>
 
       {preview.trimmedCount > 0 ? (
-        <div className="cp-score-notice is-warning" role="note">
+        <div className="cp-banner cp-banner-warning cp-score-notice" role="note">
           <AlertTriangle size={16} aria-hidden="true" />
           <div>
             <strong>成长值最低为 0，共 {preview.trimmedCount} 人被截断</strong>
@@ -64,7 +71,7 @@ export function ScorePreviewList({ preview, nameOf }: ScorePreviewListProps) {
       ) : null}
 
       {hasLevelNotices ? (
-        <div className="cp-score-notice is-info" role="note">
+        <div className="cp-banner cp-banner-info cp-score-notice" role="note">
           <Info size={16} aria-hidden="true" />
           <div>
             <strong>

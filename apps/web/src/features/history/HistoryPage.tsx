@@ -1,19 +1,11 @@
 /**
  * 评价历史（/history）：
- *  - 筛选（班级 / 类型 / 状态 / 学生搜索 / 时间范围）只在内存中进行，不写库；
- *  - 批次按 createdAt 倒序；展开查看逐学生明细（规则汇总 + 效果来源 + 请求/实际变化 + 截断标注）与导入来源面板；
- *  - 有效批次可撤回整批（确认框列出将恢复的学生与按 appliedDelta 反向的预计变化）；superseded 禁用并提示；
+ *  - 筛选（班级 / 类型 / 状态 / 搜索 / 时间范围）只在内存中进行，不写库；
+ *  - 批次按 createdAt 倒序；展开查看逐学生明细（规则汇总 + 来源 + 请求/实际变化 + 截断标注）与导入来源面板；
+ *  - 有效批次可撤回整批（共享 Dialog 确认，列出将恢复的学生与按 appliedDelta 反向的预计变化）；superseded 禁用并提示；
  *  - 导出当前筛选结果为 XLSX（批次汇总 + 学生明细两个 sheet）。
  */
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent as ReactMouseEvent,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -25,15 +17,14 @@ import {
   History,
   Info,
   Monitor,
-  RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
-  Undo2,
   Users,
   X,
 } from 'lucide-react';
 import type {
+  BatchEffect,
   BatchKind,
   BatchStatus,
   BatchStudent,
@@ -43,6 +34,7 @@ import type {
   ScoringBatch,
   Student,
 } from '@class-pets/core';
+import { Dialog } from '../../components/Dialog';
 import { useToast } from '../../components/ToastProvider';
 import { displayName, signedText } from '../../lib/format';
 import { useAppStore } from '../../store/appStore';
@@ -67,6 +59,18 @@ import './history.css';
 
 const EMPTY_BATCHES: ScoringBatch[] = [];
 
+const KIND_BADGE: Record<BatchKind, string> = {
+  manual: 'cp-badge-primary',
+  import: 'cp-badge-neutral',
+  correction: 'cp-badge-warning',
+};
+
+const STATUS_BADGE: Record<BatchStatus, string> = {
+  active: 'cp-badge-success',
+  undone: 'cp-badge-neutral',
+  superseded: 'cp-badge-warning',
+};
+
 function toneClass(value: number): string {
   if (value > 0) return 'cph-pos';
   if (value < 0) return 'cph-neg';
@@ -78,11 +82,11 @@ function toneClass(value: number): string {
 /* ------------------------------------------------------------------ */
 
 function KindBadge({ kind }: { kind: BatchKind }) {
-  return <span className={`cp-badge cph-kind-${kind}`}>{KIND_LABEL[kind] ?? kind}</span>;
+  return <span className={`cp-badge ${KIND_BADGE[kind] ?? 'cp-badge-neutral'}`}>{KIND_LABEL[kind] ?? kind}</span>;
 }
 
 function StatusBadge({ status }: { status: BatchStatus }) {
-  return <span className={`cp-badge cph-status-${status}`}>{STATUS_LABEL[status] ?? status}</span>;
+  return <span className={`cp-badge ${STATUS_BADGE[status] ?? 'cp-badge-neutral'}`}>{STATUS_LABEL[status] ?? status}</span>;
 }
 
 function NameChips({ names }: { names: readonly string[] }) {
@@ -110,7 +114,7 @@ function SourcePanel({ source }: { source: ImportSource | undefined }) {
   return (
     <div className="cph-source">
       <div className="cph-source-head">
-        <FileSpreadsheet size={15} aria-hidden="true" />
+        <FileSpreadsheet size={14} aria-hidden="true" />
         导入来源
       </div>
       <dl className="cph-source-grid">
@@ -140,7 +144,7 @@ function SourcePanel({ source }: { source: ImportSource | undefined }) {
             {typeof source.totalRows === 'number' ? ` · 数据总行数 ${source.totalRows}` : ''}
           </dd>
         </div>
-        <div className="cph-source-item cph-span-all">
+        <div className="cph-source-item">
           <dt>隐藏跳过（{hiddenSkipped.length} 人）</dt>
           <dd>{hiddenSkipped.length > 0 ? <NameChips names={hiddenSkipped} /> : '无'}</dd>
         </div>
@@ -167,6 +171,42 @@ function SourcePanel({ source }: { source: ImportSource | undefined }) {
 /* 学生明细行                                                          */
 /* ------------------------------------------------------------------ */
 
+interface SourceLine {
+  key: string;
+  text: string;
+  title: string;
+}
+
+/**
+ * 规则胶囊已展示「规则名 + 次数 + 合计分值」；来源行只补充来源列 / 原始值 / 手动原因，
+ * 不再重复规则名。来源列与规则名相同、或来源列为「手动」时不显示来源行。
+ */
+function buildSourceLines(effects: readonly BatchEffect[], kind: BatchKind): SourceLine[] {
+  const lines: SourceLine[] = [];
+  effects.forEach((effect, index) => {
+    const raw = (effect.rawText ?? '').trim();
+    const column = (effect.columnName ?? '').trim();
+    const rule = (effect.ruleName ?? '').trim();
+    const title = `${rule} ${signedText(effect.points)}`;
+    if (kind === 'manual') {
+      if (column !== '' && column !== '手动') {
+        lines.push({
+          key: `${index}`,
+          text: `来源：${raw !== '' && raw !== '手动' ? raw : '—'} · ${column}`,
+          title,
+        });
+      } else if (raw !== '' && raw !== '手动') {
+        lines.push({ key: `${index}`, text: `原因：${raw}`, title });
+      }
+      return;
+    }
+    // 旧反馈表导入 / 更正：来源列名与规则名不同才补充，避免与规则胶囊重复
+    if (column === '' || column === rule) return;
+    lines.push({ key: `${index}`, text: `来源：${raw !== '' ? raw : '—'} · ${column}`, title });
+  });
+  return lines;
+}
+
 interface StudentRowProps {
   row: BatchStudent;
   kind: BatchKind;
@@ -187,14 +227,7 @@ function StudentRow({ row, kind, student, nameMode }: StudentRowProps) {
     rawName !== '' &&
     rawName.toLowerCase() !== student.englishName.trim().toLowerCase() &&
     rawName.toLowerCase() !== (student.chineseName ?? '').trim().toLowerCase();
-
-  const manualReasons =
-    kind === 'manual'
-      ? effects
-          .map((effect) => ({ ...effect, reason: (effect.rawText ?? '').trim() }))
-          .filter((effect) => effect.reason !== '' && effect.reason !== '手动')
-      : [];
-  const showEffectList = kind === 'manual' ? manualReasons.length > 0 : effects.length > 0;
+  const sourceLines = buildSourceLines(effects, kind);
 
   return (
     <div className="cph-student">
@@ -216,7 +249,7 @@ function StudentRow({ row, kind, student, nameMode }: StudentRowProps) {
               <span className="cph-rule-chip" key={item.ruleId}>
                 <span>{item.ruleName}</span>
                 {item.count > 1 ? <span className="cph-rule-count">×{item.count}</span> : null}
-                <span className={`cph-rule-pts ${toneClass(item.points)}`}>{signedText(item.points)}</span>
+                <span className="cph-rule-pts">{signedText(item.points)}</span>
               </span>
             ))}
           </div>
@@ -224,52 +257,64 @@ function StudentRow({ row, kind, student, nameMode }: StudentRowProps) {
           <span className="cph-muted">仅记录，无规则变化</span>
         )}
 
-        {showEffectList ? (
-          <ul className="cph-effect-list">
-            {kind === 'manual'
-              ? manualReasons.map((effect, index) => (
+        {sourceLines.length > 0 ? (
+          <ul className="cph-source-lines">
+            {sourceLines.map((line) => (
+              <li key={line.key} title={line.title}>
+                {line.text}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {effects.length > 0 ? (
+          <details className="cph-effect-details">
+            <summary>完整效果明细</summary>
+            <ul className="cph-effect-list">
+              {effects.map((effect, index) => {
+                const column = (effect.columnName ?? '').trim();
+                const raw = (effect.rawText ?? '').trim();
+                return (
                   <li key={`${effect.ruleId}-${index}`}>
                     <span className="cph-effect-col">
                       {effect.ruleName}
-                      {(effect.columnName ?? '').trim() !== '' && (effect.columnName ?? '').trim() !== '手动'
-                        ? ` · ${(effect.columnName ?? '').trim()}`
-                        : ''}
+                      {column !== '' && column !== '手动' ? ` · ${column}` : ''}
                     </span>
-                    <span className="cph-effect-raw">{effect.reason}</span>
-                    <b className={toneClass(effect.points)}>{signedText(effect.points)}</b>
-                  </li>
-                ))
-              : effects.map((effect, index) => (
-                  <li key={`${effect.ruleId}-${index}`}>
-                    <span className="cph-effect-col">{effect.columnName || '来源列'}</span>
                     <span className="cph-effect-raw" title={effect.rawText}>
-                      {(effect.rawText ?? '').trim() !== '' ? effect.rawText : '（空）'}
+                      {raw !== '' ? effect.rawText : '—'}
                     </span>
                     <span className="cph-effect-arrow" aria-hidden="true">
                       →
                     </span>
-                    <span>{effect.ruleName}</span>
                     <b className={toneClass(effect.points)}>{signedText(effect.points)}</b>
                   </li>
-                ))}
-          </ul>
+                );
+              })}
+            </ul>
+          </details>
         ) : null}
       </div>
 
-      <div className="cph-stu-deltas">
+      <div
+        className="cph-stu-deltas"
+        aria-label={`请求变化 ${signedText(requested)}，实际变化 ${signedText(applied)}`}
+      >
         <span className="cph-delta">
-          <span>请求变化</span>
-          <b className={`cp-num ${toneClass(requested)}`}>{signedText(requested)}</b>
+          <span className="cph-delta-label">请求</span>
+          <b className={`cp-num cph-delta-val ${toneClass(requested)}`}>{signedText(requested)}</b>
         </span>
         <span className="cph-delta-arrow" aria-hidden="true">
           →
         </span>
         <span className="cph-delta">
-          <span>实际变化</span>
-          <b className={`cp-num ${toneClass(applied)}`}>{signedText(applied)}</b>
+          <span className="cph-delta-label">实际</span>
+          <b className={`cp-num cph-delta-val ${toneClass(applied)}`}>{signedText(applied)}</b>
         </span>
         {trimmed ? (
-          <span className="cp-badge cp-badge-warning cph-trim-badge" title="成长值最低为 0：实际变化 appliedDelta 已按 0 下限截断">
+          <span
+            className="cp-badge cp-badge-warning cph-trim-badge"
+            title="成长值最低为 0：实际变化 appliedDelta 已按 0 下限截断"
+          >
             {applied === 0 && requested !== 0 ? '已按 0 截断为 0' : '已按 0 截断'}
           </span>
         ) : null}
@@ -317,8 +362,8 @@ function BatchCard({
     <article
       id={`history-batch-${batch.id}`}
       className={`cph-batch${inactive ? ' is-inactive' : ''}${batch.status === 'undone' ? ' is-undone' : ''}${
-        open ? ' is-open' : ''
-      }`}
+        batch.status === 'superseded' ? ' is-superseded' : ''
+      }${open ? ' is-open' : ''}`}
       data-batch-id={batch.id}
       data-status={batch.status}
     >
@@ -335,7 +380,7 @@ function BatchCard({
             {isBatchAddBatch(batch) ? <span className="cp-badge cp-badge-info">批量加分</span> : null}
             <StatusBadge status={batch.status} />
             {totals.trimmedCount > 0 ? (
-              <span className="cp-badge cp-badge-neutral" title="有学生扣分被 0 下限截断，实际变化小于请求变化">
+              <span className="cp-badge cp-badge-warning" title="有学生扣分被 0 下限截断，实际变化小于请求变化">
                 {totals.trimmedCount} 人被 0 截断
               </span>
             ) : null}
@@ -365,11 +410,11 @@ function BatchCard({
             </span>
             <span className="cph-meta-item">
               请求合计
-              <b className={`cph-meta-num ${toneClass(totals.requestedTotal)}`}>{signedText(totals.requestedTotal)}</b>
+              <b className={`cph-meta-num cp-num ${toneClass(totals.requestedTotal)}`}>{signedText(totals.requestedTotal)}</b>
             </span>
             <span className="cph-meta-item">
               实际合计
-              <b className={`cph-meta-num ${toneClass(totals.appliedTotal)}`}>{signedText(totals.appliedTotal)}</b>
+              <b className={`cph-meta-num cp-num ${toneClass(totals.appliedTotal)}`}>{signedText(totals.appliedTotal)}</b>
             </span>
             {batch.status === 'undone' && batch.undoneAt ? (
               <span className="cph-meta-item cph-meta-undone">撤回于 {formatLocalDateTime(batch.undoneAt)}</span>
@@ -385,7 +430,7 @@ function BatchCard({
               onClick={() => onRequestUndo(batch)}
               title="撤回整批（按实际生效变化反向恢复）"
             >
-              <Undo2 size={15} aria-hidden="true" />
+              <RotateCcw size={14} aria-hidden="true" />
               撤回整批
             </button>
           ) : null}
@@ -398,7 +443,7 @@ function BatchCard({
                 disabled
                 title="请先撤回对应的更正批次"
               >
-                <Undo2 size={15} aria-hidden="true" />
+                <RotateCcw size={14} aria-hidden="true" />
                 撤回整批
               </button>
               <span className="cph-action-hint">
@@ -423,7 +468,7 @@ function BatchCard({
       {open ? (
         <div id={detailId} className="cph-batch-detail">
           {batch.status === 'undone' ? (
-            <div className="cph-banner cph-banner-muted" role="note">
+            <div className="cp-banner cph-banner cph-banner-muted" role="note">
               <Info size={16} aria-hidden="true" />
               <span>
                 该批次已于 {formatLocalDateTime(batch.undoneAt)} 撤回；以下为撤回前的记录，撤回不可反撤回。
@@ -431,7 +476,7 @@ function BatchCard({
             </div>
           ) : null}
           {batch.status === 'superseded' ? (
-            <div className="cph-banner cph-banner-warn" role="note">
+            <div className="cp-banner cp-banner-warning cph-banner" role="note">
               <AlertTriangle size={16} aria-hidden="true" />
               <span>该批次已被更正，以下内容仅作历史对照；如需撤回原批次，请先撤回对应的更正批次。</span>
             </div>
@@ -496,8 +541,8 @@ function BatchCard({
               <div className="cph-students">
                 <div className="cph-student-head" aria-hidden="true">
                   <span>学生</span>
-                  <span>生效规则 / 效果来源</span>
-                  <span className="cph-head-right">请求变化 → 实际变化</span>
+                  <span>生效规则 / 来源</span>
+                  <span className="cph-head-right">请求 → 实际</span>
                 </div>
                 {rows.map((row, index) => (
                   <StudentRow
@@ -528,7 +573,7 @@ function BatchCard({
 }
 
 /* ------------------------------------------------------------------ */
-/* 撤回确认弹窗                                                        */
+/* 撤回确认弹窗（共享 Dialog）                                          */
 /* ------------------------------------------------------------------ */
 
 interface UndoDialogProps {
@@ -551,186 +596,127 @@ function UndoDialog({
   onCancel,
   onConfirm,
 }: UndoDialogProps) {
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const cancelRef = useRef<HTMLButtonElement | null>(null);
-  const undoingRef = useRef(undoing);
-  undoingRef.current = undoing;
-
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const focusTimer = window.setTimeout(() => cancelRef.current?.focus(), 30);
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !undoingRef.current) {
-        event.preventDefault();
-        onCancel();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.clearTimeout(focusTimer);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [onCancel]);
-
-  const onDialogKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Tab') return;
-    const root = dialogRef.current;
-    if (root === null) return;
-    const focusables = root.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
-    if (focusables.length === 0) return;
-    const first = focusables[0] as HTMLElement;
-    const last = focusables[focusables.length - 1] as HTMLElement;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
-  const onBackdropMouseDown = (event: ReactMouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget && !undoingRef.current) onCancel();
-  };
-
   const affectedRows = preview.rows.filter((row) => row.exists && row.appliedDelta !== 0);
   const zeroRows = preview.rows.filter((row) => row.exists && row.appliedDelta === 0).length;
 
-  return (
-    <div className="cph-modal-backdrop" onMouseDown={onBackdropMouseDown}>
-      <div
-        ref={dialogRef}
-        className="cph-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cph-undo-title"
-        onKeyDown={onDialogKeyDown}
-        onMouseDown={(event) => event.stopPropagation()}
+  const footer = (
+    <>
+      <button
+        type="button"
+        className="cp-btn cp-btn-secondary"
+        onClick={onCancel}
+        disabled={undoing}
+        data-autofocus
       >
-        <div className="cph-modal-head">
-          <span className="cph-modal-icon" aria-hidden="true">
-            <AlertTriangle size={22} />
-          </span>
-          <div className="cph-modal-heading">
-            <h3 id="cph-undo-title">确认撤回整批</h3>
-            <p className="cph-modal-sub">
-              <KindBadge kind={batch.kind} />
-              <span className="cph-modal-title-text">{batch.title || '（无标题批次）'}</span>
-            </p>
-          </div>
-          <button
-            type="button"
-            className="cph-modal-close"
-            aria-label="关闭撤回确认框"
-            onClick={onCancel}
-            disabled={undoing}
-          >
-            <X size={18} aria-hidden="true" />
-          </button>
-        </div>
+        取消
+      </button>
+      <button
+        type="button"
+        className="cp-btn cp-btn-danger"
+        onClick={onConfirm}
+        disabled={undoing}
+        aria-busy={undoing ? true : undefined}
+      >
+        {undoing ? <span className="cp-spinner" aria-hidden="true" /> : <RotateCcw size={16} aria-hidden="true" />}
+        {undoing ? '撤回中…' : '确认撤回'}
+      </button>
+    </>
+  );
 
-        <p className="cph-modal-desc">
-          撤回将按<strong>当时实际生效的变化（appliedDelta）</strong>反向恢复学生成长值，而不是按请求变化值。
-          {preview.trimmedCount > 0
-            ? ` 本批次有 ${preview.trimmedCount} 名学生当时被 0 下限截断，仍按实际变化反向恢复。`
-            : ''}
-        </p>
-
-        {affectedRows.length > 0 ? (
-          <div className="cph-undo-list-wrap">
-            <div className="cph-undo-list-head">
-              <span>将恢复的学生（{affectedRows.length} 人）</span>
-              <span>当前成长值 → 撤回后</span>
-            </div>
-            <ul className="cph-undo-list">
-              {affectedRows.map((row) => {
-                const name =
-                  row.englishName !== ''
-                    ? displayName({ englishName: row.englishName, chineseName: row.chineseName }, nameMode)
-                    : row.rawName || '未知学生';
-                return (
-                  <li className="cph-undo-row" key={row.studentId}>
-                    <span className="cph-undo-name">
-                      <strong>{name}</strong>
-                      {row.trimmed ? (
-                        <span className="cp-badge cp-badge-warning cph-undo-trim">原请求与实发不同</span>
-                      ) : null}
-                    </span>
-                    <span className="cph-undo-growth cp-num">
-                      {row.currentGrowth}
-                      <span className="cph-delta-arrow" aria-hidden="true">
-                        →
-                      </span>
-                      {row.nextGrowth}
-                    </span>
-                    <span className={`cph-undo-delta cp-num ${toneClass(row.change)}`}>{signedText(row.change)}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ) : (
-          <p className="cph-modal-note">
-            本批次没有实际改变任何学生的成长值（实际变化均为 0），撤回只会把批次标记为「已撤回」。
-          </p>
-        )}
-
-        {affectedRows.length > 0 ? (
-          <div className="cph-undo-summary">
-            <span>预计合计恢复</span>
-            <strong className={`cp-num ${toneClass(preview.netChange)}`}>{signedText(preview.netChange)}</strong>
-            <span>· 涉及 {affectedRows.length} 名学生</span>
-          </div>
-        ) : null}
-
-        {affectedRows.length > 0 && zeroRows > 0 ? (
-          <p className="cph-modal-note">另有 {zeroRows} 名学生实际变化为 0，不受影响。</p>
-        ) : null}
-        {preview.missingCount > 0 ? (
-          <p className="cph-modal-note">
-            有 {preview.missingCount} 名学生的档案已不存在，将不会恢复其成长值。
-          </p>
-        ) : null}
-        {reactivateBatch !== null ? (
-          <p className="cph-modal-info">
-            <Info size={15} aria-hidden="true" />
-            <span>撤回后，原批次《{reactivateBatch.title || reactivateBatch.id}》将恢复为「有效」。</span>
-          </p>
-        ) : null}
-
-        <div className="cph-modal-warning">
-          <AlertTriangle size={16} aria-hidden="true" />
-          <span>
-            撤回后<strong>不可反撤回</strong>（如需恢复请重新操作）；历史记录会保留并标记为「已撤回」。
-          </span>
-        </div>
-
-        <div className="cph-modal-actions">
-          <button
-            ref={cancelRef}
-            type="button"
-            className="cp-btn cp-btn-secondary"
-            onClick={onCancel}
-            disabled={undoing}
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            className="cp-btn cph-btn-danger"
-            onClick={onConfirm}
-            disabled={undoing}
-          >
-            {undoing ? <RefreshCw size={16} className="cph-spin" aria-hidden="true" /> : <Undo2 size={16} aria-hidden="true" />}
-            {undoing ? '撤回中…' : '确认撤回'}
-          </button>
-        </div>
+  return (
+    <Dialog
+      open
+      title="确认撤回整批"
+      onClose={onCancel}
+      size="md"
+      busy={undoing}
+      className="cph-undo-dialog"
+      icon={<AlertTriangle size={18} aria-hidden="true" />}
+      iconTone="warning"
+      footer={footer}
+    >
+      <div className="cph-undo-sub">
+        <KindBadge kind={batch.kind} />
+        {isBatchAddBatch(batch) ? <span className="cp-badge cp-badge-info">批量加分</span> : null}
+        <span className="cph-undo-title">{batch.title || '（无标题批次）'}</span>
       </div>
-    </div>
+
+      <p className="cph-undo-desc">
+        撤回将按<strong>当时实际生效的变化（appliedDelta）</strong>反向恢复学生成长值，而不是按请求变化值。
+        {preview.trimmedCount > 0
+          ? ` 本批次有 ${preview.trimmedCount} 名学生当时被 0 下限截断，仍按实际变化反向恢复。`
+          : ''}
+      </p>
+
+      {affectedRows.length > 0 ? (
+        <div className="cph-undo-list-wrap">
+          <div className="cph-undo-list-head">
+            <span>将恢复的学生（{affectedRows.length} 人）</span>
+            <span>当前成长值 → 撤回后</span>
+          </div>
+          <ul className="cph-undo-list">
+            {affectedRows.map((row) => {
+              const name =
+                row.englishName !== ''
+                  ? displayName({ englishName: row.englishName, chineseName: row.chineseName }, nameMode)
+                  : row.rawName || '未知学生';
+              return (
+                <li className="cph-undo-row" key={row.studentId}>
+                  <span className="cph-undo-name">
+                    <strong>{name}</strong>
+                    {row.trimmed ? (
+                      <span className="cp-badge cp-badge-warning cph-undo-trim">原请求与实发不同</span>
+                    ) : null}
+                  </span>
+                  <span className="cph-undo-growth cp-num">
+                    {row.currentGrowth}
+                    <span className="cph-delta-arrow" aria-hidden="true">
+                      →
+                    </span>
+                    {row.nextGrowth}
+                  </span>
+                  <span className={`cph-undo-delta cp-num ${toneClass(row.change)}`}>{signedText(row.change)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : (
+        <p className="cph-undo-note">
+          本批次没有实际改变任何学生的成长值（实际变化均为 0），撤回只会把批次标记为「已撤回」。
+        </p>
+      )}
+
+      {affectedRows.length > 0 ? (
+        <div className="cph-undo-summary">
+          <span>预计合计恢复</span>
+          <strong className={`cp-num ${toneClass(preview.netChange)}`}>{signedText(preview.netChange)}</strong>
+          <span>· 涉及 {affectedRows.length} 名学生</span>
+        </div>
+      ) : null}
+
+      {affectedRows.length > 0 && zeroRows > 0 ? (
+        <p className="cph-undo-note">另有 {zeroRows} 名学生实际变化为 0，不受影响。</p>
+      ) : null}
+      {preview.missingCount > 0 ? (
+        <p className="cph-undo-note">
+          有 {preview.missingCount} 名学生的档案已不存在，将不会恢复其成长值。
+        </p>
+      ) : null}
+      {reactivateBatch !== null ? (
+        <p className="cph-undo-info">
+          <Info size={15} aria-hidden="true" />
+          <span>撤回后，原批次《{reactivateBatch.title || reactivateBatch.id}》将恢复为「有效」。</span>
+        </p>
+      ) : null}
+
+      <div className="cp-banner cp-banner-warning cph-undo-warning">
+        <AlertTriangle size={16} aria-hidden="true" />
+        <span>
+          撤回后<strong>不可反撤回</strong>（如需恢复请重新操作）；历史记录会保留并标记为「已撤回」。
+        </span>
+      </div>
+    </Dialog>
   );
 }
 
@@ -944,12 +930,16 @@ export default function HistoryPage() {
   /* ---------- 加载态 ---------- */
   if (snapshot === null) {
     return (
-      <div className="cp-card cph-loading" role="status" aria-live="polite">
-        <RefreshCw size={20} className="cph-spin" aria-hidden="true" />
-        <span>正在载入评价历史…</span>
+      <div className="cp-card cph-loading" role="status" aria-live="polite" aria-busy="true">
+        <span className="cp-sr-only">正在载入评价历史…</span>
+        <div className="cp-skeleton cph-skel cph-skel-title" aria-hidden="true" />
+        <div className="cp-skeleton cph-skel cph-skel-row" aria-hidden="true" />
+        <div className="cp-skeleton cph-skel cph-skel-row" aria-hidden="true" />
       </div>
     );
   }
+
+  const emptyPage = allBatches.length === 0 && !activeFiltering;
 
   return (
     <div className="cph-page">
@@ -966,160 +956,41 @@ export default function HistoryPage() {
 
       <div className="cp-page-header">
         <div>
-          <span className="cp-eyebrow">
-            <History size={14} aria-hidden="true" />
-            评价历史 · HISTORY
-          </span>
           <h2>评价历史</h2>
-          <p>
-            按批次查看加减分记录（含旧版本产生的反馈表导入与更正记录）；展开可查看学生明细、来源与分值，并按实际生效值整批撤回。
-            筛选条件只作用于当前页面，不会修改任何数据。
-          </p>
+          <p>按批次核对加减分；展开看明细，必要时整批撤回。</p>
         </div>
-        <div className="cph-header-actions">
-          <button
-            type="button"
-            className="cp-btn cp-btn-primary"
-            onClick={() => void handleExport()}
-            disabled={exporting}
-            title={
-              filtered.length === 0
-                ? '当前筛选条件下没有可导出的记录'
-                : `按当前筛选结果导出 ${filtered.length} 个批次（含批次汇总与学生明细两个 sheet）`
-            }
-          >
-            {exporting ? (
-              <RefreshCw size={16} className="cph-spin" aria-hidden="true" />
-            ) : (
-              <Download size={16} aria-hidden="true" />
-            )}
-            {exporting ? '导出中…' : `导出 XLSX${filtered.length > 0 ? `（${filtered.length}）` : ''}`}
-          </button>
-        </div>
+        {!emptyPage ? (
+          <div className="cp-page-header-actions cph-header-actions">
+            <button
+              type="button"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
+              onClick={() => void handleExport()}
+              disabled={exporting}
+              aria-busy={exporting ? true : undefined}
+              title={
+                filtered.length === 0
+                  ? '当前筛选条件下没有可导出的记录'
+                  : `按当前筛选结果导出 ${filtered.length} 个批次（含批次汇总与学生明细两个 sheet）`
+              }
+            >
+              {exporting ? (
+                <span className="cp-spinner" aria-hidden="true" />
+              ) : (
+                <Download size={16} aria-hidden="true" />
+              )}
+              {exporting ? '导出中…' : `导出 XLSX（${filtered.length}）`}
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      <section className="cp-card cph-filters" aria-label="筛选评价记录">
-        <div className="cph-filter-grid">
-          <label className="cph-field">
-            <span>班级</span>
-            <select
-              className="cph-select"
-              value={filters.classId}
-              onChange={(event) => setFilters((previous) => ({ ...previous, classId: event.target.value }))}
-            >
-              <option value="all">全部班级</option>
-              {classesSorted.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                  {item.archived === true ? '（已归档）' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="cph-field">
-            <span>类型</span>
-            <select
-              className="cph-select"
-              value={filters.kind}
-              onChange={(event) =>
-                setFilters((previous) => ({ ...previous, kind: event.target.value as HistoryFilters['kind'] }))
-              }
-            >
-              <option value="all">全部类型</option>
-              <option value="manual">手动</option>
-              <option value="import">导入</option>
-              <option value="correction">更正</option>
-            </select>
-          </label>
-
-          <label className="cph-field">
-            <span>状态</span>
-            <select
-              className="cph-select"
-              value={filters.status}
-              onChange={(event) =>
-                setFilters((previous) => ({ ...previous, status: event.target.value as HistoryFilters['status'] }))
-              }
-            >
-              <option value="all">全部状态</option>
-              <option value="active">有效</option>
-              <option value="undone">已撤回</option>
-              <option value="superseded">已更正</option>
-            </select>
-          </label>
-
-          <label className="cph-field cph-field-search">
-            <span>搜索（学生 / 课次备注 / 批次标题）</span>
-            <div className="cph-search-wrap">
-              <Search size={15} aria-hidden="true" />
-              <input
-                type="search"
-                className="cph-input cph-search-input"
-                placeholder="英文名、中文名、课次/备注或批次标题，如 Ada、第 3 课"
-                value={filters.search}
-                onChange={(event) => setFilters((previous) => ({ ...previous, search: event.target.value }))}
-                autoComplete="off"
-                spellCheck={false}
-              />
-            </div>
-          </label>
-
-          <label className="cph-field">
-            <span>开始日期</span>
-            <input
-              type="date"
-              className="cph-input"
-              value={filters.startDate}
-              max={filters.endDate !== '' ? filters.endDate : undefined}
-              onChange={(event) => setFilters((previous) => ({ ...previous, startDate: event.target.value }))}
-            />
-          </label>
-
-          <label className="cph-field">
-            <span>结束日期</span>
-            <input
-              type="date"
-              className="cph-input"
-              value={filters.endDate}
-              min={filters.startDate !== '' ? filters.startDate : undefined}
-              onChange={(event) => setFilters((previous) => ({ ...previous, endDate: event.target.value }))}
-            />
-          </label>
-        </div>
-
-        <div className="cph-filter-foot">
-          <span className="cph-filter-count" role="status" aria-live="polite">
-            共 {allBatches.length} 条记录 · 当前筛选 <strong>{filtered.length}</strong> 条
-            {activeFiltering ? ' · 已启用筛选' : ''}
-          </span>
-          <div className="cph-filter-actions">
-            {filtered.length > 0 ? (
-              <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={toggleAllExpanded}>
-                {allFilteredExpanded ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
-                {allFilteredExpanded ? '全部收起' : '全部展开'}
-              </button>
-            ) : null}
-            {activeFiltering ? (
-              <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={resetFilters}>
-                <RotateCcw size={15} aria-hidden="true" />
-                清除筛选
-              </button>
-            ) : null}
-          </div>
-        </div>
-      </section>
-
-      {allBatches.length === 0 ? (
+      {emptyPage ? (
         <section className="cp-card cp-empty cph-empty" aria-label="暂无评价记录">
           <div className="cp-empty-icon" aria-hidden="true">
-            <History size={30} />
+            <History size={22} />
           </div>
           <h3>暂无记录</h3>
-          <p>
-            还没有任何加减分、导入或更正批次。可以先去「加减分」给学生手动计分，或到「批量导入」粘贴「英文名 + 分数」快速加分；
-            每次操作都会生成可追溯、可撤回的批次记录。
-          </p>
+          <p>还没有任何记录。去「加减分」或「批量导入」记一次，批次会显示在这里，可展开核对并整批撤回。</p>
           <div className="cp-empty-actions">
             <Link to="/score" className="cp-btn cp-btn-primary">
               <Sparkles size={16} aria-hidden="true" />
@@ -1131,37 +1002,180 @@ export default function HistoryPage() {
             </Link>
           </div>
         </section>
-      ) : filtered.length === 0 ? (
-        <section className="cp-card cp-empty cph-empty" aria-label="没有符合筛选条件的记录">
-          <div className="cp-empty-icon" aria-hidden="true">
-            <Search size={28} />
-          </div>
-          <h3>没有符合筛选条件的记录</h3>
-          <p>试试放宽筛选条件，或清除筛选查看全部 {allBatches.length} 条记录。</p>
-          <div className="cp-empty-actions">
-            <button type="button" className="cp-btn cp-btn-secondary" onClick={resetFilters}>
-              <RotateCcw size={16} aria-hidden="true" />
-              清除全部筛选
-            </button>
-          </div>
-        </section>
       ) : (
-        <div className="cph-list" aria-label="批次列表">
-          {filtered.map((batch) => (
-            <BatchCard
-              key={batch.id}
-              batch={batch}
-              className={classMap.get(batch.classId)?.name ?? '未知班级'}
-              batchesById={batchesById}
-              studentsById={studentsById}
-              nameMode={nameMode}
-              open={expanded.has(batch.id)}
-              onToggle={toggleBatch}
-              onRequestUndo={requestUndo}
-              onJumpToBatch={jumpToBatch}
-            />
-          ))}
-        </div>
+        <>
+          <section className="cp-card cph-filters" aria-label="筛选评价记录">
+            <div className="cph-filter-row cph-filter-row--primary">
+              <label className="cph-field">
+                <span>班级</span>
+                <select
+                  className="cp-select"
+                  value={filters.classId}
+                  onChange={(event) => setFilters((previous) => ({ ...previous, classId: event.target.value }))}
+                >
+                  <option value="all">全部班级</option>
+                  {classesSorted.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                      {item.archived === true ? '（已归档）' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="cph-field">
+                <span>类型</span>
+                <select
+                  className="cp-select"
+                  value={filters.kind}
+                  onChange={(event) =>
+                    setFilters((previous) => ({ ...previous, kind: event.target.value as HistoryFilters['kind'] }))
+                  }
+                >
+                  <option value="all">全部类型</option>
+                  <option value="manual">手动</option>
+                  <option value="import">导入</option>
+                  <option value="correction">更正</option>
+                </select>
+              </label>
+
+              <label className="cph-field">
+                <span>状态</span>
+                <select
+                  className="cp-select"
+                  value={filters.status}
+                  onChange={(event) =>
+                    setFilters((previous) => ({
+                      ...previous,
+                      status: event.target.value as HistoryFilters['status'],
+                    }))
+                  }
+                >
+                  <option value="all">全部状态</option>
+                  <option value="active">有效</option>
+                  <option value="undone">已撤回</option>
+                  <option value="superseded">已更正</option>
+                </select>
+              </label>
+
+              <div className="cph-field cph-field-search">
+                <label className="cph-field-label" htmlFor="cph-search-input">
+                  搜索
+                </label>
+                <div className="cp-search-box">
+                  <Search size={17} className="cp-search-icon" aria-hidden="true" />
+                  <input
+                    id="cph-search-input"
+                    type="search"
+                    className="cp-input cp-search-input cph-search-input"
+                    placeholder="英文名、中文名、课次/备注或批次标题"
+                    value={filters.search}
+                    onChange={(event) => setFilters((previous) => ({ ...previous, search: event.target.value }))}
+                    autoComplete="off"
+                    spellCheck={false}
+                  />
+                  {filters.search !== '' ? (
+                    <button
+                      type="button"
+                      className="cp-search-clear"
+                      aria-label="清空搜索"
+                      title="清空搜索"
+                      onClick={() => setFilters((previous) => ({ ...previous, search: '' }))}
+                    >
+                      <X size={16} aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+
+            <div className="cph-filter-row cph-filter-row--secondary">
+              <label className="cph-field">
+                <span>开始日期</span>
+                <input
+                  type="date"
+                  className="cp-input"
+                  value={filters.startDate}
+                  max={filters.endDate !== '' ? filters.endDate : undefined}
+                  onChange={(event) => setFilters((previous) => ({ ...previous, startDate: event.target.value }))}
+                />
+              </label>
+
+              <label className="cph-field">
+                <span>结束日期</span>
+                <input
+                  type="date"
+                  className="cp-input"
+                  value={filters.endDate}
+                  min={filters.startDate !== '' ? filters.startDate : undefined}
+                  onChange={(event) => setFilters((previous) => ({ ...previous, endDate: event.target.value }))}
+                />
+              </label>
+
+              <div className="cph-filter-meta">
+                <span className="cph-filter-count" role="status" aria-live="polite">
+                  共 {allBatches.length} 条记录 · 当前筛选 <strong>{filtered.length}</strong> 条
+                  {activeFiltering ? ' · 已启用筛选' : ''}
+                </span>
+                <div className="cph-filter-actions">
+                  {filtered.length > 0 ? (
+                    <button
+                      type="button"
+                      className="cp-btn cp-btn-ghost cp-btn-sm is-accent"
+                      onClick={toggleAllExpanded}
+                    >
+                      {allFilteredExpanded ? (
+                        <ChevronUp size={15} aria-hidden="true" />
+                      ) : (
+                        <ChevronDown size={15} aria-hidden="true" />
+                      )}
+                      {allFilteredExpanded ? '全部收起' : '全部展开'}
+                    </button>
+                  ) : null}
+                  {activeFiltering ? (
+                    <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={resetFilters}>
+                      <RotateCcw size={15} aria-hidden="true" />
+                      清空筛选
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {filtered.length === 0 ? (
+            <section className="cp-empty cph-empty cph-empty--filtered" aria-label="没有符合筛选条件的记录">
+              <div className="cp-empty-icon" aria-hidden="true">
+                <Search size={22} />
+              </div>
+              <h3>没有符合筛选条件的记录</h3>
+              <p>试试放宽筛选条件，或清空筛选查看全部 {allBatches.length} 条记录。</p>
+              <div className="cp-empty-actions">
+                <button type="button" className="cp-btn cp-btn-secondary" onClick={resetFilters}>
+                  <RotateCcw size={16} aria-hidden="true" />
+                  清空筛选
+                </button>
+              </div>
+            </section>
+          ) : (
+            <div className="cph-list" aria-label="批次列表">
+              {filtered.map((batch) => (
+                <BatchCard
+                  key={batch.id}
+                  batch={batch}
+                  className={classMap.get(batch.classId)?.name ?? '未知班级'}
+                  batchesById={batchesById}
+                  studentsById={studentsById}
+                  nameMode={nameMode}
+                  open={expanded.has(batch.id)}
+                  onToggle={toggleBatch}
+                  onRequestUndo={requestUndo}
+                  onJumpToBatch={jumpToBatch}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
 
       {undoDialogOpen && undoBatch !== null && undoPreview !== null ? (

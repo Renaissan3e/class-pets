@@ -29,7 +29,7 @@
   font-size: 13.5px;
   line-height: var(--cp-lh-normal);
   color: var(--cp-text-secondary);
-  max-width: 62ch;
+  max-width: 80ch;
   text-wrap: pretty;
 }
 
@@ -303,12 +303,6 @@
 .cp-icon-btn-sm {
   width: 32px;
   height: 32px;
-  border-radius: var(--cp-radius-sm);
-}
-
-.cp-icon-btn-xs {
-  width: 30px;
-  height: 30px;
   border-radius: var(--cp-radius-sm);
 }
 
@@ -1449,8 +1443,7 @@ select.cp-input,
   }
 
   .cp-icon-btn,
-  .cp-icon-btn-sm,
-  .cp-icon-btn-xs {
+  .cp-icon-btn-sm {
     width: var(--cp-hit-touch);
     height: var(--cp-hit-touch);
   }

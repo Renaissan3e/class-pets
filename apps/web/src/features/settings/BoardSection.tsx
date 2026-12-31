@@ -1,21 +1,22 @@
 /**
- * 设置 → 大屏与显示：
- *  - 大屏轮询间隔 pollSeconds（15–300 整数秒）；
+ * 设置 → 大屏与显示（docs/ui-redesign-plan.md E.2/E.9）：
+ *  - 大屏轮询间隔 pollSeconds（15–300 整数秒，默认 45）；
  *  - 大屏 PIN（4–6 位数字）：设置 / 修改（校验当前 PIN）/ 忘记后直接重设（纯本地无需额外令牌）/ 清除；
- *    算法约定（与 D2 大屏统一）：
+ *    算法约定（与 D2 大屏 features/board/pin.ts 统一）：
  *      pinSalt = 16 字节随机数的 32 位小写 hex（crypto.getRandomValues）
  *      pinHash = await sha256Hex(pinSalt + ':' + pin)（64 位小写 hex）
  *    保存 settings.update { board: { pinSalt, pinHash } }；清除时两者同时为 null；
  *  - 显示名模式 displayNameMode（english / chinese / both）。
+ * 视觉：三张 cp-card 卡（padding 20），共享 .cp-input / .cp-btn / .cp-badge 原语；PIN 状态为平面行，哈希值收进 details。
  */
 import { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Eye,
+  Info,
   KeyRound,
   Lock,
   MonitorPlay,
-  Save,
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
@@ -252,16 +253,20 @@ export function BoardSection() {
     }
   }
 
+  const pinSubmitLabel =
+    activePinMode === 'change' ? '确认修改 PIN' : activePinMode === 'reset' ? '确认重设 PIN' : '保存 PIN';
+
   return (
-    <div className="cp-set-stack">
-      <section className="cp-card" aria-label="大屏轮询间隔">
+    <div className="cp-set-stack cp-set-stack-board">
+      {/* 大屏轮询间隔 */}
+      <section className="cp-card cp-set-card" aria-label="大屏轮询间隔">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <MonitorPlay size={18} aria-hidden="true" />
               大屏轮询间隔
             </h3>
-            <p className="cp-set-hint">
+            <p className="cp-set-card-desc">
               大屏可见时每隔该秒数检查一次更新（默认 {BOARD_POLL_DEFAULT} 秒，{BOARD_POLL_MIN}–{BOARD_POLL_MAX} 秒）；页面隐藏时暂停轮询。
             </p>
           </div>
@@ -269,117 +274,103 @@ export function BoardSection() {
         </div>
 
         {pollError !== null ? (
-          <div className="cp-set-inline-error" role="alert">
+          <div className="cp-form-error cp-set-alert" role="alert">
             {pollError}
           </div>
         ) : null}
 
-        <div className="cp-set-field cp-set-field-narrow">
-          <label htmlFor="cp-board-poll">轮询间隔（秒）</label>
-          <div className="cp-set-input-with-suffix">
+        <div className="cp-set-pin-form">
+          <div className="cp-set-inline-form">
+            <label className="cp-field-label cp-set-inline-label" htmlFor="cp-board-poll">
+              轮询间隔
+            </label>
             <input
               id="cp-board-poll"
-              className="cp-set-input cp-set-input-num"
+              className="cp-input cp-set-poll-input"
               type="text"
               inputMode="numeric"
               value={pollInput}
               aria-invalid={pollErrorText !== null}
+              autoComplete="off"
               onChange={(event) => {
                 setPollInput(event.target.value);
                 setPollError(null);
               }}
             />
-            <span>秒</span>
+            <span className="cp-set-unit">秒</span>
+            <button
+              type="button"
+              className="cp-btn cp-btn-secondary cp-btn-sm"
+              disabled={pollBusy || !pollValid || !pollDirty}
+              aria-busy={pollBusy}
+              onClick={() => void handleSavePoll()}
+            >
+              {pollBusy ? <span className="cp-spinner" aria-hidden="true" /> : null}
+              {pollBusy ? '正在保存…' : '保存轮询间隔'}
+            </button>
           </div>
           {pollErrorText !== null ? (
-            <span className="cp-set-field-error" role="alert">
+            <span className="cp-field-error" role="alert">
               {pollErrorText}
             </span>
           ) : (
-            <span className="cp-set-hint">当前生效：每 {savedPoll} 秒；大屏顶部可手动刷新，不受间隔限制。</span>
+            <span className="cp-field-hint">当前生效：每 {savedPoll} 秒；大屏顶部可手动刷新，不受间隔限制。</span>
           )}
-        </div>
-
-        <div className="cp-set-actions-row">
-          <button
-            type="button"
-            className="cp-btn cp-btn-primary"
-            disabled={pollBusy || !pollValid || !pollDirty}
-            onClick={() => void handleSavePoll()}
-          >
-            <Save size={16} aria-hidden="true" />
-            {pollBusy ? '正在保存…' : '保存轮询间隔'}
-          </button>
         </div>
       </section>
 
-      <section className="cp-card" aria-label="大屏 PIN">
+      {/* 大屏 PIN */}
+      <section className="cp-card cp-set-card" aria-label="大屏 PIN">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <Lock size={18} aria-hidden="true" />
               大屏 PIN（退出只读 / 教师入口）
             </h3>
-            <p className="cp-set-hint">
-              4–6 位数字；仅用于防止学生在大屏上误触退出只读。当前状态：
-              {hasPin ? (
-                <span className="cp-badge cp-badge-success">
-                  <ShieldCheck size={13} aria-hidden="true" />
-                  已设置
-                </span>
-              ) : (
-                <span className="cp-badge cp-badge-neutral">未设置</span>
-              )}
-            </p>
+            <p className="cp-set-card-desc">4–6 位数字；仅用于防止学生在大屏上误触退出只读。</p>
           </div>
         </div>
 
-        {hasPin ? (
-          <div className="cp-set-pin-status">
-            <div>
-              <span className="cp-set-hint">pinSalt（32 位 hex）</span>
-              <code className="cp-set-code cp-set-code-break">{board.pinSalt}</code>
-            </div>
-            <div>
-              <span className="cp-set-hint">pinHash（SHA-256，64 位 hex）</span>
-              <code className="cp-set-code cp-set-code-break">{board.pinHash}</code>
-            </div>
-          </div>
-        ) : (
-          <div className="cp-set-info">
-            <KeyRound size={16} aria-hidden="true" />
-            <span>尚未设置 PIN：大屏当前无需 PIN 即可退出只读。建议设置一个 4–6 位数字 PIN。</span>
-          </div>
-        )}
+        <div className="cp-set-pin-status">
+          {hasPin ? (
+            <span className="cp-badge cp-badge-success">
+              <ShieldCheck size={13} aria-hidden="true" />
+              已设置
+            </span>
+          ) : (
+            <span className="cp-badge cp-badge-warning">未设置</span>
+          )}
+          <span className="cp-set-pin-status-text">
+            {hasPin
+              ? '大屏退出只读或进入教师入口时需要输入 PIN；哈希与随机盐随快照保存，不保存明文。'
+              : '尚未设置 PIN：大屏当前无需 PIN 即可退出只读。建议设置一个 4–6 位数字 PIN。'}
+          </span>
+        </div>
 
         {pinError !== null ? (
-          <div className="cp-set-inline-error" role="alert">
+          <div className="cp-form-error cp-set-alert" role="alert">
             {pinError}
           </div>
         ) : null}
 
         {activePinMode === 'idle' ? (
-          <div className="cp-set-actions-row">
+          <div className="cp-set-actions-row cp-set-pin-actions">
             {hasPin ? (
               <>
-                <button type="button" className="cp-btn cp-btn-primary" onClick={() => openPinMode('change')}>
-                  <KeyRound size={16} aria-hidden="true" />
+                <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => openPinMode('change')}>
+                  <KeyRound size={15} aria-hidden="true" />
                   修改 PIN
                 </button>
-                <button type="button" className="cp-btn cp-btn-secondary" onClick={() => openPinMode('reset')}>
+                <button type="button" className="cp-btn cp-btn-secondary cp-btn-sm" onClick={() => openPinMode('reset')}>
                   忘记 PIN / 直接重设
                 </button>
-                <button
-                  type="button"
-                  className="cp-btn cp-set-btn-danger"
-                  onClick={() => openPinMode('clear')}
-                >
+                <button type="button" className="cp-btn cp-btn-danger-ghost cp-btn-sm" onClick={() => openPinMode('clear')}>
                   清除 PIN
                 </button>
               </>
             ) : (
-              <button type="button" className="cp-btn cp-btn-primary" onClick={() => openPinMode('set')}>
-                <KeyRound size={16} aria-hidden="true" />
+              <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={() => openPinMode('set')}>
+                <KeyRound size={15} aria-hidden="true" />
                 设置 PIN
               </button>
             )}
@@ -389,18 +380,23 @@ export function BoardSection() {
         {activePinMode === 'set' || activePinMode === 'change' || activePinMode === 'reset' ? (
           <div className="cp-set-pin-form">
             {activePinMode === 'reset' ? (
-              <div className="cp-set-inline-warning" role="note">
-                <strong>忘记 PIN？</strong>
-                本工具为纯本地工具，没有账号或任何在线验证：确认您是本机教师后可直接重设大屏 PIN。
+              <div className="cp-banner cp-banner-info cp-set-pin-note" role="note">
+                <Info size={15} aria-hidden="true" />
+                <span>
+                  <strong>忘记 PIN？</strong>
+                  本工具为纯本地工具，没有账号或任何在线验证：确认您是本机教师后可直接重设大屏 PIN。
+                </span>
               </div>
             ) : null}
 
             {activePinMode === 'change' ? (
-              <div className="cp-set-field cp-set-field-narrow">
-                <label htmlFor="cp-pin-current">当前 PIN</label>
+              <div className="cp-field cp-set-field-narrow">
+                <label className="cp-field-label" htmlFor="cp-pin-current">
+                  当前 PIN
+                </label>
                 <input
                   id="cp-pin-current"
-                  className="cp-set-input cp-set-input-num"
+                  className="cp-input cp-set-pin-input"
                   type="password"
                   inputMode="numeric"
                   autoComplete="off"
@@ -416,12 +412,14 @@ export function BoardSection() {
               </div>
             ) : null}
 
-            <div className="cp-set-form-grid">
-              <div className="cp-set-field">
-                <label htmlFor="cp-pin-new">{activePinMode === 'change' ? '新 PIN' : 'PIN'}（4–6 位数字）</label>
+            <div className="cp-form-grid">
+              <div className="cp-field">
+                <label className="cp-field-label" htmlFor="cp-pin-new">
+                  {activePinMode === 'change' ? '新 PIN' : 'PIN'}（4–6 位数字）
+                </label>
                 <input
                   id="cp-pin-new"
-                  className="cp-set-input cp-set-input-num"
+                  className="cp-input cp-set-pin-input"
                   type="password"
                   inputMode="numeric"
                   autoComplete="new-password"
@@ -435,11 +433,13 @@ export function BoardSection() {
                   }}
                 />
               </div>
-              <div className="cp-set-field">
-                <label htmlFor="cp-pin-confirm">确认新 PIN</label>
+              <div className="cp-field">
+                <label className="cp-field-label" htmlFor="cp-pin-confirm">
+                  确认新 PIN
+                </label>
                 <input
                   id="cp-pin-confirm"
-                  className="cp-set-input cp-set-input-num"
+                  className="cp-input cp-set-pin-input"
                   type="password"
                   inputMode="numeric"
                   autoComplete="new-password"
@@ -455,7 +455,7 @@ export function BoardSection() {
             </div>
 
             {activePinMode === 'reset' ? (
-              <label className="cp-set-check">
+              <label className="cp-check cp-set-pin-ack">
                 <input
                   type="checkbox"
                   checked={pinAck}
@@ -464,35 +464,36 @@ export function BoardSection() {
                     setPinError(null);
                   }}
                 />
-                <span>
+                <span className="cp-check-text">
                   <strong>我确认在本机直接重设大屏 PIN</strong>
-                  <span className="cp-set-hint">重设后旧 PIN 立即失效，新 PIN 哈希会随快照保存。</span>
+                  <span className="cp-field-hint">重设后旧 PIN 立即失效，新 PIN 哈希会随快照保存。</span>
                 </span>
               </label>
             ) : null}
 
-            <div className="cp-set-actions-row">
+            <div className="cp-set-pin-form-actions">
               <button
                 type="button"
-                className="cp-btn cp-btn-secondary"
+                className="cp-btn cp-btn-primary cp-btn-sm"
+                disabled={pinBusy || (activePinMode === 'reset' && !pinAck)}
+                aria-busy={pinBusy}
+                onClick={() => void handleSavePin()}
+              >
+                {pinBusy ? <span className="cp-spinner" aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+                {pinBusy ? '正在保存…' : pinSubmitLabel}
+              </button>
+              <button
+                type="button"
+                className="cp-btn cp-btn-secondary cp-btn-sm"
                 disabled={pinBusy}
                 onClick={() => openPinMode('idle')}
               >
                 取消
               </button>
-              <button
-                type="button"
-                className="cp-btn cp-btn-primary"
-                disabled={pinBusy || (activePinMode === 'reset' && !pinAck)}
-                onClick={() => void handleSavePin()}
-              >
-                <Check size={16} aria-hidden="true" />
-                {pinBusy ? '正在保存…' : activePinMode === 'change' ? '确认修改 PIN' : activePinMode === 'reset' ? '确认重设 PIN' : '保存 PIN'}
-              </button>
               {activePinMode === 'change' ? (
                 <button
                   type="button"
-                  className="cp-btn cp-btn-ghost"
+                  className="cp-btn cp-btn-ghost cp-btn-sm"
                   disabled={pinBusy}
                   onClick={() => openPinMode('reset')}
                 >
@@ -504,34 +505,52 @@ export function BoardSection() {
         ) : null}
 
         {activePinMode === 'clear' ? (
-          <div className="cp-set-inline-warning" role="alert">
-            <p>
-              <strong>确认清除大屏 PIN？</strong>
-              清除后大屏退出只读将不再需要 PIN（任何拿到设备的人都能退出只读）；可随时重新设置。
-            </p>
-            <div className="cp-set-actions-row">
-              <button
-                type="button"
-                className="cp-btn cp-btn-secondary"
-                disabled={pinBusy}
-                onClick={() => openPinMode('idle')}
-              >
-                取消
-              </button>
-              <button
-                type="button"
-                className="cp-btn cp-set-btn-danger-solid"
-                disabled={pinBusy}
-                onClick={() => void handleClearPin()}
-              >
-                {pinBusy ? '正在清除…' : '确认清除 PIN'}
-              </button>
+          <div className="cp-banner cp-banner-warning cp-set-clear-confirm" role="alert">
+            <div className="cp-set-clear-confirm-body">
+              <p>
+                <strong>确认清除大屏 PIN？</strong>
+                清除后大屏退出只读将不再需要 PIN（任何拿到设备的人都能退出只读）；可随时重新设置。
+              </p>
+              <div className="cp-set-pin-form-actions">
+                <button
+                  type="button"
+                  className="cp-btn cp-btn-secondary cp-btn-sm"
+                  disabled={pinBusy}
+                  onClick={() => openPinMode('idle')}
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  className="cp-btn cp-btn-danger cp-btn-sm"
+                  disabled={pinBusy}
+                  aria-busy={pinBusy}
+                  onClick={() => void handleClearPin()}
+                >
+                  {pinBusy ? <span className="cp-spinner" aria-hidden="true" /> : null}
+                  {pinBusy ? '正在清除…' : '确认清除 PIN'}
+                </button>
+              </div>
             </div>
           </div>
         ) : null}
 
         <details className="cp-set-details">
           <summary>PIN 哈希约定（供大屏校验与排查）</summary>
+          {hasPin ? (
+            <div className="cp-set-pin-hashes">
+              <div>
+                <span className="cp-field-hint">pinSalt（32 位 hex）</span>
+                <code className="cp-set-code cp-set-code-break">{board.pinSalt}</code>
+              </div>
+              <div>
+                <span className="cp-field-hint">pinHash（SHA-256，64 位 hex）</span>
+                <code className="cp-set-code cp-set-code-break">{board.pinHash}</code>
+              </div>
+            </div>
+          ) : (
+            <p className="cp-helper">当前未设置 PIN（pinSalt 与 pinHash 均为 null）。</p>
+          )}
           <ul className="cp-set-list cp-set-list-tight">
             <li>
               <code>pinSalt</code>：16 字节随机数 → 32 位小写 hex（<code>crypto.getRandomValues(new Uint8Array(16))</code>）。
@@ -545,14 +564,18 @@ export function BoardSection() {
         </details>
       </section>
 
-      <section className="cp-card" aria-label="显示名模式">
+      {/* 显示名模式 */}
+      <section className="cp-card cp-set-card" aria-label="显示名模式">
         <div className="cp-set-card-head">
           <div>
             <h3 className="cp-set-card-title">
               <UserRound size={18} aria-hidden="true" />
               显示名模式
             </h3>
-            <p className="cp-set-hint">影响总览、加减分、大屏、历史等页面的学生显示名；缺中文名时始终回退英文名。当前生效：{DISPLAY_MODE_OPTIONS.find((item) => item.value === savedDisplay)?.label ?? savedDisplay}。</p>
+            <p className="cp-set-card-desc">
+              影响总览、加减分、大屏、历史等页面的学生显示名；缺中文名时始终回退英文名。当前生效：
+              {DISPLAY_MODE_OPTIONS.find((item) => item.value === savedDisplay)?.label ?? savedDisplay}。
+            </p>
           </div>
           {displayMode !== savedDisplay ? <span className="cp-badge cp-badge-warning">有未保存修改</span> : null}
         </div>
@@ -571,7 +594,7 @@ export function BoardSection() {
                 />
                 <span className="cp-set-radio-body">
                   <strong>{option.label}</strong>
-                  <span className="cp-set-hint">{option.desc}</span>
+                  <span className="cp-set-radio-desc">{option.desc}</span>
                   <span className="cp-set-radio-preview">示例：{displayName(sampleStudent, option.value)}</span>
                 </span>
               </label>
@@ -582,11 +605,12 @@ export function BoardSection() {
         <div className="cp-set-actions-row">
           <button
             type="button"
-            className="cp-btn cp-btn-primary"
+            className="cp-btn cp-btn-secondary cp-btn-sm"
             disabled={displayBusy || displayMode === savedDisplay}
+            aria-busy={displayBusy}
             onClick={() => void handleSaveDisplay()}
           >
-            <Eye size={16} aria-hidden="true" />
+            {displayBusy ? <span className="cp-spinner" aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
             {displayBusy ? '正在保存…' : '保存显示名模式'}
           </button>
         </div>

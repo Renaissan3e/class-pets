@@ -1,9 +1,10 @@
 /**
  * 宠物图鉴页（#/pets）：只读展示素材包全部宠物 × 8 阶段（Lv.1–Lv.8）。
  * 素材来自酷课堂™ 班级宠物园，已获作者授权，本地打包于 public/pets/。
+ * 视觉：3 列紧凑卡（1440）、每卡 8 阶段小图（≤560 为 4 列两行）、懒加载。
  */
-import { useMemo, useState } from 'react';
-import { AlertTriangle, BookOpen, ImageOff, PawPrint, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, ImageOff, PawPrint, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import { PET_STAGE_COUNT, type PetDefinition } from '@class-pets/core';
 import { PetImage } from './PetImage';
 import { usePetPack } from './usePetPack';
@@ -18,6 +19,70 @@ function matchesQuery(pet: PetDefinition, rawKeyword: string): boolean {
   return `${pet.name} ${pet.id} ${pet.emoji ?? ''}`.toLowerCase().includes(keyword);
 }
 
+/**
+ * 单只宠物卡：用 IntersectionObserver 做「进入视口附近才挂载 <img>」的门控，
+ * 挂载后仍保留原生 loading="lazy" + decoding="async"（E.8 不可破坏项）。
+ * 这样首屏只请求可见的几行（约 100–130 张），而不是浏览器懒加载阈值内的 300+ 张。
+ */
+function PetCard({ pet }: { pet: PetDefinition }) {
+  const cardRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(false);
+
+  useEffect(() => {
+    if (active) return;
+    const node = cardRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setActive(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setActive(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [active]);
+
+  return (
+    <article className="cp-pets-card" ref={cardRef}>
+      <header className="cp-pets-card-head">
+        <span
+          className="cp-pets-emoji"
+          style={{ backgroundColor: pet.color ?? 'var(--cp-surface-muted)' }}
+          aria-hidden="true"
+        >
+          {pet.emoji?.trim() || '🐾'}
+        </span>
+        <div className="cp-pets-card-title">
+          <h3>{pet.name}</h3>
+          <code translate="no">{pet.id}</code>
+        </div>
+      </header>
+      <div className="cp-pets-stages" role="list" aria-label={`${pet.name} 的 ${PET_STAGE_COUNT} 个成长阶段`}>
+        {pet.stages.map((stage, index) => {
+          const label = stage.label || STAGE_LABELS[index] || `Lv.${stage.level}`;
+          return (
+            <figure className="cp-pets-stage" key={stage.level} role="listitem" title={`${pet.name} · ${label}`}>
+              {active ? (
+                <PetImage petId={pet.id} level={stage.level} size="md" alt={`${pet.name} ${label}`} loading="lazy" />
+              ) : (
+                <span className="cp-pet cp-pet--md cp-pets-stage-ph" aria-hidden="true" />
+              )}
+              <figcaption>{label}</figcaption>
+            </figure>
+          );
+        })}
+      </div>
+    </article>
+  );
+}
+
 export default function PetsPage() {
   const { pets, loading, error, reload } = usePetPack();
   const [query, setQuery] = useState('');
@@ -25,44 +90,47 @@ export default function PetsPage() {
   const filtered = useMemo(() => pets.filter((pet) => matchesQuery(pet, query)), [pets, query]);
   const stageCount = pets.length * PET_STAGE_COUNT;
   const licenseHref = joinAssetUrl(PET_LICENSE_PATH);
+  const trimmedQuery = query.trim();
+  const countText = loading
+    ? '正在载入素材包…'
+    : error
+      ? '素材包未载入'
+      : trimmedQuery === ''
+        ? `共 ${pets.length} 只`
+        : `匹配 ${filtered.length} / ${pets.length} 只`;
 
   return (
     <div className="cp-pets-page">
       <header className="cp-page-header">
         <div>
-          <span className="cp-eyebrow">
-            <BookOpen size={14} aria-hidden="true" />
-            PET GALLERY · 宠物图鉴
-          </span>
-          <h2>授权宠物图鉴</h2>
+          <h2>宠物图鉴</h2>
           <p>
-            素材包共 <strong>{pets.length || 47}</strong> 只宠物，每只 <strong>{PET_STAGE_COUNT}</strong> 个成长阶段（Lv.1–Lv.8 每级一张图）。
-            学生的宠物形象随等级逐级变化：Lv.N 对应素材阶段索引 N−1（Lv.1 → 第 1 张图，…，Lv.8 → 第 8 张图）。
+            素材包共 {pets.length || 47} 只宠物 × {PET_STAGE_COUNT} 个成长阶段（Lv.1–Lv.8），学生等级 N 对应第 N 张图。
           </p>
         </div>
         <div className="cp-pets-stats" aria-label="素材包统计">
           <span className="cp-badge cp-badge-primary">
-            <PawPrint size={14} aria-hidden="true" />
+            <PawPrint size={13} aria-hidden="true" />
             {pets.length} 只宠物
           </span>
           <span className="cp-badge cp-badge-neutral">
-            <ImageOff size={14} aria-hidden="true" />
+            <ImageOff size={13} aria-hidden="true" />
             {stageCount} 张阶段图
           </span>
           <span className="cp-badge cp-badge-success">
-            <ShieldCheck size={14} aria-hidden="true" />
+            <ShieldCheck size={13} aria-hidden="true" />
             已获授权 · 本地打包
           </span>
         </div>
       </header>
 
-      <section className="cp-card cp-card-compact cp-pets-toolbar" aria-label="搜索与筛选">
-        <div className="cp-search-box">
+      <div className="cp-pets-toolbar" role="search">
+        <div className="cp-search-box cp-pets-search">
           <Search size={17} className="cp-search-icon" aria-hidden="true" />
           <input
             type="search"
             className="cp-input cp-search-input"
-            placeholder="按名称、id 或 emoji 搜索，例如：羊驼 / llama"
+            placeholder="搜索名称、id 或 emoji（如 羊驼 / llama）"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="搜索宠物"
@@ -74,26 +142,21 @@ export default function PetsPage() {
           ) : null}
         </div>
         <span className="cp-pets-toolbar-count" aria-live="polite">
-          {loading ? '正在载入素材包…' : error ? '素材包未载入' : query.trim() === '' ? `共 ${pets.length} 只` : `匹配 ${filtered.length} / ${pets.length} 只`}
+          {countText}
         </span>
-        {query.trim() !== '' ? (
-          <button type="button" className="cp-btn cp-btn-ghost cp-btn-sm" onClick={() => setQuery('')}>
-            清空筛选
-          </button>
-        ) : null}
-      </section>
+      </div>
 
       {loading ? (
         <section className="cp-pets-grid" aria-busy="true" aria-label="正在加载宠物图鉴">
           {Array.from({ length: 6 }, (_, index) => (
             <div className="cp-pets-card is-skeleton" key={index} aria-hidden="true">
               <div className="cp-pets-card-head">
-                <span className="cp-pets-skeleton-emoji" />
-                <span className="cp-pets-skeleton-title" />
+                <span className="cp-pets-skeleton-emoji cp-skeleton" />
+                <span className="cp-pets-skeleton-title cp-skeleton" />
               </div>
               <div className="cp-pets-stages">
                 {STAGE_LABELS.map((label) => (
-                  <span className="cp-pets-skeleton-stage" key={label} />
+                  <span className="cp-pets-skeleton-stage cp-skeleton" key={label} />
                 ))}
               </div>
             </div>
@@ -101,8 +164,8 @@ export default function PetsPage() {
         </section>
       ) : error ? (
         <section className="cp-card cp-empty" role="alert">
-          <div className="cp-empty-icon is-danger">
-            <AlertTriangle size={30} aria-hidden="true" />
+          <div className="cp-empty-icon cp-pets-error-icon">
+            <AlertTriangle size={22} aria-hidden="true" />
           </div>
           <h3>宠物素材包加载失败</h3>
           <p>{error}</p>
@@ -119,9 +182,9 @@ export default function PetsPage() {
       ) : filtered.length === 0 ? (
         <section className="cp-card cp-empty">
           <div className="cp-empty-icon">
-            <Search size={28} aria-hidden="true" />
+            <Search size={22} aria-hidden="true" />
           </div>
-          <h3>{pets.length === 0 ? '素材包里还没有宠物' : `没有找到匹配「${query.trim()}」的宠物`}</h3>
+          <h3>{pets.length === 0 ? '素材包里还没有宠物' : `没有找到匹配「${trimmedQuery}」的宠物`}</h3>
           <p>{pets.length === 0 ? '请检查 public/pets/pets.json 是否包含宠物数据。' : '试试更短的关键词，或按英文 id 搜索（例如 panda）。'}</p>
           {query !== '' ? (
             <div className="cp-empty-actions">
@@ -134,46 +197,14 @@ export default function PetsPage() {
       ) : (
         <section className="cp-pets-grid" aria-label="宠物列表">
           {filtered.map((pet) => (
-            <article className="cp-pets-card" key={pet.id}>
-              <header className="cp-pets-card-head">
-                <span
-                  className="cp-pets-emoji"
-                  style={{ backgroundColor: pet.color ?? 'var(--cp-surface-muted)' }}
-                  aria-hidden="true"
-                >
-                  {pet.emoji?.trim() || '🐾'}
-                </span>
-                <div className="cp-pets-card-title">
-                  <h3>{pet.name}</h3>
-                  <code>{pet.id}</code>
-                </div>
-                <span className="cp-badge cp-badge-neutral cp-pets-card-count">{pet.stages.length} 阶段</span>
-              </header>
-              <div className="cp-pets-stages" role="list" aria-label={`${pet.name} 的 ${PET_STAGE_COUNT} 个成长阶段`}>
-                {pet.stages.map((stage, index) => {
-                  const label = stage.label || STAGE_LABELS[index] || `Lv.${stage.level}`;
-                  return (
-                    <figure className="cp-pets-stage" key={stage.level} role="listitem" title={`${pet.name} · ${label}`}>
-                      <PetImage
-                        petId={pet.id}
-                        level={stage.level}
-                        size="md"
-                        alt={`${pet.name} ${label}`}
-                        loading="lazy"
-                      />
-                      <figcaption>{label}</figcaption>
-                    </figure>
-                  );
-                })}
-              </div>
-            </article>
+            <PetCard pet={pet} key={pet.id} />
           ))}
         </section>
       )}
 
       <section className="cp-pets-license" aria-label="素材来源与授权说明">
         <div className="cp-pets-license-icon" aria-hidden="true">
-          <ShieldCheck size={20} />
+          <ShieldCheck size={18} />
         </div>
         <div className="cp-pets-license-text">
           <strong>素材来源与授权</strong>
