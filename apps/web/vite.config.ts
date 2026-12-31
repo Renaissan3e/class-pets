@@ -33,8 +33,8 @@ export default defineConfig({
         display: 'standalone',
         start_url: './',
         scope: './',
-        theme_color: '#7C5CFC',
-        background_color: '#FFF9F2',
+        theme_color: '#5B3FD6',
+        background_color: '#F7F4EF',
         categories: ['education', 'productivity'],
         icons: [
           { src: 'pwa/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

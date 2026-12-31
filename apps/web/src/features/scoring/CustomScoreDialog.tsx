@@ -6,7 +6,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { Student } from '@class-pets/core';
 import { signedText } from '../../lib/format';
-import { Dialog } from '../pets/Dialog';
+import { Dialog } from '../../components/Dialog';
 import { ScorePreviewList } from './ScorePreviewList';
 import { buildScorePreview, parsePointsInput } from './scoringUtils';
 import './scoring.css';

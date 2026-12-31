@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, Check, Dices, RefreshCw, Search, X } from 'lucide-react';
 import type { PetDefinition } from '@class-pets/core';
-import { Dialog } from './Dialog';
+import { Dialog } from '../../components/Dialog';
 import { PetImage } from './PetImage';
 import { usePetPack } from './usePetPack';
 import { getPetDisplayName, randomPetId } from './petsPack';

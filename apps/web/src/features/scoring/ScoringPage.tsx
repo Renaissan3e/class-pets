@@ -41,7 +41,7 @@ import { useToast } from '../../components/ToastProvider';
 import { displayName, signedText } from '../../lib/format';
 import { useAppStore } from '../../store/appStore';
 import { activeClasses, activeStudents, resolveCurrentClassId, ruleAppliesToClass } from '../../store/selectors';
-import { Dialog } from '../pets/Dialog';
+import { Dialog } from '../../components/Dialog';
 import { PetImage } from '../pets/PetImage';
 import { usePetPack } from '../pets/usePetPack';
 import { getPetDisplayName } from '../pets/petsPack';

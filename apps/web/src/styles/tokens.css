@@ -1,56 +1,93 @@
-/* 班级宠物 · 设计令牌（清单 10.7：暖白背景、紫色主色、圆角卡片；系统中文栈，不加载外网字体） */
+/* 班级宠物 · 设计令牌 v2（暖纸 + 墨紫；系统字体，不加载外网资源） */
 :root {
-  /* 品牌色 */
-  --cp-primary: #7c5cfc;
-  --cp-primary-strong: #6544e8;
-  --cp-primary-soft: #efeaff;
-  --cp-primary-softer: #f7f4ff;
-  --cp-accent: #ff7ab6;
-  --cp-accent-soft: #ffe9f2;
+  color-scheme: light;
 
-  /* 语义色 */
-  --cp-success: #22c55e;
-  --cp-success-soft: #e7f9ee;
-  --cp-warning: #f59e0b;
-  --cp-warning-soft: #fff4de;
-  --cp-danger: #ef4444;
-  --cp-danger-soft: #fdecec;
-  --cp-info: #3b82f6;
-  --cp-info-soft: #e8f1ff;
+  /* 品牌：primary 只做品牌/图形；文字与主操作一律用 ink */
+  --cp-primary: #7C5CFC;
+  --cp-primary-ink: #5B3FD6;          /* 白底文字 6.72:1；白字压在其上 6.72:1 */
+  --cp-primary-ink-hover: #4F35C8;    /* 7.85:1 */
+  --cp-primary-ink-active: #442DB4;
+  --cp-primary-soft: #F1EDFF;         /* ink 文字 5.85:1 */
+  --cp-primary-softer: #F8F6FF;       /* ink 文字 6.27:1 */
+  --cp-primary-border: #D6C9FF;
+  --cp-accent: #FF7AB6;               /* 只用于宠物光晕/庆祝/图表点缀，不承载文字 */
+  --cp-accent-soft: #FFEAF3;
+  --cp-primary-strong: var(--cp-primary-ink); /* 旧名兼容 */
 
-  /* 分类色：学习蓝 / 行为琥珀 / 健康绿 */
-  --cp-cat-learning: #3b82f6;
-  --cp-cat-behavior: #f59e0b;
-  --cp-cat-health: #22c55e;
-  --cp-cat-custom: #9ca3af;
+  /* 中性：暖纸与墨色 */
+  --cp-bg: #F7F4EF;
+  --cp-bg-warm: #FFF9F2;              /* 保留原暖白，用于大屏/局部纸面 */
+  --cp-bg-deep: #FDF1E3;              /* 旧名兼容（import.css 仍引用） */
+  --cp-surface: #FFFFFF;
+  --cp-surface-muted: #F3EFE8;
+  --cp-surface-sunken: #ECE6DC;
+  --cp-border: #E6DED2;               /* 发丝线（装饰性分隔） */
+  --cp-border-strong: #CFC4B5;        /* 次按钮/分隔加重 */
+  --cp-border-control: #8C8275;       /* 输入/下拉/文本域边界：对白 3.77:1、对暖底 3.44:1 */
+  --cp-border-control-hover: #6F665B;
+  --cp-text: #1E1B2E;                 /* 对白 16.8:1、对暖底 15.3:1 */
+  --cp-text-secondary: #57526A;       /* 对白 7.45:1 */
+  --cp-text-muted: #6E6880;           /* 对白 5.31:1、对暖底 4.84:1、对 muted 面 4.63:1 */
+  --cp-text-placeholder: #8B8497;     /* 仅占位符 3.59:1（不用于正文） */
+  --cp-text-inverse: #FFFFFF;
+  --cp-overlay: rgba(24, 20, 42, 0.48);
 
-  /* 中性色（暖白底） */
-  --cp-bg: #fff9f2;
-  --cp-bg-deep: #fdf1e3;
-  --cp-surface: #ffffff;
-  --cp-surface-muted: #fff4e8;
-  --cp-border: #f0e4d8;
-  --cp-border-strong: #e4d4c4;
-  --cp-text: #1f2937;
-  --cp-text-secondary: #5b6472;
-  --cp-text-muted: #9ca3af;
-  --cp-overlay: rgba(31, 41, 55, 0.42);
+  /* 语义：solid 用于图形/填充，ink 用于文字，soft 用于底，border 用于描边 */
+  --cp-success: #1F9254;
+  --cp-success-ink: #136B41;          /* 对白 6.55:1，对 soft 5.81:1 */
+  --cp-success-soft: #E6F5EC;
+  --cp-success-border: #B7E2C8;
+  --cp-warning: #D98A0B;
+  --cp-warning-ink: #8A4B06;          /* 对白 6.80:1，对 soft 6.08:1 */
+  --cp-warning-soft: #FDF1DC;
+  --cp-warning-border: #F0D29B;
+  --cp-danger: #B3261E;
+  --cp-danger-hover: #991B18;
+  --cp-danger-ink: #B3261E;           /* 对白 6.54:1，对 soft 5.72:1；白字压其上 6.54:1 */
+  --cp-danger-soft: #FDECEA;
+  --cp-danger-border: #F3C0BB;
+  --cp-info: #2F6FEB;
+  --cp-info-ink: #1A5FBF;             /* 对白 6.12:1，对 soft 5.38:1 */
+  --cp-info-soft: #E9F1FD;
+  --cp-info-border: #BBD5F8;
+
+  /* 规则分类色（点/图标/左条；文字用 ink） */
+  --cp-cat-learning: #1A5FBF;
+  --cp-cat-learning-soft: #E9F1FD;
+  --cp-cat-behavior: #9A5B06;
+  --cp-cat-behavior-soft: #FDF1DC;    /* 9A5B06 on soft 4.85:1 */
+  --cp-cat-health: #136B41;
+  --cp-cat-health-soft: #E6F5EC;
+  --cp-cat-custom: #57526A;
+  --cp-cat-custom-soft: #F3EFE8;
+
+  /* 满级/金 */
+  --cp-gold: #B7791F;
+  --cp-gold-ink: #8A5A0B;
+  --cp-gold-soft: #FFF4DA;
+  --cp-gold-border: #EFD08E;
+
+  /* 焦点 */
+  --cp-focus: #5B3FD6;
+  --cp-focus-ring: 0 0 0 3px rgba(91, 63, 214, 0.24);
+  --cp-focus-ring-danger: 0 0 0 3px rgba(179, 38, 30, 0.20);
 
   /* 圆角 */
-  --cp-radius-xs: 8px;
-  --cp-radius-sm: 10px;
-  --cp-radius-md: 14px;
-  --cp-radius-lg: 16px;
-  --cp-radius-xl: 24px;
+  --cp-radius-xs: 6px;
+  --cp-radius-sm: 8px;
+  --cp-radius-md: 10px;
+  --cp-radius-lg: 14px;
+  --cp-radius-xl: 20px;
   --cp-radius-pill: 999px;
 
-  /* 阴影 */
-  --cp-shadow-xs: 0 1px 2px rgba(31, 41, 55, 0.05);
-  --cp-shadow-sm: 0 2px 8px rgba(31, 41, 55, 0.05);
-  --cp-shadow-md: 0 8px 24px rgba(124, 92, 252, 0.09), 0 2px 6px rgba(31, 41, 55, 0.04);
-  --cp-shadow-lg: 0 18px 44px rgba(124, 92, 252, 0.16);
+  /* 阴影（中性墨色，只给浮层与少量选中） */
+  --cp-shadow-xs: 0 1px 2px rgba(30, 27, 46, 0.06);
+  --cp-shadow-sm: 0 1px 2px rgba(30, 27, 46, 0.05), 0 1px 3px rgba(30, 27, 46, 0.05);
+  --cp-shadow-md: 0 1px 2px rgba(30, 27, 46, 0.05), 0 10px 24px -12px rgba(30, 27, 46, 0.16);
+  --cp-shadow-lg: 0 2px 4px rgba(30, 27, 46, 0.06), 0 24px 56px -16px rgba(30, 27, 46, 0.24);
+  --cp-shadow-pop: 0 12px 32px -8px rgba(30, 27, 46, 0.22);
 
-  /* 间距 */
+  /* 间距（4 基数） */
   --cp-space-1: 4px;
   --cp-space-2: 8px;
   --cp-space-3: 12px;
@@ -61,21 +98,62 @@
   --cp-space-8: 40px;
   --cp-space-9: 56px;
 
-  /* 字体 */
-  --cp-font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
-  --cp-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  /* 字体：拉丁 → 中文回退；离线可用 */
+  --cp-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", "Source Han Sans SC", sans-serif;
+  --cp-font-num: "Bahnschrift", "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", "PingFang SC",
+    "Microsoft YaHei UI", sans-serif;
+  --cp-font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
 
-  /* 布局 */
-  --cp-sidebar-width: 236px;
-  --cp-topbar-height: 64px;
-  --cp-content-max: 1200px;
+  /* 字号 / 行高 / 字重 */
+  --cp-text-xs: 12px;
+  --cp-text-sm: 13px;
+  --cp-text-md: 14px;
+  --cp-text-lg: 16px;
+  --cp-text-xl: 18px;
+  --cp-text-2xl: 22px;
+  --cp-text-3xl: 28px;
+  --cp-text-4xl: 34px;
+  --cp-lh-tight: 1.25;
+  --cp-lh-snug: 1.4;
+  --cp-lh-normal: 1.55;
+  --cp-lh-relaxed: 1.7;
+  --cp-font-regular: 400;
+  --cp-font-medium: 500;
+  --cp-font-semibold: 600;
+  --cp-font-bold: 700;
 
-  /* 动效（尊重 prefers-reduced-motion，见 global.css） */
-  --cp-transition-fast: 150ms ease;
-  --cp-transition: 300ms ease;
-
-  /* 控件尺寸（按钮高度 ≥ 40px，清单 10.7） */
+  /* 布局 / 控件 */
+  --cp-sidebar-width: 232px;
+  --cp-sidebar-rail: 64px;
+  --cp-topbar-height: 52px;
+  --cp-mobile-bar: 56px;
+  --cp-content-max: 1240px;
+  --cp-content-pad-x: 32px;
   --cp-control-height: 40px;
   --cp-control-height-sm: 32px;
+  --cp-control-height-lg: 44px;
+  --cp-hit-min: 40px;
+  --cp-hit-touch: 44px;
+
+  /* 动效 */
+  --cp-dur-1: 120ms;
+  --cp-dur-2: 180ms;
+  --cp-dur-3: 240ms;
+  --cp-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --cp-ease-in-out: cubic-bezier(0.4, 0, 0, 1);
+  --cp-ease-spring: cubic-bezier(0.2, 1.2, 0.4, 1);   /* 只给升级气泡/满级点亮 */
+  --cp-transition-fast: var(--cp-dur-1) var(--cp-ease-out);
+  --cp-transition: var(--cp-dur-2) var(--cp-ease-out);
+
+  /* 层级 */
+  --cp-z-sticky: 20;
+  --cp-z-nav-mobile: 60;
+  --cp-z-drawer: 500;
+  --cp-z-backdrop: 900;
+  --cp-z-dialog: 1000;
+  --cp-z-toast: 1100;
+  --cp-z-board: 100;
+  --cp-z-board-modal: 1150;
+  --cp-z-pwa: 1200;
 }

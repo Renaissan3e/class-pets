@@ -1,7 +1,8 @@
 /**
  * 轻量 Toast 容器：useToast().showToast({ message, tone, durationMs, action })
  *  - 手动计分等可撤销操作：action = { label: '撤销', onClick }，默认停留 10 秒；
- *  - 普通提示默认停留 3.6 秒；role="status" + aria-live="polite"。
+ *  - 普通提示默认停留 3.6 秒；role="status" + aria-live="polite"；
+ *  - 最多同时显示 3 条；鼠标悬停或焦点在 toast 内时暂停自动关闭计时，离开后按剩余时间继续。
  */
 import {
   createContext,
@@ -11,6 +12,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type FocusEvent as ReactFocusEvent,
   type ReactNode,
 } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
@@ -38,6 +40,12 @@ interface ToastItem {
   action?: ToastAction;
 }
 
+interface ToastTimerMeta {
+  remaining: number;
+  startedAt: number;
+  timeout: ReturnType<typeof setTimeout> | null;
+}
+
 export interface ToastApi {
   showToast: (input: ToastInput) => number;
   dismissToast: (id: number) => void;
@@ -53,7 +61,7 @@ export function useToast(): ToastApi {
 
 const DEFAULT_DURATION_MS = 3600;
 const ACTION_DURATION_MS = 10000;
-const MAX_TOASTS = 4;
+const MAX_TOASTS = 3;
 
 function ToneIcon({ tone }: { tone: ToastTone }) {
   if (tone === 'success') return <CheckCircle2 size={18} className="cp-toast-icon" aria-hidden="true" />;
@@ -65,48 +73,84 @@ function ToneIcon({ tone }: { tone: ToastTone }) {
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const nextIdRef = useRef(1);
-  const timersRef = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const timersRef = useRef(new Map<number, ToastTimerMeta>());
 
-  const dismissToast = useCallback((id: number) => {
-    const timer = timersRef.current.get(id);
-    if (timer !== undefined) {
-      clearTimeout(timer);
-      timersRef.current.delete(id);
-    }
+  const removeToast = useCallback((id: number) => {
+    const meta = timersRef.current.get(id);
+    if (meta?.timeout !== null && meta?.timeout !== undefined) clearTimeout(meta.timeout);
+    timersRef.current.delete(id);
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const showToast = useCallback(
-    (input: ToastInput): number => {
-      const id = nextIdRef.current;
-      nextIdRef.current += 1;
-      const tone: ToastTone = input.tone ?? 'info';
-      const durationMs = input.durationMs ?? (input.action !== undefined ? ACTION_DURATION_MS : DEFAULT_DURATION_MS);
-      const item: ToastItem = {
-        id,
-        message: input.message,
-        tone,
-        durationMs,
-        ...(input.action !== undefined ? { action: input.action } : {}),
-      };
-      setToasts((current) => [...current.slice(-(MAX_TOASTS - 1)), item]);
-      if (durationMs > 0) {
-        const timer = setTimeout(() => {
+  const dismissToast = removeToast;
+
+  const showToast = useCallback((input: ToastInput): number => {
+    const id = nextIdRef.current;
+    nextIdRef.current += 1;
+    const tone: ToastTone = input.tone ?? 'info';
+    const durationMs = input.durationMs ?? (input.action !== undefined ? ACTION_DURATION_MS : DEFAULT_DURATION_MS);
+    const item: ToastItem = {
+      id,
+      message: input.message,
+      tone,
+      durationMs,
+      ...(input.action !== undefined ? { action: input.action } : {}),
+    };
+    if (durationMs > 0) {
+      const meta: ToastTimerMeta = {
+        remaining: durationMs,
+        startedAt: Date.now(),
+        timeout: setTimeout(() => {
           timersRef.current.delete(id);
           setToasts((current) => current.filter((toast) => toast.id !== id));
-        }, durationMs);
-        timersRef.current.set(id, timer);
+        }, durationMs),
+      };
+      timersRef.current.set(id, meta);
+    }
+    setToasts((current) => {
+      const next = [...current, item];
+      while (next.length > MAX_TOASTS) {
+        const evicted = next.shift();
+        if (evicted !== undefined) {
+          const meta = timersRef.current.get(evicted.id);
+          if (meta?.timeout !== null && meta?.timeout !== undefined) clearTimeout(meta.timeout);
+          timersRef.current.delete(evicted.id);
+        }
       }
-      return id;
-    },
-    [],
-  );
+      return next;
+    });
+    return id;
+  }, []);
+
+  const pauseToast = useCallback((id: number) => {
+    const meta = timersRef.current.get(id);
+    if (!meta || meta.timeout === null) return;
+    clearTimeout(meta.timeout);
+    meta.timeout = null;
+    meta.remaining = Math.max(0, meta.remaining - (Date.now() - meta.startedAt));
+  }, []);
+
+  const resumeToast = useCallback((id: number) => {
+    const meta = timersRef.current.get(id);
+    if (!meta || meta.timeout !== null) return;
+    if (meta.remaining <= 0) {
+      removeToast(id);
+      return;
+    }
+    meta.startedAt = Date.now();
+    meta.timeout = setTimeout(() => {
+      timersRef.current.delete(id);
+      setToasts((current) => current.filter((toast) => toast.id !== id));
+    }, meta.remaining);
+  }, [removeToast]);
 
   // 卸载时清理全部计时器
   useEffect(() => {
     const timers = timersRef.current;
     return () => {
-      for (const timer of timers.values()) clearTimeout(timer);
+      for (const timer of timers.values()) {
+        if (timer.timeout !== null) clearTimeout(timer.timeout);
+      }
       timers.clear();
     };
   }, []);
@@ -118,13 +162,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="cp-toast-viewport" role="status" aria-live="polite" aria-atomic="false">
         {toasts.map((toast) => (
-          <div key={toast.id} className={`cp-toast cp-toast-${toast.tone}`}>
+          <div
+            key={toast.id}
+            className={`cp-toast cp-toast-${toast.tone}`}
+            onMouseEnter={() => pauseToast(toast.id)}
+            onMouseLeave={() => resumeToast(toast.id)}
+            onFocusCapture={() => pauseToast(toast.id)}
+            onBlurCapture={(event: ReactFocusEvent<HTMLDivElement>) => {
+              const next = event.relatedTarget as Node | null;
+              if (!(next !== null && event.currentTarget.contains(next))) resumeToast(toast.id);
+            }}
+          >
             <ToneIcon tone={toast.tone} />
             <div className="cp-toast-body">{toast.message}</div>
             {toast.action !== undefined ? (
               <button
                 type="button"
                 className="cp-toast-action"
+                aria-label={toast.action.label === '撤销' ? '撤销刚才的操作' : undefined}
                 onClick={() => {
                   const action = toast.action;
                   dismissToast(toast.id);

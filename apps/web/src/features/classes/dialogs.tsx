@@ -44,7 +44,7 @@ import type {
 } from '@class-pets/core';
 import { useToast } from '../../components/ToastProvider';
 import { useAppStore } from '../../store/appStore';
-import { Dialog } from '../pets/Dialog';
+import { Dialog } from '../../components/Dialog';
 import { PetAvatar } from '../pets/PetImage';
 import { PetPickerModal } from '../pets/PetPickerModal';
 import { usePetPack } from '../pets/usePetPack';
