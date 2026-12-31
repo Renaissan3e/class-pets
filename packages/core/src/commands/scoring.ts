@@ -12,6 +12,7 @@ import {
   CUSTOM_RULE_NAME,
   CUSTOM_SCORE_MAX,
   CUSTOM_SCORE_MIN,
+  DEFAULT_BATCH_ADD_LABEL,
   utcDateOf,
 } from '../constants';
 import type { BatchStudent, ID, LocalDate, ScoringBatch, Snapshot, Student } from '../types';
@@ -256,7 +257,11 @@ export function scoreBatch(
     });
   }
 
-  const title = `批量加分 · ${label}（${dateText}） · ${students.length} 人`;
+  // 默认课次「批量加分」不重复前缀：批量加分（日期） · N 人；填写了其它课次时为 批量加分 · 第 3 课（日期） · N 人
+  const title =
+    label === DEFAULT_BATCH_ADD_LABEL
+      ? `${DEFAULT_BATCH_ADD_LABEL}（${dateText}） · ${students.length} 人`
+      : `${DEFAULT_BATCH_ADD_LABEL} · ${label}（${dateText}） · ${students.length} 人`;
   const batch: ScoringBatch = {
     id: batchId,
     kind: 'manual',

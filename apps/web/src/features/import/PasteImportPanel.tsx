@@ -24,6 +24,7 @@ import {
   CUSTOM_REASON_MAX_LENGTH,
   CUSTOM_SCORE_MAX,
   CUSTOM_SCORE_MIN,
+  DEFAULT_BATCH_ADD_LABEL,
   DEFAULT_LEVEL_THRESHOLDS,
   type ScoreData,
 } from '@class-pets/core';
@@ -46,7 +47,7 @@ interface PasteCompletion {
   date: string;
 }
 
-const DEFAULT_LABEL = '批量加分';
+const DEFAULT_LABEL = DEFAULT_BATCH_ADD_LABEL;
 
 function scoreTone(score: number): string {
   return score > 0 ? 'is-pos' : score < 0 ? 'is-neg' : '';
@@ -494,8 +495,10 @@ export default function PasteImportPanel() {
                 <div className="qi-title-preview" aria-live="polite">
                   <span>写入批次标题预览</span>
                   <code>
-                    批量加分 · {trimmedLabel !== '' ? trimmedLabel : '（课次/备注）'}（{trimmedDate !== '' ? trimmedDate : formatLocalDate()}） ·{' '}
-                    {preview.matchedCount > 0 ? preview.matchedCount : 'N'} 人
+                    {trimmedLabel === DEFAULT_LABEL
+                      ? `${DEFAULT_LABEL}（${trimmedDate !== '' ? trimmedDate : formatLocalDate()}）`
+                      : `${DEFAULT_LABEL} · ${trimmedLabel !== '' ? trimmedLabel : '（课次/备注）'}（${trimmedDate !== '' ? trimmedDate : formatLocalDate()}）`}{' '}
+                    · {preview.matchedCount > 0 ? preview.matchedCount : 'N'} 人
                   </code>
                 </div>
               </div>

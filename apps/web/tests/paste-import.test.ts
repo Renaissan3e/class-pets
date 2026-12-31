@@ -408,6 +408,56 @@ describe('批量加分批次与历史模型兼容（复用手动批次结构）'
     expect(snapshot.batches.find((b) => b.id === batch.id)?.status).toBe('undone');
   });
 
+  it('默认课次「批量加分」的标题为 批量加分（日期） · N 人（不重复），历史模型仍识别为批量加分批次', () => {
+    let seq = 0;
+    const ctx: CommandContext = {
+      now: T0,
+      device: { deviceId: 'dev_t', deviceName: '测试设备' },
+      newId: (prefix) => `${prefix}_${(seq += 1)}`,
+    };
+    let snapshot = createEmptySnapshot({ now: T0, termStartedAt: '2026-09-01' });
+    snapshot = run(snapshot, { type: 'class.add', name: '班' }, ctx);
+    const classId = snapshot.classes[0]!.id;
+    snapshot = run(
+      snapshot,
+      {
+        type: 'student.bulkAdd',
+        classId,
+        items: [
+          { englishName: 'Ava', petId: 'panda' },
+          { englishName: 'Ben', petId: 'panda' },
+        ],
+      },
+      ctx,
+    );
+    const [avaId, benId] = snapshot.students.map((s) => s.id);
+    snapshot = run(
+      snapshot,
+      {
+        type: 'score.batch',
+        label: '批量加分',
+        date: '2026-12-31',
+        items: [
+          { studentId: avaId as string, points: 2 },
+          { studentId: benId as string, points: 1 },
+        ],
+      },
+      ctx,
+    );
+    const batch = snapshot.batches[snapshot.batches.length - 1]!;
+    expect(batch.title).toBe('批量加分（2026-12-31） · 2 人');
+    expect(batch.title.startsWith('批量加分')).toBe(true);
+    expect(isBatchAddBatch(batch)).toBe(true);
+    expect(effectsText(batch.students[0]!, 'manual')).toBe('来源：粘贴导入，原因：批量加分');
+    // 标题仍含日期/人数，按日期关键词搜索仍命中
+    const byTitle = filterBatches(
+      snapshot.batches,
+      new Map(snapshot.students.map((s) => [s.id, s])),
+      { ...DEFAULT_FILTERS, search: '2026-12-31' },
+    );
+    expect(byTitle.map((b) => b.id)).toEqual([batch.id]);
+  });
+
   it('isBatchAddBatch：自定义原因恰以「批量加分」开头的手动批次不会被误判为批量加分', () => {
     const manualCustom = {
       kind: 'manual' as const,

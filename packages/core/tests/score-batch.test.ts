@@ -101,6 +101,47 @@ describe('score.batch：批量自定义分值（粘贴导入）', () => {
     expect(batchById(env, data.batchId).title).toContain('2026-12-30');
   });
 
+  it('label 为默认「批量加分」时标题不重复：批量加分（日期） · N 人；其他课次保持 批量加分 · 课次（日期） · N 人', () => {
+    const env = new TestEnv();
+    const cls = env.addClass('班');
+    const a = env.addStudent(cls, 'Ava');
+    const b = env.addStudent(cls, 'Ben');
+    // 默认课次（含首尾空白，经 normalizeName 归一后等于「批量加分」）
+    const def = env.must<ScoreData>(
+      {
+        type: 'score.batch',
+        label: '  批量加分  ',
+        date: '2026-12-31',
+        items: [
+          { studentId: a, points: 2 },
+          { studentId: b, points: -1 },
+        ],
+      },
+      T1,
+    );
+    expect(def.batchTitle).toBe('批量加分（2026-12-31） · 2 人');
+    const defBatch = batchById(env, def.batchId);
+    expect(defBatch.title).toBe('批量加分（2026-12-31） · 2 人');
+    // 原因/原始值仍保留默认课次文本；来源列与 ruleRefs 不变
+    expect(defBatch.students[0]?.effects[0]).toMatchObject({ columnName: '粘贴导入', rawText: '批量加分' });
+    expect(defBatch.ruleRefs).toEqual([{ ruleId: CUSTOM_RULE_ID, ruleName: CUSTOM_RULE_NAME }]);
+    expect(validateSnapshot(env.snapshot).ok).toBe(true);
+
+    // 填了具体课次：仍为「批量加分 · 第 3 课（日期） · N 人」
+    const lesson = env.must<ScoreData>(
+      { type: 'score.batch', label: '第 3 课', date: '2026-12-31', items: [{ studentId: a, points: 1 }] },
+      T2,
+    );
+    expect(lesson.batchTitle).toBe('批量加分 · 第 3 课（2026-12-31） · 1 人');
+    // 仅前缀相同但不同的备注（如「批量加分说明」）不按默认值处理
+    const other = env.must<ScoreData>(
+      { type: 'score.batch', label: '批量加分说明', date: '2026-12-31', items: [{ studentId: a, points: 1 }] },
+      T2,
+    );
+    expect(other.batchTitle).toBe('批量加分 · 批量加分说明（2026-12-31） · 1 人');
+    expect(batchById(env, other.batchId).title).toBe('批量加分 · 批量加分说明（2026-12-31） · 1 人');
+  });
+
   it('撤回整批：按 appliedDelta 精确恢复所有学生（含被 0 截断者），撤回后不可重复撤回', () => {
     const env = new TestEnv();
     const cls = env.addClass('班');

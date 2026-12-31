@@ -56,6 +56,8 @@ export const CUSTOM_SCORE_MIN = -50;
 export const CUSTOM_SCORE_MAX = 50;
 /** 自定义分值原因 / 批量加分课次备注的最大长度 */
 export const CUSTOM_REASON_MAX_LENGTH = 100;
+/** score.batch 的默认课次/备注（粘贴导入页默认值）；等于该值时批次标题不重复成「批量加分 · 批量加分…」 */
+export const DEFAULT_BATCH_ADD_LABEL = '批量加分';
 
 export const DEFAULT_TERM_NAME = '当前学期';
 export const MAX_BACKUPS = 10;
