@@ -9,7 +9,7 @@ import { classAdd, classDelete, classRename } from './classes';
 import { deepClone, fail } from './helpers';
 import { importApply } from './import';
 import { ruleAdd, ruleDelete, ruleReorder, ruleResetDefaults, ruleUpdate } from './rules';
-import { scoreCustom, scoreManual } from './scoring';
+import { scoreBatch, scoreCustom, scoreManual } from './scoring';
 import { settingsUpdate } from './settings';
 import { archiveDelete, termStartNew } from './term';
 import { imageLabel, templateDelete, templateSave } from './templates';
@@ -66,6 +66,8 @@ function dispatch(draft: Snapshot, command: Command, ctx: CommandContext): Comma
       return scoreManual(draft, command, ctx);
     case 'score.custom':
       return scoreCustom(draft, command, ctx);
+    case 'score.batch':
+      return scoreBatch(draft, command, ctx);
     case 'batch.undo':
       return batchUndo(draft, command, ctx);
 
@@ -125,6 +127,7 @@ export function isKnownCommandType(type: string): boolean {
     case 'rule.resetDefaults':
     case 'score.manual':
     case 'score.custom':
+    case 'score.batch':
     case 'batch.undo':
     case 'import.apply':
     case 'template.save':

@@ -23,7 +23,7 @@ export function AboutSection() {
               <PawPrint size={18} aria-hidden="true" />
               班级宠物（Class Pets）· 本地版 {APP_VERSION}
             </h3>
-            <p className="cp-set-hint">面向英语老师自用的班级积分宠物养成网站：自定义加减分规则、单课反馈表导入、8 级成长曲线、8 阶段授权宠物素材、学期一键归档。</p>
+            <p className="cp-set-hint">面向英语老师自用的班级积分宠物养成网站：自定义加减分规则、粘贴「英文名 + 分数」批量加分（另支持单课反馈表明细导入）、8 级成长曲线、8 阶段授权宠物素材、学期一键归档。</p>
           </div>
           <span className="cp-badge cp-badge-primary">本地优先 · 无账号 · 无外网依赖</span>
         </div>

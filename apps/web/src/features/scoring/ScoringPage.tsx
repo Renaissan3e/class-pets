@@ -7,7 +7,7 @@
  *  - 自定义分值弹窗（−50..+50 非 0 整数 + 可选原因）→ dispatch score.custom；
  *  - 撤销通过 batch.undo 按 appliedDelta 精确恢复。
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -94,6 +94,8 @@ export default function ScoringPage() {
   const [pendingRule, setPendingRule] = useState<PendingRule | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  // 同步提交锁：防止同一 tick 内连续触发两次提交（极快的双击）生成两个相同批次
+  const submitLockRef = useRef(false);
   const [dialogError, setDialogError] = useState<string | null>(null);
 
   // 派生数据
@@ -246,9 +248,10 @@ export default function ScoringPage() {
 
   // ---- 规则计分（score.manual）----
   async function applyRuleToSelection(rule: Rule, points: number, targets: Student[]): Promise<boolean> {
-    if (submitting || targets.length === 0) return false;
+    if (submitting || submitLockRef.current || targets.length === 0) return false;
     const preview = buildScorePreview(targets, points, thresholds);
     const multi = targets.length > 1;
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       const result = await dispatch<ScoreData>({
@@ -273,6 +276,7 @@ export default function ScoringPage() {
       );
       return true;
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   }
@@ -321,7 +325,7 @@ export default function ScoringPage() {
   }
 
   async function submitCustom(points: number, reason: string): Promise<void> {
-    if (submitting) return;
+    if (submitting || submitLockRef.current) return;
     const targets = selectedStudents;
     if (targets.length === 0) {
       setDialogError('已选学生已发生变化，请关闭弹窗后重新选择');
@@ -330,6 +334,7 @@ export default function ScoringPage() {
     const preview = buildScorePreview(targets, points, thresholds);
     const multi = targets.length > 1;
     const label = reason === '' ? CUSTOM_RULE_NAME : reason;
+    submitLockRef.current = true;
     setSubmitting(true);
     try {
       const command: Command = {
@@ -349,6 +354,7 @@ export default function ScoringPage() {
       setCustomOpen(false);
       setDialogError(null);
     } finally {
+      submitLockRef.current = false;
       setSubmitting(false);
     }
   }

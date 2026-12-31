@@ -54,6 +54,8 @@ export const RULE_POINTS_MIN = 1;
 export const RULE_POINTS_MAX = 100;
 export const CUSTOM_SCORE_MIN = -50;
 export const CUSTOM_SCORE_MAX = 50;
+/** 自定义分值原因 / 批量加分课次备注的最大长度 */
+export const CUSTOM_REASON_MAX_LENGTH = 100;
 
 export const DEFAULT_TERM_NAME = '当前学期';
 export const MAX_BACKUPS = 10;

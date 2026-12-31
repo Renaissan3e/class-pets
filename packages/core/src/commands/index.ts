@@ -3,7 +3,7 @@ export { batchUndo } from './batches';
 export { classAdd, classDelete, classRename } from './classes';
 export { importApply } from './import';
 export { ruleAdd, ruleDelete, ruleReorder, ruleResetDefaults, ruleUpdate } from './rules';
-export { scoreCustom, scoreManual } from './scoring';
+export { scoreBatch, scoreCustom, scoreManual } from './scoring';
 export { settingsUpdate } from './settings';
 export {
   activeStudentsOf,

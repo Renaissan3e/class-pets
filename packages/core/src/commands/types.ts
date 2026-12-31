@@ -195,6 +195,20 @@ export interface ScoreCustomCommand {
   reason?: string;
   studentIds: ID[];
 }
+/** 批量自定义分值（粘贴导入）：每名学生一个不同的整数分值，一次原子写入一个 manual 批次 */
+export interface ScoreBatchItem {
+  studentId: ID;
+  /** 整数 −50..+50（不含 0） */
+  points: number;
+}
+export interface ScoreBatchCommand {
+  type: 'score.batch';
+  items: ScoreBatchItem[];
+  /** 课次 / 备注（如「第 3 课」「批量加分」），1–100 字符，写入批次标题与效果原因 */
+  label: string;
+  /** 上课日期 YYYY-MM-DD；缺省取 ctx.now 的 UTC 日期 */
+  date?: LocalDate;
+}
 export interface BatchUndoCommand {
   type: 'batch.undo';
   batchId: ID;
@@ -328,6 +342,7 @@ export type Command =
   | RuleResetDefaultsCommand
   | ScoreManualCommand
   | ScoreCustomCommand
+  | ScoreBatchCommand
   | BatchUndoCommand
   | ImportApplyCommand
   | TemplateSaveCommand

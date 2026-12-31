@@ -20,6 +20,25 @@ export const KIND_LABEL: Record<BatchKind, string> = {
   correction: '更正',
 };
 
+/** 粘贴导入（英文名 + 分数）生成的批量加分批次：复用 kind='manual'，标题以「批量加分」开头 */
+export const BATCH_ADD_TITLE_PREFIX = '批量加分';
+export const PASTE_IMPORT_COLUMN = '粘贴导入';
+
+export function isBatchAddBatch(batch: Pick<ScoringBatch, 'kind' | 'title'> & { students?: readonly BatchStudent[] }): boolean {
+  if (batch.kind !== 'manual') return false;
+  const rows: readonly BatchStudent[] = Array.isArray(batch.students) ? batch.students : [];
+  // 首选效果来源列判定：粘贴导入批次的每条效果来源列均为「粘贴导入」；
+  // 避免把自定义原因恰好以「批量加分」开头的手动自定义批次误判为批量加分。
+  if (rows.length > 0) {
+    return rows.every((row) => {
+      const effects: readonly BatchEffect[] = Array.isArray(row.effects) ? row.effects : [];
+      return effects.length > 0 && effects.every((effect) => effect.columnName === PASTE_IMPORT_COLUMN);
+    });
+  }
+  // 没有学生明细的历史/异常批次退回到标题前缀判断
+  return (batch.title ?? '').trim().startsWith(BATCH_ADD_TITLE_PREFIX);
+}
+
 export const STATUS_LABEL: Record<BatchStatus, string> = {
   active: '有效',
   undone: '已撤回',
@@ -147,6 +166,8 @@ export function filterBatches(
     }
 
     if (query !== '') {
+      // 批次标题（如「批量加分 · 第 3 课（2026-12-31） · 11 人」）也参与搜索，便于按课次/备注查找
+      if ((batch.title ?? '').toLowerCase().includes(query)) return true;
       const rows = batchStudents(batch);
       const matched = rows.some((row) => {
         const student = studentsById.get(row.studentId);
@@ -207,6 +228,12 @@ export function ruleSummaryItems(row: BatchStudent): RuleSummaryItem[] {
 export function describeEffect(effect: BatchEffect, kind: BatchKind): string {
   if (kind === 'manual') {
     const reason = (effect.rawText ?? '').trim();
+    const column = (effect.columnName ?? '').trim();
+    const source = column !== '' && column !== '手动' ? column : '';
+    if (source !== '') {
+      // 粘贴导入等带来源列的 manual 效果：如「自定义分值 +3（粘贴导入 · 第 3 课）」
+      return `${effect.ruleName} ${signedText(effect.points)}（${source}${reason !== '' && reason !== '手动' ? ` · ${reason}` : ''}）`;
+    }
     const suffix = reason !== '' && reason !== '手动' ? `（${reason}）` : '';
     return `${effect.ruleName} ${signedText(effect.points)}${suffix}`;
   }
@@ -227,12 +254,15 @@ export function effectsText(row: BatchStudent, kind: BatchKind): string {
   const effects = Array.isArray(row.effects) ? row.effects : [];
   if (effects.length === 0) return '';
   if (kind === 'manual') {
-    const parts = effects
-      .filter((effect) => {
-        const reason = (effect.rawText ?? '').trim();
-        return reason !== '' && reason !== '手动';
-      })
-      .map((effect) => `原因：${effect.rawText}`);
+    const parts: string[] = [];
+    for (const effect of effects) {
+      const reason = (effect.rawText ?? '').trim();
+      const column = (effect.columnName ?? '').trim();
+      const segments: string[] = [];
+      if (column !== '' && column !== '手动') segments.push(`来源：${column}`);
+      if (reason !== '' && reason !== '手动') segments.push(`原因：${reason}`);
+      if (segments.length > 0) parts.push(segments.join('，'));
+    }
     return parts.join('；');
   }
   return effects.map((effect) => describeEffect(effect, kind)).join('；');

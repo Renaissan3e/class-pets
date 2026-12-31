@@ -57,6 +57,7 @@ import {
   filterBatches,
   formatLocalDateTime,
   hasActiveFilters,
+  isBatchAddBatch,
   ruleSummaryItems,
   sortClassesForFilter,
   type HistoryFilters,
@@ -228,7 +229,12 @@ function StudentRow({ row, kind, student, nameMode }: StudentRowProps) {
             {kind === 'manual'
               ? manualReasons.map((effect, index) => (
                   <li key={`${effect.ruleId}-${index}`}>
-                    <span className="cph-effect-col">{effect.ruleName}</span>
+                    <span className="cph-effect-col">
+                      {effect.ruleName}
+                      {(effect.columnName ?? '').trim() !== '' && (effect.columnName ?? '').trim() !== '手动'
+                        ? ` · ${(effect.columnName ?? '').trim()}`
+                        : ''}
+                    </span>
                     <span className="cph-effect-raw">{effect.reason}</span>
                     <b className={toneClass(effect.points)}>{signedText(effect.points)}</b>
                   </li>
@@ -326,6 +332,7 @@ function BatchCard({
         >
           <span className="cph-batch-top">
             <KindBadge kind={batch.kind} />
+            {isBatchAddBatch(batch) ? <span className="cp-badge cp-badge-info">批量加分</span> : null}
             <StatusBadge status={batch.status} />
             {totals.trimmedCount > 0 ? (
               <span className="cp-badge cp-badge-neutral" title="有学生扣分被 0 下限截断，实际变化小于请求变化">
@@ -1043,13 +1050,13 @@ export default function HistoryPage() {
           </label>
 
           <label className="cph-field cph-field-search">
-            <span>学生搜索</span>
+            <span>搜索（学生 / 课次备注 / 批次标题）</span>
             <div className="cph-search-wrap">
               <Search size={15} aria-hidden="true" />
               <input
                 type="search"
                 className="cph-input cph-search-input"
-                placeholder="英文名或中文名，如 Ada / 小艾"
+                placeholder="英文名、中文名、课次/备注或批次标题，如 Ada、第 3 课"
                 value={filters.search}
                 onChange={(event) => setFilters((previous) => ({ ...previous, search: event.target.value }))}
                 autoComplete="off"
@@ -1110,7 +1117,7 @@ export default function HistoryPage() {
           </div>
           <h3>暂无记录</h3>
           <p>
-            还没有任何加减分、导入或更正批次。可以先去「加减分」给学生手动计分，或到「反馈表导入」导入单课反馈表；
+            还没有任何加减分、导入或更正批次。可以先去「加减分」给学生手动计分，或到「批量导入」粘贴「英文名 + 分数」快速加分 / 导入单课反馈表；
             每次操作都会生成可追溯、可撤回的批次记录。
           </p>
           <div className="cp-empty-actions">
@@ -1120,7 +1127,7 @@ export default function HistoryPage() {
             </Link>
             <Link to="/import" className="cp-btn cp-btn-secondary">
               <FileSpreadsheet size={16} aria-hidden="true" />
-              去导入反馈表
+              去批量导入
             </Link>
           </div>
         </section>

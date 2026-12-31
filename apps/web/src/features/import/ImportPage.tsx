@@ -56,6 +56,7 @@ import { activeClasses, activeStudents, resolveCurrentClassId } from '../../stor
 import { formatLocalDate } from '../../lib/context';
 import { signedText } from '../../lib/format';
 import { DEMO_CLASS_NAME, DEMO_ROSTER, ensureDemoClass } from '../demo/demoClass';
+import PasteImportPanel from './PasteImportPanel';
 import {
   buildImportPlan,
   resolveColumnPolicies,
@@ -191,9 +192,9 @@ function buildCompletionFromResult(
 }
 
 // ---------------------------------------------------------------------------
-// 主页面
+// 高级：反馈表明细导入向导（原 /import 主页面向后兼容保留；现由 ImportPage 作为次级标签嵌入）
 // ---------------------------------------------------------------------------
-export default function ImportPage() {
+export function FeedbackImportWizard({ embedded = false }: { embedded?: boolean }) {
   const snapshot = useAppStore((s) => s.snapshot);
   const devicePrefs = useAppStore((s) => s.devicePrefs);
   const dispatch = useAppStore((s) => s.dispatch);
@@ -702,23 +703,25 @@ export default function ImportPage() {
   const classHasNoStudents = classId !== null && activeStudentsOfClass.length === 0;
 
   return (
-    <div className="imp-page">
-      <div className="cp-page-header imp-header">
-        <div>
-          <div className="cp-eyebrow">
-            <FileSpreadsheet size={14} aria-hidden="true" /> 反馈表导入
+    <div className={`imp-page${embedded ? ' imp-embedded' : ''}`}>
+      {!embedded ? (
+        <div className="cp-page-header imp-header">
+          <div>
+            <div className="cp-eyebrow">
+              <FileSpreadsheet size={14} aria-hidden="true" /> 反馈表导入
+            </div>
+            <h2>反馈表导入向导</h2>
+            <p>上传单课 .xlsx，自动识别列策略、跳过隐藏行、读取口语颜色；确认后一次落账，同课再次导入自动按差值更正。</p>
           </div>
-          <h2>反馈表导入向导</h2>
-          <p>上传单课 .xlsx，自动识别列策略、跳过隐藏行、读取口语颜色；确认后一次落账，同课再次导入自动按差值更正。</p>
+          <div className="imp-header-side">
+            {classId ? (
+              <span className="cp-badge cp-badge-info">
+                <Users size={13} aria-hidden="true" /> {selectedClass?.name ?? '未选择班级'} · {activeStudentsOfClass.length} 人
+              </span>
+            ) : null}
+          </div>
         </div>
-        <div className="imp-header-side">
-          {classId ? (
-            <span className="cp-badge cp-badge-info">
-              <Users size={13} aria-hidden="true" /> {selectedClass?.name ?? '未选择班级'} · {activeStudentsOfClass.length} 人
-            </span>
-          ) : null}
-        </div>
-      </div>
+      ) : null}
 
       {/* 步骤指示 */}
       <ol className="imp-steps" aria-label="导入步骤">
@@ -2201,5 +2204,73 @@ function FragmentRow({ row, expanded, onToggle, matrixRules, totalMap, total, ap
         </tr>
       ) : null}
     </>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// /import 页面主入口：默认「粘贴导入（英文名 + 分数）」；高级反馈表明细导入作为次级标签保留（行为不变）
+// ---------------------------------------------------------------------------
+type ImportPageMode = 'paste' | 'feedback';
+
+export default function ImportPage() {
+  const [mode, setMode] = useState<ImportPageMode>('paste');
+  return (
+    <div className="imp-page qi-page">
+      <div className="cp-page-header imp-header">
+        <div>
+          <div className="cp-eyebrow">
+            <ListChecks size={14} aria-hidden="true" /> 批量导入 · QUICK IMPORT
+          </div>
+          <h2>批量导入</h2>
+          <p>
+            在 Excel 中用函数算好每次课后每个孩子的得分，复制「英文名 + 分数」两列粘贴进来，预览后一次给全班记上这次课的分数；手动加分照旧可用。需要上传完整反馈表时再用高级选项。
+          </p>
+        </div>
+      </div>
+
+      <div className="qi-tabs" role="tablist" aria-label="导入方式">
+        <button
+          type="button"
+          role="tab"
+          id="qi-tab-paste"
+          aria-selected={mode === 'paste'}
+          aria-controls="qi-panel-paste"
+          className={`qi-tab${mode === 'paste' ? ' is-active' : ''}`}
+          onClick={() => setMode('paste')}
+        >
+          <ListChecks size={16} aria-hidden="true" /> 粘贴导入（英文名 + 分数）
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="qi-tab-feedback"
+          aria-selected={mode === 'feedback'}
+          aria-controls="qi-panel-feedback"
+          className={`qi-tab${mode === 'feedback' ? ' is-active' : ''}`}
+          onClick={() => setMode('feedback')}
+        >
+          <FileSpreadsheet size={16} aria-hidden="true" /> 高级：反馈表明细导入
+        </button>
+      </div>
+
+      <div
+        id="qi-panel-paste"
+        role="tabpanel"
+        aria-labelledby="qi-tab-paste"
+        className="qi-tab-panel"
+        hidden={mode !== 'paste'}
+      >
+        <PasteImportPanel />
+      </div>
+      <div
+        id="qi-panel-feedback"
+        role="tabpanel"
+        aria-labelledby="qi-tab-feedback"
+        className="qi-tab-panel"
+        hidden={mode !== 'feedback'}
+      >
+        <FeedbackImportWizard embedded />
+      </div>
+    </div>
   );
 }
