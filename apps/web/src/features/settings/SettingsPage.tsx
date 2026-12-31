@@ -1,13 +1,12 @@
 /**
  * 设置页（/settings）：标签页分区
- *  A 加减分规则 · B 成长曲线 · C 导入计分 · D 大屏与显示 · E 云同步（本地版只读占位）· F 数据与备份 · G 关于
+ *  A 加减分规则 · B 成长曲线 · C 大屏与显示 · D 云同步（本地版只读占位）· E 数据与备份 · F 关于
  * 所有写操作都走 store.dispatch（core 纯函数命令），错误以 inline + toast 显示。
  */
 import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   CloudOff,
   DatabaseBackup,
-  FileSpreadsheet,
   Info,
   ListChecks,
   MonitorPlay,
@@ -20,12 +19,11 @@ import { AboutSection } from './AboutSection';
 import { BoardSection } from './BoardSection';
 import { DataSection } from './DataSection';
 import { GrowthSection } from './GrowthSection';
-import { ImportScoringSection } from './ImportScoringSection';
 import { RulesSection } from './RulesSection';
 import { SyncSection } from './SyncSection';
 import './settings.css';
 
-type TabId = 'rules' | 'growth' | 'import' | 'board' | 'sync' | 'data' | 'about';
+type TabId = 'rules' | 'growth' | 'board' | 'sync' | 'data' | 'about';
 
 interface TabDef {
   id: TabId;
@@ -36,7 +34,6 @@ interface TabDef {
 const TABS: TabDef[] = [
   { id: 'rules', label: '加减分规则', icon: ListChecks },
   { id: 'growth', label: '成长曲线', icon: TrendingUp },
-  { id: 'import', label: '导入计分', icon: FileSpreadsheet },
   { id: 'board', label: '大屏与显示', icon: MonitorPlay },
   { id: 'sync', label: '云同步', icon: CloudOff },
   { id: 'data', label: '数据与备份', icon: DatabaseBackup },
@@ -89,7 +86,7 @@ export default function SettingsPage() {
           </span>
           <h2>设置</h2>
           <p>
-            规则库、成长曲线、导入计分、大屏 PIN 与显示、本机备份都在这里管理。当前学期「{snapshot.term.name}」· {snapshot.classes.length} 个班级 ·{' '}
+            规则库、成长曲线、大屏 PIN 与显示、本机备份都在这里管理。当前学期「{snapshot.term.name}」· {snapshot.classes.length} 个班级 ·{' '}
             {snapshot.students.length} 名学生；所有修改即时写入本机 IndexedDB。
           </p>
         </div>
@@ -132,7 +129,6 @@ export default function SettingsPage() {
       >
         {activeTab === 'rules' ? <RulesSection /> : null}
         {activeTab === 'growth' ? <GrowthSection /> : null}
-        {activeTab === 'import' ? <ImportScoringSection /> : null}
         {activeTab === 'board' ? <BoardSection /> : null}
         {activeTab === 'sync' ? <SyncSection /> : null}
         {activeTab === 'data' ? <DataSection /> : null}

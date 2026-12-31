@@ -7,7 +7,7 @@
  * | /classes    | 班级与学生      | features/classes/ClassesPage                      |
  * | /score      | 加减分操作台    | features/scoring/ScoringPage                      |
  * | /board      | 课堂大屏（只读）| features/board/BoardPage（内部全屏覆盖）          |
- * | /import     | 批量导入        | features/import/ImportPage（粘贴导入为主 + 高级反馈表） |
+ * | /import     | 批量导入        | features/import/ImportPage（粘贴英文名 + 分数）   |
  * | /history    | 评价历史        | features/history/HistoryPage                      |
  * | /archives   | 学期归档        | features/term/ArchivesPage                        |
  * | /pets       | 宠物图鉴        | features/pets/PetsPage                            |
@@ -86,7 +86,7 @@ export const APP_ROUTES: AppRouteMeta[] = [
   {
     path: '/import',
     label: '批量导入',
-    description: '粘贴「英文名 + 分数」快速给全班加分；高级：反馈表明细导入',
+    description: '粘贴「英文名 + 分数」快速给全班加分',
     icon: FileSpreadsheet,
     group: 'main',
     element: <ImportPage />,
@@ -118,7 +118,7 @@ export const APP_ROUTES: AppRouteMeta[] = [
   {
     path: '/settings',
     label: '设置',
-    description: '规则库、成长曲线、导入计分、备份与同步',
+    description: '规则库、成长曲线、大屏显示、备份与同步',
     icon: Settings,
     group: 'system',
     element: <SettingsPage />,

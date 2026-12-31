@@ -226,12 +226,12 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
                   规则库 <b>{snapshot.rules.length}</b> 条（含启停状态与分值）
                 </li>
                 <li>
-                  列策略记忆 <b>{snapshot.templates.length}</b> 份 · 图片标注 <b>{snapshot.imageLibrary.length}</b> 条
+                  图片标注 <b>{snapshot.imageLibrary.length}</b> 条
                 </li>
                 <li>
                   成长曲线 <code>[{thresholds.join(', ')}]</code>
                 </li>
-                <li>显示名、导入计分、大屏轮询与 PIN 等设置</li>
+                <li>显示名、大屏轮询与 PIN 等设置</li>
               </ul>
             </section>
 
@@ -265,7 +265,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
                   </span>
                 </li>
                 <li>学生最终成长值、宠物与等级（按当前成长曲线）</li>
-                <li>规则库、列策略记忆、图片标注、成长曲线快照</li>
+                <li>规则库、图片标注、成长曲线快照</li>
                 <li>归档后可在本页查看、导出 JSON / XLSX 或删除</li>
               </ul>
             </section>

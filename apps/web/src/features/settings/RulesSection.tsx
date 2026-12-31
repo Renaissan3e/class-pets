@@ -26,7 +26,7 @@ import { useAppStore } from '../../store/appStore';
 import { activeClasses } from '../../store/selectors';
 import { Modal } from './Modal';
 import { RuleEditorModal, type RuleClassOption } from './RuleEditorModal';
-import { AUTO_TRIGGER_BY_RULE_ID, categoryTone, ruleSignedLabel } from './ruleMeta';
+import { categoryTone, ruleSignedLabel } from './ruleMeta';
 
 type ConfirmState = { kind: 'delete'; rule: Rule } | { kind: 'reset' };
 
@@ -165,7 +165,7 @@ export function RulesSection() {
         <div>
           <h3 className="cp-set-card-title">加减分规则库</h3>
           <p className="cp-set-hint">
-            共 {snapshot.rules.length} 条规则：启用 {activeCount} 条 · 停用 {archivedCount} 条。自动导入按 9 个固定规则 id 匹配，改名、改分值、改分类都不影响触发。
+            共 {snapshot.rules.length} 条规则：启用 {activeCount} 条 · 停用 {archivedCount} 条。修改名称、分值或分类只影响之后的加减分，历史批次保留当时的分值快照。
           </p>
         </div>
         <div className="cp-set-toolbar-actions">
@@ -190,7 +190,7 @@ export function RulesSection() {
       <div className="cp-set-info">
         <CircleHelp size={16} aria-hidden="true" />
         <span>
-          「停用」后规则不再出现在加减分面板，也不会被自动导入触发，但历史批次仍保留原规则名与分值；删除自定义规则时，若已被批次或模板引用，core 会自动改为停用而不是物理删除。
+          「停用」后规则不再出现在加减分面板，但历史批次仍保留原规则名与分值；删除自定义规则时，若已被批次或模板引用，core 会自动改为停用而不是物理删除。
         </span>
       </div>
 
@@ -212,7 +212,6 @@ export function RulesSection() {
               <div className="cp-set-rule-list">
                 {group.rules.map((rule, indexInGroup) => {
                   const isDefaultId = DEFAULT_RULE_ID_SET.has(rule.id);
-                  const trigger = AUTO_TRIGGER_BY_RULE_ID[rule.id];
                   const manual = rule.manual;
                   return (
                     <article
@@ -224,7 +223,6 @@ export function RulesSection() {
                         <div className="cp-set-rule-title">
                           <strong>{rule.name}</strong>
                           {rule.archived ? <span className="cp-badge cp-badge-neutral">已停用</span> : null}
-                          {rule.autoImport ? <span className="cp-badge cp-badge-info">自动导入</span> : null}
                           {manual !== null && manual.enabled ? (
                             <span
                               className={`cp-badge ${manual.direction === 'add' ? 'cp-badge-success' : 'cp-badge-danger'}`}
@@ -237,11 +235,6 @@ export function RulesSection() {
                               不可手动
                             </span>
                           )}
-                          {manual !== null && !manual.enabled && rule.autoImport ? (
-                            <span className="cp-badge cp-badge-primary" title="仅自动导入使用">
-                              导入分值 {ruleSignedLabel(manual)}
-                            </span>
-                          ) : null}
                         </div>
                         <div className="cp-set-rule-meta">
                           <span>范围：{scopeLabel(rule.scope)}</span>
@@ -249,9 +242,6 @@ export function RulesSection() {
                           {rule.aliases.length > 0 ? <span>别名：{rule.aliases.join('、')}</span> : null}
                           {isDefaultId ? <code className="cp-set-rule-id">{rule.id}</code> : <span>自定义规则</span>}
                         </div>
-                        {trigger !== undefined && !rule.archived ? (
-                          <div className="cp-set-rule-trigger">自动触发：{trigger}</div>
-                        ) : null}
                       </div>
                       <div className="cp-set-rule-actions">
                         <button

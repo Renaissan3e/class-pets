@@ -1,10 +1,9 @@
 /**
- * 统一演示班级（总览页「载入演示数据」与反馈表导入页「一键载入演示班级」共用）
+ * 统一演示班级（总览页「载入演示数据」与批量导入页「一键载入演示班级」共用）
  *
  *  - 班级名：E4 睿学WX7（演示）
- *  - 11 名脱敏假名学生，英文名/中文名与 fixtures/feedback/ruixue-l16-single.xlsx 的 11 个可见行
- *    及 fixtures/golden/ruixue-l16.json 完全一致（隐藏行 Hana / Lena 不在名单中，导入后黄金合计 +19）；
- *  - 不写入任何预置分数：导入 ruixue-l16-single.xlsx 后成长值即与黄金数据逐人一致；
+ *  - 11 名脱敏假名学生，名单与历史样例 / 黄金数据的 11 个可见行保持一致（隐藏行 Hana / Lena 不在名单中）；
+ *  - 不写入任何预置分数：可复制英文名后粘贴分数体验批量加分；
  *  - 幂等：演示班已存在时复用（只补缺失学生），重复点击不会报「班级已存在」，也不会建出第二个演示班；
  *  - 所有写入都走正式命令（class.add / student.bulkAdd）与 IndexedDB 事务，并设为当前班。
  */
@@ -19,7 +18,7 @@ export interface DemoStudent {
   chineseName: string;
 }
 
-/** 与 ruixue-l16-single.xlsx 可见行 / golden 假名一一对应（不要改顺序与拼写） */
+/** 与历史样例可见行 / 黄金数据假名一一对应（不要改顺序与拼写） */
 export const DEMO_ROSTER: readonly DemoStudent[] = [
   { englishName: 'Ava', chineseName: '安然' },
   { englishName: 'Ben', chineseName: '贝宁' },

@@ -47,7 +47,7 @@ import './overview.css';
 
 const QUICK_LINKS: { to: string; icon: LucideIcon; title: string; desc: string }[] = [
   { to: '/score', icon: Sparkles, title: '加减分操作台', desc: '选学生 → 点规则，生成可撤销的手动批次' },
-  { to: '/import', icon: FileSpreadsheet, title: '批量导入', desc: '粘贴「英文名 + 分数」快速给全班加分；高级：反馈表明细导入' },
+  { to: '/import', icon: FileSpreadsheet, title: '批量导入', desc: '粘贴「英文名 + 分数」快速给全班加分' },
   { to: '/board', icon: MonitorPlay, title: '打开大屏', desc: '只读宠物卡片墙，8 阶段成长展示' },
   { to: '/history', icon: History, title: '评价历史', desc: '按批次查看明细、来源与整批撤回' },
   { to: '/archives', icon: CalendarPlus, title: '新学期 / 归档', desc: '一键归档旧学期、成长值清零，保留宠物与规则' },
@@ -176,10 +176,10 @@ export default function OverviewPage() {
       const added = result.addedStudentCount ?? 0;
       showToast({
         message: result.createdClass
-          ? `演示班级「${DEMO_CLASS_NAME}」已创建：${total} 名假名学生（已设为当前班）。可前往「批量导入」粘贴「英文名 + 分数」快速加分，或上传 ruixue-l16-single.xlsx 体验反馈表导入（黄金合计 +19）。`
+          ? `演示班级「${DEMO_CLASS_NAME}」已创建：${total} 名假名学生（已设为当前班）。可前往「批量导入」粘贴「英文名 + 分数」快速加分。`
           : added > 0
-            ? `演示班级「${DEMO_CLASS_NAME}」已存在，已补齐 ${added} 名学生（共 ${total} 人）并设为当前班；可直接导入 ruixue-l16-single.xlsx。`
-            : `演示班级「${DEMO_CLASS_NAME}」已存在（${total} 名学生），已设为当前班；可直接导入 ruixue-l16-single.xlsx 或去加减分 / 大屏。`,
+            ? `演示班级「${DEMO_CLASS_NAME}」已存在，已补齐 ${added} 名学生（共 ${total} 人）并设为当前班；可前往「批量导入」粘贴「英文名 + 分数」快速加分。`
+            : `演示班级「${DEMO_CLASS_NAME}」已存在（${total} 名学生），已设为当前班；可前往「批量导入」粘贴「英文名 + 分数」快速加分，或去加减分 / 大屏。`,
         tone: 'success',
         durationMs: 5200,
       });
@@ -231,7 +231,7 @@ export default function OverviewPage() {
           </span>
           <h2>把每一次加减分，都变成宠物的成长</h2>
           <p>
-            当前学期「{view.termName}」：自定义加减分规则、粘贴「英文名 + 分数」两列快速批量加分（也支持上传单课反馈表精细导入）、
+            当前学期「{view.termName}」：自定义加减分规则、粘贴「英文名 + 分数」两列快速批量加分、
             8 级成长曲线与 8 阶段宠物素材，每学期一键归档并保留学生的宠物选择。数据只保存在这台设备的浏览器里。
           </p>
           <div className="cp-hero-actions">
@@ -279,7 +279,7 @@ export default function OverviewPage() {
           <div className="cp-hero-fact">
             <ListChecks size={16} aria-hidden="true" />
             <span>
-              规则库：启用 {view.activeRuleCount} / {view.totalRuleCount} 条（学习 / 行为 / 健康），自动导入按固定 id 匹配。
+              规则库：启用 {view.activeRuleCount} / {view.totalRuleCount} 条（学习 / 行为 / 健康）。
             </span>
           </div>
         </div>
@@ -375,8 +375,7 @@ export default function OverviewPage() {
             <div>
               <strong>想先看看效果？载入演示数据</strong>
               <span>
-                创建 1 个演示班级「{DEMO_CLASS_NAME}」和 {DEMO_ROSTER.length} 名假名学生（与 fixtures 的
-                ruixue-l16-single.xlsx 名单一致，附 8 阶段宠物；不预置分数，导入该表后黄金合计 +19，隐藏行 Hana / Lena 不计分）。
+                创建 1 个演示班级「{DEMO_CLASS_NAME}」和 {DEMO_ROSTER.length} 名假名学生（附 8 阶段宠物；不预置分数，可复制英文名后在「批量导入」粘贴「英文名 + 分数」体验批量加分）。
                 与「批量导入」页的演示入口是同一个班级，已存在时自动复用；所有写入都走正式命令与 IndexedDB 事务，数据只保存在本机浏览器。
               </span>
             </div>
@@ -503,7 +502,7 @@ export default function OverviewPage() {
                 <Link to="/score"> 加减分操作台 </Link>
                 给一位学生点一条规则，或到
                 <Link to="/import"> 批量导入 </Link>
-                粘贴英文名和分数（或上传单课反馈表），第一条批次记录会出现在这里。
+                粘贴英文名和分数，第一条批次记录会出现在这里。
               </p>
             </div>
           </div>

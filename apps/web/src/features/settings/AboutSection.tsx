@@ -23,7 +23,7 @@ export function AboutSection() {
               <PawPrint size={18} aria-hidden="true" />
               班级宠物（Class Pets）· 本地版 {APP_VERSION}
             </h3>
-            <p className="cp-set-hint">面向英语老师自用的班级积分宠物养成网站：自定义加减分规则、粘贴「英文名 + 分数」批量加分（另支持单课反馈表明细导入）、8 级成长曲线、8 阶段授权宠物素材、学期一键归档。</p>
+            <p className="cp-set-hint">面向英语老师自用的班级积分宠物养成网站：自定义加减分规则、粘贴「英文名 + 分数」批量加分、8 级成长曲线、8 阶段授权宠物素材、大屏展示、本机备份与学期一键归档。</p>
           </div>
           <span className="cp-badge cp-badge-primary">本地优先 · 无账号 · 无外网依赖</span>
         </div>
@@ -120,14 +120,14 @@ export function AboutSection() {
             <BookOpen size={14} aria-hidden="true" /> 数据只保存在本机浏览器；换设备或清理浏览器前，请在「数据与备份」中导出完整 JSON。
           </li>
           <li>云同步（Cloudflare Worker + 坚果云 WebDAV）为后续能力：本地版不做浏览器直连 WebDAV，也不在本机保存同步凭据。</li>
-          <li>反馈表导入口径、默认规则映射与验收标准见工程实施清单与 docs/ 目录；宠物素材说明见 docs/pets-sources.md。</li>
+          <li>功能说明与数据格式见 docs/ 目录；宠物素材说明见 docs/pets-sources.md。</li>
         </ul>
       </section>
 
       <div className="cp-set-info">
         <Info size={16} aria-hidden="true" />
         <span>
-          版本说明：{APP_VERSION} 为本地版首个可用版本，已包含规则库、成长曲线、导入计分参数、大屏 PIN / 轮询、显示名、JSON 导入导出、XLSX 导出、本机备份与恢复、清除本机数据、学期归档与开启新学期，以及 PWA 安装、离线壳与版本更新提示。云同步（Cloudflare Worker + 坚果云 WebDAV）将在后续版本接入。
+          版本说明：{APP_VERSION} 为本地版首个可用版本，已包含规则库、成长曲线、粘贴批量加分、大屏 PIN / 轮询、显示名、JSON 导入导出、XLSX 导出、本机备份与恢复、清除本机数据、学期归档与开启新学期，以及 PWA 安装、离线壳与版本更新提示。云同步（Cloudflare Worker + 坚果云 WebDAV）将在后续版本接入。
         </span>
       </div>
     </div>

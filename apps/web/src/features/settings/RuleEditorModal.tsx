@@ -1,8 +1,8 @@
 /**
  * 新建 / 编辑规则弹窗。
- * 字段：名称、分类（三大预设 + 自定义）、生效范围、手动可用、方向、分值（1–100）、
- * 是否允许自动导入（仅 9 条固定自动规则可切换）、别名、排序值。
+ * 字段：名称、分类（三大预设 + 自定义）、生效范围、手动可用、方向、分值（1–100）、别名、排序值。
  * 保存调用 core 命令 rule.add / rule.update，错误同时 inline + toast 显示。
+ * 编辑既有规则时不提交 autoImport 补丁，完整保留 core 中已有值（旧数据兼容）。
  */
 import { useState, type FormEvent } from 'react';
 import {
@@ -16,7 +16,7 @@ import {
 import { useToast } from '../../components/ToastProvider';
 import { useAppStore } from '../../store/appStore';
 import { Modal } from './Modal';
-import { AUTO_TRIGGER_BY_RULE_ID, DEFAULT_CATEGORY_ORDER } from './ruleMeta';
+import { DEFAULT_CATEGORY_ORDER } from './ruleMeta';
 
 export interface RuleClassOption {
   id: string;
@@ -48,7 +48,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
   const dispatch = useAppStore((state) => state.dispatch);
   const { showToast } = useToast();
   const isEdit = rule !== null;
-  const isAutoRule = rule !== null && AUTO_TRIGGER_BY_RULE_ID[rule.id] !== undefined;
   const presetCategory =
     rule !== null && DEFAULT_CATEGORY_ORDER.includes(rule.category) ? rule.category : null;
 
@@ -63,14 +62,15 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
   const [manualEnabled, setManualEnabled] = useState(rule?.manual?.enabled ?? true);
   const [direction, setDirection] = useState<'add' | 'deduct'>(rule?.manual?.direction ?? 'add');
   const [pointsInput, setPointsInput] = useState(String(rule?.manual?.points ?? 1));
-  const [autoImport, setAutoImport] = useState(isAutoRule ? (rule?.autoImport ?? true) : false);
   const [aliasesInput, setAliasesInput] = useState((rule?.aliases ?? []).join('，'));
   const [sortOrderInput, setSortOrderInput] = useState(String(rule?.sortOrder ?? nextSortOrder));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const effectiveAutoImport = isAutoRule ? autoImport : false;
-  const showScoreFields = manualEnabled || effectiveAutoImport;
+  // 旧数据兼容：若既有规则在 core 中带 autoImport=true，则必须继续保留 manual 分值对象，
+  // 否则 rule.update 校验会失败；界面不再暴露 autoImport 控件，保存补丁也不带该字段。
+  const hasLegacyAutoImport = rule?.autoImport === true;
+  const showScoreFields = manualEnabled || hasLegacyAutoImport;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -112,7 +112,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
           category,
           scope,
           manual,
-          autoImport: effectiveAutoImport,
           aliases,
           sortOrder,
         };
@@ -154,7 +153,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
   }
 
   const hasUnknownScope = rule !== null && rule.scope !== 'all' && !classes.some((item) => item.id === rule.scope);
-  const triggerText = rule !== null ? AUTO_TRIGGER_BY_RULE_ID[rule.id] : undefined;
 
   return (
     <Modal
@@ -164,8 +162,8 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
       title={rule !== null ? `编辑规则「${rule.name}」` : '新建规则'}
       subtitle={
         isEdit
-          ? '修改只影响之后的加减分与导入；历史批次保留当时的分值快照。'
-          : '自定义规则用于手动加减分；自动导入只匹配 9 条固定 id 的默认规则。'
+          ? '修改只影响之后的加减分；历史批次保留当时的分值快照。'
+          : '自定义规则用于手动加减分，可在加减分操作台作为按钮出现。'
       }
       footer={
         <>
@@ -200,7 +198,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
           {rule !== null ? (
             <span className="cp-set-hint">
               固定 id：<code>{rule.id}</code>
-              {isAutoRule ? '（自动导入按此 id 匹配，改名不影响触发）' : ''}
             </span>
           ) : null}
         </div>
@@ -272,35 +269,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
             </span>
           </label>
 
-          {isAutoRule ? (
-            <label className="cp-set-check">
-              <input
-                type="checkbox"
-                checked={autoImport}
-                onChange={(event) => setAutoImport(event.target.checked)}
-              />
-              <span>
-                <strong>允许自动导入触发</strong>
-                <span className="cp-set-hint">关闭后，导入向导不会触发该规则（会提示并允许重新启用）。</span>
-              </span>
-            </label>
-          ) : (
-            <label className="cp-set-check is-disabled">
-              <input type="checkbox" checked={false} disabled readOnly />
-              <span>
-                <strong>自动导入触发</strong>
-                <span className="cp-set-hint">自动导入只匹配 9 条固定 id 的默认规则；自定义规则不会被导入触发。</span>
-              </span>
-            </label>
-          )}
-
-          {isAutoRule && triggerText !== undefined ? (
-            <div className="cp-set-info cp-set-info-soft">
-              <strong>自动触发口径（只读）：</strong>
-              {triggerText}。分值可在下方修改，自动导入会使用修改后的分值。
-            </div>
-          ) : null}
-
           {showScoreFields ? (
             <div className="cp-set-form-grid">
               <div className="cp-set-field">
@@ -314,8 +282,8 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
                   <option value="add">加分（+）</option>
                   <option value="deduct">扣分（−）</option>
                 </select>
-                {!manualEnabled && effectiveAutoImport ? (
-                  <span className="cp-set-hint">不提供手动分值；此处方向/分值仅用于自动导入。</span>
+                {!manualEnabled && hasLegacyAutoImport ? (
+                  <span className="cp-set-hint">该规则当前不提供手动分值；勾选「允许手动加减分」后会按此方向与分值在加减分面板出现。</span>
                 ) : null}
               </div>
               <div className="cp-set-field">
@@ -336,7 +304,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
             </div>
           ) : (
             <div className="cp-set-hint">
-              该规则既不允许手动加减分，也不参与自动导入；保存后不会在任何计分入口生效。
+              该规则当前不提供手动加减分；勾选上方选项后可设置方向与分值，并在加减分操作台使用。
             </div>
           )}
         </fieldset>
