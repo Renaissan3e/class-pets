@@ -386,9 +386,7 @@ export function DataSection() {
               <FileJson size={18} aria-hidden="true" />
               完整快照 JSON（导出 / 导入）
             </h3>
-            <p className="cp-set-card-desc">
-              本机快照，可用于换设备迁移或手工备份。包含当前学期、班级、学生、规则库、批次、归档与全部设置。
-            </p>
+            <p className="cp-set-card-desc">用于换设备迁移或手工备份。</p>
           </div>
           <div className="cp-set-toolbar-actions">
             <button type="button" className="cp-btn cp-btn-primary cp-btn-sm" onClick={handleExportJson}>
@@ -443,7 +441,7 @@ export function DataSection() {
                 <strong>
                   <CheckCircle2 size={16} aria-hidden="true" /> 校验通过 · {importPreview.fileName}
                 </strong>
-                <span className="cp-field-hint">以下为即将导入的快照预览，请核对后确认。</span>
+                <span className="cp-field-hint">核对后确认。</span>
               </div>
               <span className="cp-badge cp-badge-success">
                 schema v{preview.schemaVersion} · revision {preview.revision}
@@ -538,7 +536,7 @@ export function DataSection() {
               <FileSpreadsheet size={18} aria-hidden="true" />
               导出 Excel（XLSX）
             </h3>
-            <p className="cp-set-card-desc">使用 SheetJS 在浏览器本地生成，不上传任何数据。旧学期成绩请在「学期归档」页导出。</p>
+            <p className="cp-set-card-desc">在浏览器本地生成；旧学期成绩请到「学期归档」导出。</p>
           </div>
         </div>
 
@@ -547,7 +545,7 @@ export function DataSection() {
             <div className="cp-set-export-info">
               <strong>评价明细 XLSX</strong>
               <span className="cp-set-export-desc">
-                当前学期全部批次按「学生 × 规则效果」扁平化：批次 / 类型 / 状态 / 时间 / 班级 / 学生 / 规则 / 来源列 / 原始值 / 分值 / 请求变化 / 实际变化；附「批次汇总」工作表（共 {snapshot.batches.length} 个批次）。
+                当前学期全部批次明细 + 批次汇总（共 {snapshot.batches.length} 个批次）。
               </span>
             </div>
             <button
@@ -569,7 +567,7 @@ export function DataSection() {
             <div className="cp-set-export-info">
               <strong>学期成绩 XLSX</strong>
               <span className="cp-set-export-desc">
-                按班分工作表：学生英文名 / 中文名 / 学号 / 成长值 / 等级 / 宠物 / 各规则累计分（本学期 active 批次 ruleTotals 汇总，已撤回与已被更正的批次不计）；附「学期概况」。
+                按班汇总学生成长值与各规则累计分（仅有效批次）；附「学期概况」。
               </span>
             </div>
             <button
@@ -599,8 +597,8 @@ export function DataSection() {
               本机备份（最近 {MAX_BACKUPS} 份）
             </h3>
             <p className="cp-set-card-desc">
-              开启新学期、导入 / 恢复 JSON、删除归档、清除本机数据前都会自动备份；超出 {MAX_BACKUPS} 份时自动移除最旧的一份。
-              {persistence === 'memory' ? ' 当前为仅内存模式：备份只在本次会话有效，刷新后会丢失。' : ''}
+              破坏性操作前自动备份，最多保留最近 {MAX_BACKUPS} 份。
+              {persistence === 'memory' ? ' 当前为仅内存模式，刷新后丢失。' : ''}
             </p>
           </div>
           <div className="cp-set-toolbar-actions">
@@ -634,7 +632,7 @@ export function DataSection() {
         {backups.length === 0 ? (
           <div className="cp-set-empty-note">
             <Info size={16} aria-hidden="true" />
-            <span>还没有本机备份。点击「立即备份」创建第一份（最多保留最近 {MAX_BACKUPS} 份），之后可在任意破坏性操作前一键回滚。</span>
+            <span>还没有本机备份，点击「立即备份」创建第一份。</span>
           </div>
         ) : (
           <div className="cp-table-wrap cp-set-backup-wrap">
@@ -699,9 +697,7 @@ export function DataSection() {
               <AlertTriangle size={17} aria-hidden="true" />
               危险操作：清除本机数据
             </h3>
-            <p className="cp-set-card-desc">
-              把当前学期、班级、学生、批次、规则库与设置重置为初始快照（term「当前学期」+ 15 条默认规则）。清除前会自动创建本机备份（before-clear）并保留备份列表，之后可在上方备份中恢复；本操作只影响当前浏览器，不影响其他设备。
-            </p>
+            <p className="cp-set-card-desc">重置当前学期全部数据与设置为初始快照；清除前自动备份。</p>
           </div>
           <button
             type="button"

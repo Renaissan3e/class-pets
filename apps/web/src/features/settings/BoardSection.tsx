@@ -267,7 +267,7 @@ export function BoardSection() {
               大屏轮询间隔
             </h3>
             <p className="cp-set-card-desc">
-              大屏可见时每隔该秒数检查一次更新（默认 {BOARD_POLL_DEFAULT} 秒，{BOARD_POLL_MIN}–{BOARD_POLL_MAX} 秒）；页面隐藏时暂停轮询。
+              大屏可见时每 {savedPoll} 秒自动刷新（{BOARD_POLL_MIN}–{BOARD_POLL_MAX} 秒）。
             </p>
           </div>
           {pollDirty && pollValid ? <span className="cp-badge cp-badge-warning">有未保存修改</span> : null}
@@ -314,7 +314,7 @@ export function BoardSection() {
               {pollErrorText}
             </span>
           ) : (
-            <span className="cp-field-hint">当前生效：每 {savedPoll} 秒；大屏顶部可手动刷新，不受间隔限制。</span>
+            <span className="cp-field-hint">当前生效：每 {savedPoll} 秒。</span>
           )}
         </div>
       </section>
@@ -327,7 +327,7 @@ export function BoardSection() {
               <Lock size={18} aria-hidden="true" />
               大屏 PIN（退出只读 / 教师入口）
             </h3>
-            <p className="cp-set-card-desc">4–6 位数字；仅用于防止学生在大屏上误触退出只读。</p>
+            <p className="cp-set-card-desc">4–6 位数字，用于防止学生误触退出只读。</p>
           </div>
         </div>
 
@@ -341,9 +341,7 @@ export function BoardSection() {
             <span className="cp-badge cp-badge-warning">未设置</span>
           )}
           <span className="cp-set-pin-status-text">
-            {hasPin
-              ? '大屏退出只读或进入教师入口时需要输入 PIN；哈希与随机盐随快照保存，不保存明文。'
-              : '尚未设置 PIN：大屏当前无需 PIN 即可退出只读。建议设置一个 4–6 位数字 PIN。'}
+            {hasPin ? '退出只读时需要输入 PIN。' : '未设置 PIN：大屏可直接退出只读，建议设置。'}
           </span>
         </div>
 
@@ -384,7 +382,7 @@ export function BoardSection() {
                 <Info size={15} aria-hidden="true" />
                 <span>
                   <strong>忘记 PIN？</strong>
-                  本工具为纯本地工具，没有账号或任何在线验证：确认您是本机教师后可直接重设大屏 PIN。
+                  确认您是本机教师后可直接重设（无需原 PIN）。
                 </span>
               </div>
             ) : null}
@@ -466,7 +464,7 @@ export function BoardSection() {
                 />
                 <span className="cp-check-text">
                   <strong>我确认在本机直接重设大屏 PIN</strong>
-                  <span className="cp-field-hint">重设后旧 PIN 立即失效，新 PIN 哈希会随快照保存。</span>
+                  <span className="cp-field-hint">重设后旧 PIN 立即失效。</span>
                 </span>
               </label>
             ) : null}
@@ -573,7 +571,7 @@ export function BoardSection() {
               显示名模式
             </h3>
             <p className="cp-set-card-desc">
-              影响总览、加减分、大屏、历史等页面的学生显示名；缺中文名时始终回退英文名。当前生效：
+              对全站生效，缺中文名时回退英文名。当前：
               {DISPLAY_MODE_OPTIONS.find((item) => item.value === savedDisplay)?.label ?? savedDisplay}。
             </p>
           </div>

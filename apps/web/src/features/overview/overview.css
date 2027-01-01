@@ -1,10 +1,10 @@
-/* 总览页样式（features/overview，E.1）：白底简报卡 + 平面统计 + 班级卡 + 最近批次 + 次要快捷入口。
+/* 总览页样式（features/overview，E.1）：白底简报卡 + 平面统计 + 班级卡 + 最近批次。
    仅使用 tokens.css 变量与 #fff；无渐变、无 hover 上浮、无紫调投影、无胶囊按钮。 */
 
 .cp-ov-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -35,7 +35,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
   gap: 20px;
-  padding: 24px;
+  padding: 20px 22px;
   align-items: start;
 }
 
@@ -50,16 +50,9 @@
   color: var(--cp-text);
 }
 
-.cp-ov-onboarding-lead {
-  margin-top: 4px;
-  font-size: 13.5px;
-  line-height: var(--cp-lh-normal);
-  color: var(--cp-text-secondary);
-}
-
 .cp-ov-steps {
   list-style: none;
-  margin: 14px 0 0;
+  margin: 12px 0 0;
   padding: 0;
 }
 
@@ -111,7 +104,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  padding: 16px;
+  padding: 14px 16px;
   background: var(--cp-surface-muted);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
@@ -130,24 +123,13 @@
   color: var(--cp-text-secondary);
 }
 
-.cp-ov-demo .cp-helper {
-  margin: 0;
-  font-size: var(--cp-text-xs);
-}
-
 .cp-ov-demo-btn {
   margin-top: 2px;
 }
 
-.cp-ov-footnote {
-  margin-top: -8px;
-  font-size: var(--cp-text-xs);
-  color: var(--cp-text-muted);
-}
-
 /* ---- 有数据：当前班简报卡 ---- */
 .cp-card.cp-ov-brief {
-  padding: 20px 24px;
+  padding: 18px 22px;
 }
 
 .cp-ov-brief-top {
@@ -234,7 +216,7 @@
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 12px 14px;
   background: var(--cp-surface);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
@@ -286,9 +268,9 @@
 .cp-ov-class-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
-  padding: 16px 18px;
+  padding: 14px 16px;
   background: #fff;
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
@@ -404,7 +386,7 @@
   align-items: center;
   column-gap: 12px;
   row-gap: 4px;
-  padding: 10px 16px;
+  padding: 9px 14px;
   border-top: 1px solid var(--cp-border);
   transition: background-color var(--cp-transition-fast);
 }
@@ -492,7 +474,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 16px 20px;
+  padding: 14px 16px;
 }
 
 .cp-ov-recent-empty-icon {
@@ -525,63 +507,6 @@
   font-weight: var(--cp-font-semibold);
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-/* ---- 快捷入口（次要） ---- */
-.cp-ov-quick-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 10px;
-}
-
-.cp-quick.cp-ov-quick {
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  column-gap: 10px;
-  align-items: center;
-  padding: 10px 12px;
-  background: #fff;
-  border: 1px solid var(--cp-border);
-  border-radius: 12px;
-  color: var(--cp-text);
-  text-decoration: none;
-  transition: border-color var(--cp-transition-fast), background-color var(--cp-transition-fast);
-}
-
-.cp-quick.cp-ov-quick:hover {
-  border-color: var(--cp-border-strong);
-  background: #fff;
-  text-decoration: none;
-}
-
-.cp-ov-quick .cp-quick-icon {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--cp-radius-sm);
-  background: var(--cp-surface-muted);
-  color: var(--cp-primary-ink);
-}
-
-.cp-ov-quick-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.cp-ov-quick-text strong {
-  font-size: var(--cp-text-md);
-  font-weight: var(--cp-font-semibold);
-  line-height: 1.35;
-  color: var(--cp-text);
-}
-
-.cp-ov-quick-text span {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--cp-text-secondary);
 }
 
 /* ---- 响应式 ---- */
@@ -635,12 +560,6 @@
   }
 }
 
-@media (max-width: 640px) {
-  .cp-ov-quick-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 560px) {
   .cp-ov-steps li {
     grid-template-columns: 26px minmax(0, 1fr);
@@ -650,10 +569,6 @@
   .cp-ov-steps li > .cp-btn {
     grid-column: 2;
     justify-self: start;
-  }
-
-  .cp-ov-footnote {
-    margin-top: -4px;
   }
 }
 
@@ -685,8 +600,4 @@
   }
 }
 
-@media (max-width: 379px) {
-  .cp-ov-quick-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+

@@ -163,7 +163,7 @@ export function ClassFormDialog({ open, mode, classRoom = null, onClose, onCreat
             data-autofocus
             disabled={busy}
           />
-          <span className="cp-field-hint">建议使用便于识别的班级名，例如「E4 好学WX5」。</span>
+
         </label>
       </form>
     </Dialog>
@@ -448,7 +448,7 @@ export function AddStudentDialog({
       <Dialog
         open={dialogOpen}
         title={`添加学生 · ${classRoom?.name ?? ''}`}
-        description="英文名必填且班内唯一（忽略大小写与空白）；中文名、学号选填。"
+        description="英文名必填且班内唯一；中文名、学号选填。"
         onClose={onClose}
         size="lg"
         busy={busy}
@@ -1073,7 +1073,7 @@ export function MoveStudentDialog({ open, student, classes, onClose }: MoveStude
                 </option>
               ))}
             </select>
-            <span className="cp-field-hint">移动后学生按原顺序追加到目标班名单末尾，可再拖动调整顺序。</span>
+            <span className="cp-field-hint">移动后按原顺序追加到目标班末尾。</span>
           </label>
         </form>
       )}

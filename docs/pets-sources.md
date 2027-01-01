@@ -1,5 +1,7 @@
 # 宠物素材抓取与核对记录（pets-sources）
 
+> 注：全部宠物阶段图已于 2027-01 统一归一化（主体最长边占比 82%→88%，统一 512 透明画布），旧统计/字节数不再准确，详见 `scripts/normalize_pets.py`。
+
 - 负责人：宠物素材负责人 C
 - 抓取日期：2026-12-30（参考站资源 `Last-Modified` 为 2026-03-20）
 - 参考站：酷课堂™ 班级宠物园 — <https://kuketang.cn/pet-garden/pet-show.html>

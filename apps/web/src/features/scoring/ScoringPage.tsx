@@ -361,8 +361,8 @@ export default function ScoringPage() {
   const allClassSelected = students.length > 0 && selectedCount === students.length;
   const confirmDescription = pendingRule
     ? allClassSelected
-      ? `面向全班 ${students.length} 名学生，每人 ${signedText(pendingRule.points)} 分（共 ${signedText(pendingRule.points * students.length)} 分）。提交后会生成一个可整体撤销的批次，请核对名单与分值变化。`
-      : `将给已选 ${selectedCount} 名学生每人 ${signedText(pendingRule.points)} 分（共 ${signedText(pendingRule.points * selectedCount)} 分），请确认名单与分值变化。`
+      ? `面向全班 ${students.length} 名学生，每人 ${signedText(pendingRule.points)} 分（共 ${signedText(pendingRule.points * students.length)} 分）。请核对名单与分值变化。`
+      : `将给已选 ${selectedCount} 名学生每人 ${signedText(pendingRule.points)} 分（共 ${signedText(pendingRule.points * selectedCount)} 分），请确认。`
     : undefined;
 
   return (
@@ -370,7 +370,7 @@ export default function ScoringPage() {
       <header className="cp-page-header">
         <div>
           <h2>加减分</h2>
-          <p>加减分操作台：选学生 → 点规则；1 人立即生效可撤销，多人先预览确认。</p>
+          <p>选学生 → 点规则；1 人立即生效可撤销，多人先确认。</p>
         </div>
         <div className="cp-page-header-actions cp-score-head-actions">
           <Link to="/board" className="cp-btn cp-btn-secondary cp-btn-sm">
@@ -386,7 +386,7 @@ export default function ScoringPage() {
             <Users size={30} aria-hidden="true" />
           </div>
           <h3>还没有班级，无法开始加减分</h3>
-          <p>请先到「班级与学生」创建一个班级并添加学生；也可以在「总览」页一键载入演示数据再回来体验。</p>
+          <p>先到「班级与学生」创建班级并添加学生。</p>
           <div className="cp-empty-actions">
             <Link to="/classes" className="cp-btn cp-btn-primary">
               <Users size={16} aria-hidden="true" />
@@ -498,7 +498,7 @@ export default function ScoringPage() {
                   <Users size={28} aria-hidden="true" />
                 </div>
                 <h3>「{currentClass?.name ?? '当前班级'}」还没有在读学生</h3>
-                <p>请先到「班级与学生」添加或恢复学生，再回来加减分。</p>
+                <p>先到「班级与学生」添加或恢复学生。</p>
                 <div className="cp-empty-actions">
                   <Link to="/classes" className="cp-btn cp-btn-primary">
                     <Users size={16} aria-hidden="true" />
@@ -512,7 +512,6 @@ export default function ScoringPage() {
                   <Search size={26} aria-hidden="true" />
                 </div>
                 <h3>没有找到匹配「{query.trim()}」的学生</h3>
-                <p>可以按英文名、中文名、学号或宠物名搜索。</p>
                 <div className="cp-empty-actions">
                   <button type="button" className="cp-btn cp-btn-secondary" onClick={() => setQuery('')}>
                     清空搜索
@@ -629,9 +628,7 @@ export default function ScoringPage() {
             {ruleGroups.length === 0 ? (
               <div className="cp-score-rules-empty">
                 <Info size={22} aria-hidden="true" />
-                <p>
-                  当前班级没有可用的手动规则。可能是规则被停用、关闭了「允许手动加减分」，或只适用于其它班级；可到设置页的规则库中开启或新增。
-                </p>
+                <p>没有可用规则：可能被停用、关闭了「允许手动加减分」，或只适用于其它班级。</p>
                 <Link to="/settings" className="cp-btn cp-btn-secondary cp-btn-sm">
                   <Settings2 size={15} aria-hidden="true" />
                   去设置规则库
@@ -686,7 +683,7 @@ export default function ScoringPage() {
                   </button>
                   <p className="cp-score-rules-hint">
                     <Info size={13} aria-hidden="true" />
-                    <span>仅显示已启用且可手动加减分的规则；所有加减分都可在历史中整批撤回。</span>
+                    <span>仅显示已启用且可手动加减分的规则；可在评价历史整批撤回。</span>
                   </p>
                 </div>
               </>

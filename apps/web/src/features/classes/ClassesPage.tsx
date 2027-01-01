@@ -406,7 +406,7 @@ export default function ClassesPage() {
       <header className="cp-page-header">
         <div>
           <h2>班级与学生</h2>
-          <p>管理名单、宠物与顺序；删除后可在「已删除学生」恢复。</p>
+          <p>管理名单、宠物与顺序；删除后可恢复。</p>
         </div>
         <div className="cp-classes-head-actions">
           <button
@@ -426,7 +426,7 @@ export default function ClassesPage() {
             <FolderPlus size={22} aria-hidden="true" />
           </div>
           <h3>还没有班级，先创建一个吧</h3>
-          <p>创建班级后就可以添加学生、选择宠物并开始加减分；也可以在「总览」页一键载入演示数据先体验完整流程。</p>
+          <p>创建班级后添加学生、选择宠物并开始加减分。</p>
           <div className="cp-empty-actions">
             <button
               type="button"
@@ -503,7 +503,7 @@ export default function ClassesPage() {
                 );
               })}
             </ul>
-            <p className="cp-classes-sidebar-hint">拖到其它班级可跨班移动，成长值随学生保留。</p>
+            <p className="cp-classes-sidebar-hint">拖到其它班级可跨班移动，成长值保留。</p>
           </aside>
 
           {/* 右侧：当前班级学生 */}
@@ -606,9 +606,7 @@ export default function ClassesPage() {
                 </div>
                 <h3>{deletedStudents.length > 0 ? '当前没有在读学生' : '这个班还没有学生'}</h3>
                 <p>
-                  {deletedStudents.length > 0
-                    ? '可以在下方「已删除学生」中恢复，或直接添加新学生。'
-                    : '单个添加学生，或从 Excel / 聊天记录粘贴名单批量添加；宠物可随机分配，也可以手动指定。'}
+                  {deletedStudents.length > 0 ? '可在下方「已删除学生」恢复，或直接添加。' : '单个添加，或批量粘贴名单。'}
                 </p>
                 <div className="cp-empty-actions">
                   <button
@@ -635,7 +633,6 @@ export default function ClassesPage() {
                   <Search size={22} aria-hidden="true" />
                 </div>
                 <h3>没有找到匹配「{query.trim()}」的学生</h3>
-                <p>可以按英文名、中文名、学号或宠物名搜索。</p>
                 <div className="cp-empty-actions">
                   <button type="button" className="cp-btn cp-btn-secondary" onClick={() => setQuery('')}>
                     清空搜索
@@ -822,7 +819,7 @@ export default function ClassesPage() {
                 {showDeleted ? (
                   <div id="cp-deleted-list">
                     <p className="cp-deleted-hint">
-                      已删除学生不参与计分与大屏；恢复后会追加到名单末尾，原成长值与宠物保留。若本班已有同名学生，需先改名或处理重名。
+                      恢复后追加到名单末尾，原成长值与宠物保留；重名时需先改名。
                     </p>
                     <ul className="cp-deleted-list">
                       {deletedStudents.map((student) => {

@@ -176,8 +176,7 @@ export function GrowthSection() {
               成长曲线（8 级）
             </h3>
             <p className="cp-set-card-desc">
-              成长值所在区间决定等级，实时重算，不落库。当前生效：
-              <code className="cp-set-code">[{saved.join(', ')}]</code>
+              当前生效：<code className="cp-set-code">[{saved.join(', ')}]</code>
             </p>
           </div>
           {dirty ? <span className="cp-badge cp-badge-warning">有未保存修改</span> : null}
@@ -289,23 +288,7 @@ export function GrowthSection() {
         </div>
       </section>
 
-      <section className="cp-card cp-set-card" aria-label="成长曲线说明">
-        <h3 className="cp-set-subtitle">口径说明</h3>
-        <ul className="cp-set-explain-list">
-          <li>
-            <strong>净成长值</strong>：加分 − 扣分，整数，最低 0；扣分可降级（例如 Lv.4 扣到 Lv.3 甚至 Lv.1）。
-          </li>
-          <li>
-            <strong>满级 46 默认约对应一学期</strong>：默认曲线 [0, 3, 8, 14, 21, 29, 37, 46] 按每周 +2～3 分、约 15–16 次课的节奏设计。
-          </li>
-          <li>
-            <strong>修改即时生效</strong>：等级由成长值实时计算，修改阈值不会改写学生成长值或历史批次；保存后大屏、总览、图鉴的等级立即按新曲线显示。
-          </li>
-          <li>
-            <strong>校验规则</strong>：长度 8、首项固定 0、严格递增的非负整数；任一字段非法则整条曲线不会保存。
-          </li>
-          <li>若部分学生长期停留在 Lv.1，可适当调低前几级阈值（例如 Lv.2 改为 2）。</li>
-        </ul>
+      <section className="cp-card cp-set-card" aria-label="成长数据统计">
         <div className="cp-set-stat-row">
           <div className="cp-set-stat">
             <span>在读学生</span>

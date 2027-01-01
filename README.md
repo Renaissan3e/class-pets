@@ -24,17 +24,17 @@
 - 班级与学生：建班/改名/删除（有学生的班级归档并软删学生）、单个添加与批量粘贴、英文名班内唯一、排序/跨班移动、软删/恢复、宠物选择与批量随机分配。
 - 加减分：默认 15 条规则库 + 自定义规则、自定义分值（−50..+50）、手动批次、Toast 撤销（10 秒）、扣分 0 下限截断与降级提示。
 - **批量导入（`#/import`，唯一导入入口）**：在 Excel 用函数算好每次课后每个孩子的得分，复制「英文名 + 分数」两列粘贴进来 → 实时预览（匹配 / 名单外 / 无效 / 重复 / 0 分跳过 / 0 下限截断 / 等级变化）→ 填写课次与日期 → 确认生成**一个可整批撤回的「批量加分」批次**。英文名忽略大小写/全半角/空格，兼容中文名与「英文名 中文名」组合；重复学生全部拒绝并提示行号；名单外/无效行不阻断其余有效行。桌面为「左侧英文名参考清单 + 右侧粘贴/预览」两栏（窄屏单列），`import.css` 已由面板引入（详见 6.3）。
-- 成长与宠物：净成长值（≥0 整数，可降级）；默认 8 级阈值 `[0, 3, 8, 14, 21, 29, 37, 46]`；47 只授权宠物 × 8 阶段（Lv.1–Lv.8 每级一张图）；缺图/加载失败降级为 emoji 占位。
+- 成长与宠物：净成长值（≥0 整数，可降级）；默认 8 级阈值 `[0, 3, 8, 14, 21, 29, 37, 46]`；47 只宠物 × 8 阶段（Lv.1–Lv.8 每级一张图）；缺图/加载失败降级为 emoji 占位。
 - 评价历史（`#/history`）：两行筛选（班级 / 类型 / 状态 / 搜索 / 日期区间）、批次明细（规则胶囊 + 来源行 + 完整效果明细）、来源信息、整批撤回（共享 Dialog，含守卫）、导出 XLSX；批量加分批次带「批量加分」徽标，支持按学生、课次/备注、批次标题搜索；旧版本产生的导入 / 更正批次仍可查看与撤回（不再新增）。无批次时显示空态引导，筛选无结果时显示筛选空态。
 - 课堂大屏（`#/board`）：只读卡片墙（全屏覆盖布局）、8 段成长阶梯（`GrowthLadder`）、按人数密度分档（1–4 / 5–6 / 7–12 / 13–18 / 19–24 / 25–32 / 33–40 / 41–50，超过 50 人纵向滚动）、自动刷新轮询（15–300 秒，默认 45 秒）、PIN / 退出确认（共享 Dialog）、PIN 退出只读。
 - 学期归档（`#/archives`）：白底「当前学期」简报卡 + 一键开启新学期（共享 Dialog 两步向导：成长值清零、旧学期完整归档），归档摘要 / 展开明细 / 导出 JSON / 导出 XLSX / 删除（先备份可取消）。
-- 设置（`#/settings`，共 5 个分区）：加减分规则（紧凑规则列表、编辑 / 停用 / 折叠区启用 / 恢复默认 15 条）、成长曲线（校验 + 保存 + 恢复默认 + 每级增量展示）、大屏与显示（PIN 设置/修改/重设、轮询间隔 15–300 秒、显示名模式对全站生效）、数据与备份（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据确认）、关于（版本、schema 版本、素材许可说明）。
+- 设置（`#/settings`，共 4 个分区）：加减分规则（紧凑规则列表、编辑 / 停用 / 折叠区启用 / 恢复默认 15 条）、成长曲线（校验 + 保存 + 恢复默认 + 每级增量展示）、大屏与显示（PIN 设置/修改/重设、轮询间隔 15–300 秒、显示名模式对全站生效）、数据与备份（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据确认）。
 - PWA：可安装到桌面/主屏、离线壳（12 条预缓存）、发现新版本时手动刷新提示（不会自动重载）。
 
 **不包含（纯本地工具）**
 
 - 无账号、无服务器、无云同步：数据只保存在当前浏览器，换设备请用「导出完整 JSON / 导入 JSON」迁移。
-- 部署流水线（GitHub Actions → GitHub Pages）与 RTL / Playwright E2E 全套待补（见第 9 节）；构建产物为纯静态站点，无后端服务。
+- 部署：已接入 GitHub Actions 自动部署到 GitHub Pages（`.github/workflows/deploy.yml`，线上地址 <https://renaissan3e.github.io/class-pets/>，详见下文「部署到 GitHub Pages」）；RTL / Playwright E2E 全套仍待补（见第 9 节）；构建产物为纯静态站点，无后端服务。
 
 ---
 
@@ -63,6 +63,24 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 - 指定预览地址/端口：`npm run preview -- --host 127.0.0.1 --port 4173`（或直接 `npx vite preview --host 127.0.0.1 --port 4173`，在 `apps/web` 下执行）。
 - 首次 `npm run dev` 后打开 `http://127.0.0.1:5173/` 即可；空数据时到总览页点「载入演示数据」。
 - 生产构建产物在 `apps/web/dist/`，资源全部使用相对路径（`base: './'`）+ HashRouter，可直接部署到 GitHub Pages 任意子路径（如 `https://<user>.github.io/<repo>/`）。
+
+---
+
+## 部署到 GitHub Pages
+
+- **线上地址**：<https://renaissan3e.github.io/class-pets/>（仓库 <https://github.com/Renaissan3e/class-pets>，公开；静态站点挂在 `/class-pets/` 子路径）。
+- **自动部署**：`.github/workflows/deploy.yml` 在推送到 `main` 或手动触发（Actions → Deploy to GitHub Pages → Run workflow，或 `gh workflow run deploy.yml`）时运行：
+  1. `actions/checkout@v4` → `actions/setup-node@v4`（Node 24，`cache: npm`）→ `npm ci`；
+  2. `npm run typecheck` → `npm run test`（148 + 34 = 182 用例）→ `npm run build`（产物 `apps/web/dist/`）；
+  3. 写入 `apps/web/dist/.nojekyll`，并校验 `index.html` / `manifest.webmanifest` / `sw.js` 存在、`index.html` 无根绝对路径资源、manifest 的 `start_url` / `scope` 保持 `./`；
+  4. `actions/configure-pages@v5` → `actions/upload-pages-artifact@v3`（`apps/web/dist`）→ `actions/deploy-pages@v4`（`github-pages` 环境）。
+  工作流权限为 `contents: read`、`pages: write`、`id-token: write`；`concurrency.group: pages`（`cancel-in-progress: false`，不打断进行中的发布）。
+- **首次启用（只需一次）**：创建公开仓库并推送 `main` 后，在仓库 Settings → Pages → Build and deployment → Source 选择 **GitHub Actions**（对应 API：`gh api -X POST repos/Renaissan3e/class-pets/pages -f build_type=workflow`；若 workflow 的 `configure-pages` 报 Pages 未启用，启用后重跑/手动触发一次即可）。
+- **子路径原理**：Vite `base: './'` + HashRouter，manifest 的 `start_url` / `scope` 为 `./`（部署在 `/class-pets/` 时解析为 `/class-pets/`），Service Worker 注册在 `/class-pets/sw.js`、scope 为 `/class-pets/`；`assets/`、`pets/`、`pwa/` 全部相对路径，无需服务端重写规则。把 `apps/web/dist/` 挂到本地静态服务器的 `/class-pets/` 下即可复现子路径行为。
+- **本地生产预览**：`npm run build && npm run preview`（根路径 `http://127.0.0.1:4173/`；PWA 在 `localhost` 可用）。
+- **更新与 PWA 缓存**：重新推送 `main` 即自动重新构建部署。Service Worker 采用 `registerType: 'prompt'`：已打开的旧标签页仍由旧缓存提供，新版本进入 `waiting` 后页面出现「发现新版本」提示，点击后才 `SKIP_WAITING` 并刷新（不自动重载）；受 GitHub Pages CDN 缓存影响，新 `sw.js` 可能需要几分钟到约 10 分钟才被检测到。首次访问需在线以安装 Service Worker；预缓存 12 条（约 1.41 MB），宠物图按需运行时缓存。
+- **线上验证记录**：使用无头 Edge（全新 profile）对线上子路径做过验收——首页与 9 条 Hash 路由真实渲染、页面与资源全部来自 `/class-pets/`、manifest（`theme_color` / `background_color`）与 `/class-pets/sw.js`（scope `/class-pets/`）生效、宠物图 376/376 加载成功、xlsx 导出按需加载成功、刷新与离线应用壳可用、0 控制台错误 / 0 个 404 或 5xx / 0 个外链请求。
+- **隐私与素材**：站点是纯静态前端，无后端与账号；班级数据只保存在访问者自己的浏览器 IndexedDB，不会上传。仓库与站点公开：不要提交真实学生数据；`fixtures/` 均为脱敏数据。
 
 ---
 
@@ -193,7 +211,7 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 
 ### 6.7 设置
 
-设置页分区（`#/settings`，共 5 个）：**加减分规则**（规则库增删改、排序、停用、恢复默认 15 条）、**成长曲线**（校验 + 恢复默认 + 每级增量展示）、**大屏与显示**（PIN 设置/修改/重置、轮询间隔 15–300 秒、显示名模式：英文名 / 中文名 / 中文名（英文名），对全站生效）、**数据与备份**（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据）、**关于**（版本、schema 版本、素材许可说明）。
+设置页分区（`#/settings`，共 4 个）：**加减分规则**（规则库增删改、排序、停用、恢复默认 15 条）、**成长曲线**（校验 + 恢复默认 + 每级增量展示）、**大屏与显示**（PIN 设置/修改/重置、轮询间隔 15–300 秒、显示名模式：英文名 / 中文名 / 中文名（英文名），对全站生效）、**数据与备份**（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据）。
 
 ### 6.8 界面与设计系统（视觉重设计）
 
@@ -217,7 +235,7 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
   - `name`: 班级宠物 · 成长乐园；`short_name`: 班级宠物；`display`: standalone；`theme_color`: `#5B3FD6`；`background_color`: `#F7F4EF`；`lang`: zh-CN；
   - `start_url` / `scope`: `./`（相对 manifest 自身 URL 解析），配合 `base: './'`：部署在根路径时解析为 `/`，部署在 GitHub Pages 子路径时解析为 `/<repo>/`；
   - 图标：`apps/web/public/pwa/` 下的 `icon-192.png`、`icon-512.png`（`purpose: any`）、`icon-maskable-192.png`、`icon-maskable-512.png`（`purpose: maskable`），另有 `apple-touch-icon.png`（180）。全部为本地 Pillow 离线绘制的原创图标（紫底 + 奶油蛋 + 紫色爪印 + 粉色爱心），无外部图片/字体；说明见 `apps/web/public/pwa/README.md`。
-- **离线壳（预缓存，共 12 条 ≈ 1.43 MB / 1430.50 KiB）**：`index.html`、打包后的 JS/CSS（含按需加载的 xlsx 导出 chunk 与 workbox-window）、应用图标、`manifest.webmanifest` 与 `pets/pets.json`（宠物清单，便于离线时显示名称/emoji）。**不预缓存** 376 张宠物图片（47 只 × 8 阶段）：这些图片走运行时 `CacheFirst`（`class-pets-pet-images-v1`，最多 160 条 / 30 天），未访问过的图片在离线时自动降级为 emoji 占位；不配置任何后端 / API 缓存规则（本工具无后端请求）。
+- **离线壳（预缓存，共 12 条 ≈ 1.41 MB / 1409.90 KiB）**：`index.html`、打包后的 JS/CSS（含按需加载的 xlsx 导出 chunk 与 workbox-window）、应用图标、`manifest.webmanifest` 与 `pets/pets.json`（宠物清单，便于离线时显示名称/emoji）。**不预缓存** 376 张宠物图片（47 只 × 8 阶段）：这些图片走运行时 `CacheFirst`（`class-pets-pet-images-v1`，最多 160 条 / 30 天），未访问过的图片在离线时自动降级为 emoji 占位；不配置任何后端 / API 缓存规则（本工具无后端请求）。
 - **更新提示**：新版本部署后，旧标签页里新 SW 进入 `waiting`，页面底部出现「发现新版本 · 点击刷新」提示条（不自动 reload，避免加分/导入中途丢状态）。点击后向 waiting SW 发送 `SKIP_WAITING`，新 SW 接管后页面刷新；点「稍后更新」仅隐藏提示，下次打开会再次提示。首次安装完成、注册失败或环境不支持时均静默，不影响本地功能。
 - **安装**：Chrome/Edge 地址栏「安装应用」或浏览器菜单「安装班级宠物」；iOS Safari 分享 → 添加到主屏幕。PWA 安装与 Service Worker 需要 HTTPS 或 `localhost` / `127.0.0.1`（本地 `vite preview` 满足）。
 - **部署到子路径**：把 `apps/web/dist/` 整体发布到任意 HTTPS 静态目录即可（无需重写规则，HashRouter + 相对资源）。首次访问需在线以安装 SW，之后可断网打开；发布新版本后，旧客户端首次打开仍由旧缓存启动并显示更新提示。
@@ -232,6 +250,7 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 
 ```
 class-pets/
+├─ .github/workflows/deploy.yml  GitHub Actions：push main / 手动触发 → 安装、类型检查、单测、构建 → 部署 GitHub Pages
 ├─ package.json / package-lock.json / tsconfig.base.json / README.md
 ├─ packages/
 │  └─ core/                      @class-pets/core：纯 TS 领域核心（无 DOM/IO）
@@ -250,7 +269,7 @@ class-pets/
 │  └─ web/                       @class-pets/web：Vite + React 前端
 │     ├─ index.html / vite.config.ts（含 VitePWA 配置）/ vitest.config.ts / tsconfig.json
 │     ├─ public/
-│     │  ├─ pets/                授权宠物素材包：pets.json + 47 只 × 8 阶段图 + LICENSE.md（只读，不预缓存）
+│     │  ├─ pets/                宠物素材包：pets.json + 47 只 × 8 阶段图（只读，不预缓存）
 │     │  └─ pwa/                 PWA 图标（192/512 + maskable + apple-touch-icon）与说明
 │     ├─ src/
 │     │  ├─ main.tsx / vite-env.d.ts
@@ -265,11 +284,11 @@ class-pets/
 │     │  ├─ styles/              tokens.css（设计令牌 v2）+ global.css（reset/base、外壳、抽屉、动效降级）+ components.css（共享原语）
 │     │  └─ tests/               store / 演示班（demo-class.test.ts）/ 粘贴导入（paste-import.test.ts）单测（Vitest + fake-indexeddb；3 文件 34 用例）
 ├─ fixtures/                     脱敏反馈表 fixture（9 个 .xlsx）与基准 JSON（fixtures/golden/，仅 core 回归测试与历史验收数据，页面不再使用）；说明见 fixtures/README.md
-├─ scripts/                      fixture 脱敏、基准数据生成与自检脚本（Python，仅开发期使用）
-└─ docs/                         教师手册（user-guide.md）、视觉审计与实施规格（ui-redesign-plan.md）、素材来源（pets-sources.md）与真实工作簿解析 Spike（spikes/real-workbooks.md）
+├─ scripts/                      fixture 脱敏、基准数据生成与自检脚本，以及宠物阶段图归一化脚本（normalize_pets.py；Python，仅开发期使用）
+└─ docs/                         教师手册（user-guide.md）、视觉审计与实施规格（ui-redesign-plan.md）与真实工作簿解析 Spike（spikes/real-workbooks.md）
 ```
 
-> 规划中但尚未创建：`.github/workflows/`（部署 CI）、`e2e/`（Playwright）。
+> 部署 CI 已落在 `.github/workflows/deploy.yml`（见「部署到 GitHub Pages」）；规划中但尚未创建：`e2e/`（Playwright）。
 
 ---
 
@@ -289,11 +308,11 @@ npm run typecheck   # 严格 TS 检查（core + web）
 
 ---
 
-## 10. 数据脱敏、fixtures 与授权素材
+## 10. 数据脱敏与 fixtures
 
 - **真实学生数据绝不入库**：真实工作簿与学生真实姓名/成绩只在本机被只读分析，仓库内 `fixtures/` 全部为脱敏副本——学生姓名替换为固定假名池，真实→假名映射表只写入系统临时目录（`%TEMP%/class-pets-fixture-mapping/`，禁止提交）。
 - **fixtures 内容**：`fixtures/` 内的脱敏反馈表 `.xlsx` 与 `fixtures/golden/` 基准 JSON（逐生 effects/ruleTotals/requestedDelta、更正差值、断言摘要）**仅保留给 core 回归测试与历史验收数据**，不再有页面入口，新版本也不提供反馈表导入功能。不要手工编辑，改脚本后重新生成；细节见 `fixtures/README.md`，解析与脱敏方案见 `docs/spikes/real-workbooks.md`。
-- **授权宠物素材**：`apps/web/public/pets/` 内的宠物形象与 `pets.json` 来自参考站「酷课堂 · 班级宠物园」（`https://kuketang.cn/pet-garden/`），**用户已获得作者授权在本项目中使用**；来源、授权说明与使用限制见 `apps/web/public/pets/LICENSE.md` 与 `docs/pets-sources.md`。素材全部本地打包（不热链外站），每只 8 阶段；除该素材包外，代码、图标、字体均为本项目原创或开源依赖（无外链字体/图片）。
+- **宠物素材**：`apps/web/public/pets/` 内为本地打包的宠物图片与 `pets.json`，运行时不请求外部站点；每只 8 阶段，缺图或加载失败时降级为 emoji 占位。
 - **密钥与配置**：仓库不含任何密钥或账号配置；纯本地工具不需要账号、令牌或服务器配置。
 
 ---
@@ -301,8 +320,8 @@ npm run typecheck   # 严格 TS 检查（core + web）
 ## 11. 已知限制与后续计划
 
 1. **纯本地工具**：不提供账号、服务器、云同步或自动多设备同步；数据只保存在当前浏览器，换设备请用「设置 → 数据与备份」导出 / 导入 JSON。旧版本留下的兼容字段与 core 旧版决策函数仅为旧数据与回归测试保留，页面不提供相关入口。
-2. **部署流水线未加入**：GitHub Actions 自动部署 Pages 等配置待补；构建产物是纯静态站点，无后端服务。
-3. **首屏体积仍可优化**：`npm run build`（Vite 8）实测产物：主 JS `assets/index-*.js` 812.46 kB（gzip 238.67 kB）、主 CSS `assets/index-*.css` 161.00 kB（gzip 25.27 kB）、按需加载的 SheetJS 导出 chunk `assets/xlsx-*.js` 484.12 kB（gzip 158.97 kB）、`workbox-window` 5.64 kB（gzip 2.20 kB）；各 chunk 均已低于 Vite 的 900 kB 体积提示阈值，构建无警告。后续可用 `React.lazy` 按路由拆分页面，进一步减小首屏体积。
+2. **部署与线上版**：已通过 GitHub Actions 自动部署到 GitHub Pages（`.github/workflows/deploy.yml`，线上地址 <https://renaissan3e.github.io/class-pets/>，子路径 `/class-pets/`）；构建产物是纯静态站点，无后端服务。推送 `main` 即自动重新构建部署；Service Worker 为手动更新提示，旧标签页需点击「发现新版本」后才切换。
+3. **首屏体积仍可优化**：`npm run build`（Vite 8）实测产物：主 JS `assets/index-*.js` 795.10 kB（gzip 232.70 kB）、主 CSS `assets/index-*.css` 157.27 kB（gzip 24.79 kB）、按需加载的 SheetJS 导出 chunk `assets/xlsx-*.js` 484.12 kB（gzip 158.97 kB）、`workbox-window` 5.64 kB（gzip 2.20 kB）；各 chunk 均已低于 Vite 的 900 kB 体积提示阈值，构建无警告。后续可用 `React.lazy` 按路由拆分页面，进一步减小首屏体积。
 4. **自动化测试缺口**：RTL 组件测试、Playwright E2E 待补；PWA 的 manifest/离线/更新提示目前只有手工 + CDP 验证记录，没有常驻回归脚本。
 5. **离线首次访问**：Service Worker 需要至少在线打开一次才能安装；未访问过的宠物图片离线时显示 emoji 占位；清除站点数据会同时清除 IndexedDB 中的业务数据与备份（请先导出 JSON）。
 6. **浏览器兼容**：大屏与 PWA 以 Chrome / Edge 为主，Safari 16.4+ 尽力；不支持 IE。
@@ -314,8 +333,7 @@ npm run typecheck   # 严格 TS 检查（core + web）
 
 ---
 
-## 12. 许可与致谢
+## 12. 许可与依赖
 
-- 宠物素材：授权使用自「酷课堂 · 班级宠物园」，详见 `apps/web/public/pets/LICENSE.md`。
 - 开源依赖：React、React Router、Vite、vite-plugin-pwa / Workbox、Zustand、Dexie、zod、lucide-react、SheetJS（xlsx 0.20.3 官方分发，用于 Excel 导出）、Vitest、fake-indexeddb 等，遵循各自许可证。
 - PWA 图标、界面与核心代码为本项目原创；界面使用系统中文栈，不加载任何外网字体或第三方脚本。

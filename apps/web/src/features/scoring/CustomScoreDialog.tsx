@@ -73,7 +73,7 @@ export function CustomScoreDialog({
     <Dialog
       open={open}
       title="自定义分值"
-      description="给已选学生统一加 / 减一个自定义分值（−50 到 +50 的非 0 整数），原因可选；计入评价历史，可随时撤销。"
+      description="给已选学生统一加 / 减一个自定义分值（−50..+50 的非 0 整数），原因可选。"
       onClose={onClose}
       size="sm"
       busy={busy}
@@ -152,9 +152,7 @@ export function CustomScoreDialog({
               {parsed.error}
             </p>
           ) : (
-            <span className="cp-field-hint">
-              正数加分、负数扣分；成长值最低为 0，扣分不会变成负数，等级可降级。
-            </span>
+            <span className="cp-field-hint">正数加分、负数扣分；最低为 0，可降级。</span>
           )}
         </div>
 
@@ -180,9 +178,7 @@ export function CustomScoreDialog({
                 <AlertTriangle size={14} aria-hidden="true" />
                 原因不能超过 {REASON_MAX} 个字符（当前 {reasonLength} 个）
               </p>
-            ) : (
-              <span className="cp-field-hint">不填时在评价历史中显示为「自定义分值」。</span>
-            )}
+            ) : null}
             <span className={`cp-custom-counter${reasonTooLong ? ' is-over' : ''}`}>
               {reasonLength}/{REASON_MAX}
             </span>

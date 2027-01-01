@@ -307,7 +307,7 @@ export default function PasteImportPanel() {
                 <h3>
                   <span className="qi-step-chip">1</span> 选择班级与英文名参考清单
                 </h3>
-                <p>只匹配当前班在读学生，不会跨班写入；没粘贴的学生保持不变。</p>
+                <p>只匹配当前班在读学生，不跨班写入。</p>
               </div>
             </div>
             <div className="qi-class-row">
@@ -406,9 +406,9 @@ export default function PasteImportPanel() {
                     批量导入成功：{completion.count} 人，合计 {signedText(completion.requestedDelta)}，实际生效 {signedText(completion.appliedDelta)}
                   </h3>
                   <p>
-                    {completion.batchTitle} · 已生成本批次，可在评价历史中按学生查看明细或「撤回整批」精确恢复。
+                    {completion.batchTitle} · 可在评价历史查看明细或「撤回整批」。
                     {completion.trimmedCount > 0
-                      ? ` 其中 ${completion.trimmedCount} 人因成长值最低为 0 被截断（请求 ${signedText(completion.requestedDelta)} → 实际 ${signedText(completion.appliedDelta)}）。`
+                      ? ` 其中 ${completion.trimmedCount} 人被 0 截断（请求 ${signedText(completion.requestedDelta)} → 实际 ${signedText(completion.appliedDelta)}）。`
                       : ''}
                   </p>
                   <div className="qi-done-actions">
@@ -456,10 +456,10 @@ export default function PasteImportPanel() {
                   aria-label="粘贴英文名和分数"
                 />
                 <small className="cp-field-hint qi-hint-text">
-                  每行「英文名 + 分数」，支持 Tab / 逗号 / 中文逗号 / 2 个以上空格；粘贴自 Excel 即可。
+                  每行「英文名 + 分数」，支持 Tab / 逗号 / 2 个以上空格；每行一个学生。
                 </small>
                 <small className="cp-field-hint qi-hint-text">
-                  分数范围 {CUSTOM_SCORE_MIN} 到 +{CUSTOM_SCORE_MAX} 的整数（允许 +3、3、-2、−1）；0 分视为无需变动并跳过；小数/非数字/超范围会标为无效行且不导入。
+                  分数为 {CUSTOM_SCORE_MIN}..+{CUSTOM_SCORE_MAX} 的整数；0 分跳过；小数/非数字/超范围记为无效行。
                 </small>
               </label>
 
@@ -496,7 +496,7 @@ export default function PasteImportPanel() {
                     </small>
                   ) : (
                     <small id="qi-label-hint" className="cp-field-hint qi-hint-text">
-                      会写入批次标题与每条记录的原因，历史页一眼看出是哪次课（最多 {CUSTOM_REASON_MAX_LENGTH} 字）
+                      写入批次标题与每条记录的原因（最多 {CUSTOM_REASON_MAX_LENGTH} 字）
                     </small>
                   )}
                 </label>
@@ -520,7 +520,7 @@ export default function PasteImportPanel() {
                     </small>
                   ) : (
                     <small id="qi-date-hint" className="cp-field-hint qi-hint-text">
-                      默认今天；显示在批次标题中（清空则按导入当天）
+                      默认今天；清空按导入当天
                     </small>
                   )}
                 </label>
@@ -544,7 +544,6 @@ export default function PasteImportPanel() {
                 <h3>
                   <span className="qi-step-chip">3</span> 预览并确认
                 </h3>
-                <p>确认后一次原子写入一个批次（同手动加分）；低于 0 的扣分会按 0 下限截断并在下方明确标出。</p>
               </div>
             </div>
 
@@ -553,7 +552,6 @@ export default function PasteImportPanel() {
                 <ListChecks size={24} aria-hidden="true" />
                 <div>
                   <strong>把「英文名 + 分数」粘贴到上方后，这里会实时显示预览</strong>
-                  <span>预览包含：匹配到的学生、成长值与等级前后变化、被 0 截断提示、0 分跳过、名单外/无效/重复行。</span>
                 </div>
               </div>
             ) : (
@@ -730,7 +728,7 @@ export default function PasteImportPanel() {
             {submitError !== null ? (
               <div className="cp-banner cp-banner-danger qi-inline-banner" role="alert">
                 <XCircle size={16} aria-hidden="true" />
-                <div>写入失败：{submitError}。未产生任何部分写入，粘贴内容与预览已保留，可修正后重试。</div>
+                <div>写入失败：{submitError}（未写入任何数据，可修正后重试）。</div>
               </div>
             ) : null}
 

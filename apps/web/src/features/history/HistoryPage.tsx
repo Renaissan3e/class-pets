@@ -525,8 +525,8 @@ function BatchCard({
 
           {totals.trimmedCount > 0 ? (
             <p className="cph-detail-note">
-              本批次有 {totals.trimmedCount} 名学生的请求变化被 0 下限截断（请求合计 {signedText(totals.requestedTotal)}，
-              实际合计 {signedText(totals.appliedTotal)}）；撤回时按实际生效变化（appliedDelta）反向恢复。
+              本批次 {totals.trimmedCount} 人被 0 截断（请求合计 {signedText(totals.requestedTotal)}，实际合计{' '}
+              {signedText(totals.appliedTotal)}）；撤回按实际生效变化恢复。
             </p>
           ) : null}
 
@@ -957,7 +957,7 @@ export default function HistoryPage() {
       <div className="cp-page-header">
         <div>
           <h2>评价历史</h2>
-          <p>按批次核对加减分；展开看明细，必要时整批撤回。</p>
+          <p>按批次核对加减分，展开看明细，必要时整批撤回。</p>
         </div>
         {!emptyPage ? (
           <div className="cp-page-header-actions cph-header-actions">
@@ -990,7 +990,7 @@ export default function HistoryPage() {
             <History size={22} />
           </div>
           <h3>暂无记录</h3>
-          <p>还没有任何记录。去「加减分」或「批量导入」记一次，批次会显示在这里，可展开核对并整批撤回。</p>
+          <p>去「加减分」或「批量导入」记一次，批次会显示在这里。</p>
           <div className="cp-empty-actions">
             <Link to="/score" className="cp-btn cp-btn-primary">
               <Sparkles size={16} aria-hidden="true" />
@@ -1149,7 +1149,7 @@ export default function HistoryPage() {
                 <Search size={22} />
               </div>
               <h3>没有符合筛选条件的记录</h3>
-              <p>试试放宽筛选条件，或清空筛选查看全部 {allBatches.length} 条记录。</p>
+              <p>试试放宽筛选条件，或清空筛选查看全部 {allBatches.length} 条。</p>
               <div className="cp-empty-actions">
                 <button type="button" className="cp-btn cp-btn-secondary" onClick={resetFilters}>
                   <RotateCcw size={16} aria-hidden="true" />

@@ -264,7 +264,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
                 </option>
               ))}
             </select>
-            <span className="cp-field-hint">指定班级后，该规则只在对应班级的加减分面板出现。</span>
+            <span className="cp-field-hint">仅在该班显示。</span>
           </div>
 
           <fieldset className="cp-set-fieldset is-full">
@@ -278,7 +278,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
               />
               <span className="cp-check-text">
                 <strong>允许手动加减分</strong>
-                <span className="cp-field-hint">在「加减分操作台」中作为按钮出现。</span>
               </span>
             </label>
 
@@ -298,7 +297,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
                     <option value="deduct">扣分（−）</option>
                   </select>
                   {!manualEnabled && hasLegacyAutoImport ? (
-                    <span className="cp-field-hint">该规则当前不提供手动分值；勾选「允许手动加减分」后会按此方向与分值在加减分面板出现。</span>
+                    <span className="cp-field-hint">当前不提供手动分值；勾选上方选项后可设置。</span>
                   ) : null}
                 </div>
                 <div className="cp-field">
@@ -322,9 +321,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
                 </div>
               </div>
             ) : (
-              <div className="cp-field-hint">
-                该规则当前不提供手动加减分；勾选上方选项后可设置方向与分值，并在加减分操作台使用。
-              </div>
+              <div className="cp-field-hint">当前不提供手动加减分；勾选上方选项后可设置。</div>
             )}
           </fieldset>
 
@@ -342,7 +339,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
               spellCheck={false}
               onChange={(event) => setAliasesInput(event.target.value)}
             />
-            <span className="cp-field-hint">逗号 / 顿号 / 分号分隔；用于识别同一规则的其他叫法。</span>
+            <span className="cp-field-hint">逗号 / 顿号 / 分号分隔。</span>
           </div>
 
           <div className="cp-field">
@@ -358,7 +355,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
               autoComplete="off"
               onChange={(event) => setSortOrderInput(event.target.value)}
             />
-            <span className="cp-field-hint">也可在列表中用上移 / 下移调整同分类内顺序。</span>
+
           </div>
         </div>
       </form>

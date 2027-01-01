@@ -12,7 +12,6 @@ export { usePetPack } from './usePetPack';
 export type { PetPackView } from './usePetPack';
 export {
   PET_PACK_PATH,
-  PET_LICENSE_PATH,
   EGG_IMAGE_PATH,
   PET_PACK_VERSION,
   PET_LEVEL_MIN,

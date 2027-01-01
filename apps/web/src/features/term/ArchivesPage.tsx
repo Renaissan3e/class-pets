@@ -1,6 +1,6 @@
 /**
  * 学期归档页（/archives）— docs/ui-redesign-plan.md E.7：
- *  - 页头（h2 学期归档 + 一行描述）→ 白底「当前学期」卡（左：名称 / meta / 4 项平面统计；右：开启新学期说明 + 主按钮）；
+ *  - 页头（h2 学期归档）→ 白底「当前学期」卡（左：名称 / meta / 4 项平面统计；右：开启新学期说明 + 主按钮）；
  *  - 新学期向导（NewTermWizard：保留 / 清零 / 归档 清单 → 名称与日期 → 强制勾选 → 先备份再 term.startNew）；
  *  - 历史归档（倒序）：ArchiveCard 摘要 / 展开明细 / 导出 JSON、XLSX / 删除（先备份再 archive.delete）；空态为虚线平面块。
  * 弹窗统一经 Modal.tsx 薄封装使用共享 components/Dialog。
@@ -59,7 +59,6 @@ export default function ArchivesPage() {
         <header className="cp-page-header">
           <div>
             <h2>学期归档</h2>
-            <p>管理当前学期与旧学期快照；开启新学期会先自动备份，再清零成长值并归档。</p>
           </div>
         </header>
         <div className="cp-card cp-term-loading" aria-busy="true" aria-label="正在载入学期信息">
@@ -163,7 +162,6 @@ export default function ArchivesPage() {
       <header className="cp-page-header">
         <div>
           <h2>学期归档</h2>
-          <p>管理当前学期与旧学期快照；开启新学期会先自动备份，再清零成长值并归档。</p>
         </div>
       </header>
 
@@ -235,7 +233,7 @@ export default function ArchivesPage() {
             <CalendarPlus size={17} aria-hidden="true" />
             开启新学期
           </button>
-          <p className="cp-term-side-foot">操作前自动备份，可随时回滚</p>
+          <p className="cp-term-side-foot">操作前自动备份。</p>
         </aside>
       </section>
 
@@ -250,9 +248,7 @@ export default function ArchivesPage() {
             <span className="cp-term-empty-icon" aria-hidden="true">
               <Archive size={18} />
             </span>
-            <p>
-              还没有学期归档。点击「开启新学期」后，当前学期「{term.name}」的批次、最终成长值与规则快照会归档到这里。
-            </p>
+            <p>点击「开启新学期」后，当前学期的批次与成长值会归档到这里。</p>
             <Link to="/settings" className="cp-btn cp-btn-ghost is-accent cp-btn-sm">
               前往设置管理规则与备份
             </Link>

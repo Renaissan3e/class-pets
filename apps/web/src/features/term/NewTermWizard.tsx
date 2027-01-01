@@ -283,9 +283,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
 
           <div className="cp-term-note">
             <ShieldCheck size={16} aria-hidden="true" />
-            <span>
-              点击「下一步」后填写新学期名称与开始日期；确认时会先自动创建本机备份（原因 <code>before-term-reset</code>），再执行归档与清零。数据仅保存在本机浏览器，归档也保存在本机。
-            </span>
+            <span>确认时会先自动创建本机备份（<code>before-term-reset</code>），再执行归档与清零。</span>
           </div>
         </div>
       ) : (
@@ -313,7 +311,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
                 }}
               />
               {nameValid ? (
-                <span className="cp-field-hint">将作为新学期名称显示在总览、大屏与导出文件中（首尾空白会被去除）。</span>
+                <span className="cp-field-hint">显示在总览、大屏与导出文件中。</span>
               ) : (
                 <span className="cp-field-error" role="alert">
                   <AlertCircle size={13} aria-hidden="true" />
@@ -339,7 +337,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
                 }}
               />
               {dateValid ? (
-                <span className="cp-field-hint">旧学期归档的结束日期（endedAt）也会记为该日期。</span>
+                <span className="cp-field-hint">旧学期归档日期也记为该日期。</span>
               ) : (
                 <span className="cp-field-error" role="alert">
                   <AlertCircle size={13} aria-hidden="true" />
@@ -364,7 +362,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
           <div className="cp-banner cp-banner-warning cp-term-warning" role="note">
             <AlertTriangle size={16} aria-hidden="true" />
             <span>
-              确认后会先自动创建本机备份（<code>before-term-reset</code>），随后成长值立即清零、当前学期批次全部转入归档。归档不可修改，只能查看、导出或删除（删除前也会自动备份）。
+              确认后先自动备份（<code>before-term-reset</code>），再清零成长值并归档当前学期批次；归档后只能查看、导出或删除。
             </span>
           </div>
 
@@ -380,7 +378,6 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
             />
             <span>
               <strong>我已知晓成长值将清零，旧学期会归档</strong>
-              <span className="cp-field-hint">必须勾选后才能开启新学期。</span>
             </span>
           </label>
         </form>

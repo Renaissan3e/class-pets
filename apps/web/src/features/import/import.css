@@ -4,7 +4,7 @@
 .imp-page {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-5);
+  gap: 16px;
   min-width: 0;
 }
 
@@ -21,14 +21,14 @@
 .qi-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-4);
+  gap: 12px;
   min-width: 0;
 }
 
 .qi-layout {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: var(--cp-space-4);
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
   min-width: 0;
 }
@@ -42,7 +42,7 @@
 .qi-main {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-4);
+  gap: 12px;
   min-width: 0;
 }
 
@@ -60,8 +60,8 @@
 .cp-card.qi-card {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-3);
-  padding: 16px 18px;
+  gap: 10px;
+  padding: 14px 16px;
   border-radius: var(--cp-radius-lg);
   box-shadow: none;
   min-width: 0;
@@ -295,8 +295,8 @@
 }
 
 .cp-textarea.qi-textarea {
-  min-height: 200px;
-  padding: 12px 14px;
+  min-height: 184px;
+  padding: 10px 12px;
   border-radius: var(--cp-radius-md);
   border-color: var(--cp-border-control);
   font-size: var(--cp-text-sm);

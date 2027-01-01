@@ -54,7 +54,7 @@ export const APP_ROUTES: AppRouteMeta[] = [
   {
     path: '/',
     label: '总览',
-    description: '当前学期概览、演示数据入口与快捷入口',
+    description: '当前学期概览、演示数据入口与最近批次',
     icon: LayoutDashboard,
     group: 'main',
     element: <OverviewPage />,
@@ -110,7 +110,7 @@ export const APP_ROUTES: AppRouteMeta[] = [
   {
     path: '/pets',
     label: '宠物图鉴',
-    description: '授权宠物素材：每只 8 阶段（Lv.1–Lv.8）',
+    description: '宠物素材：每只 8 阶段（Lv.1–Lv.8）',
     icon: BookOpen,
     group: 'system',
     element: <PetsPage />,

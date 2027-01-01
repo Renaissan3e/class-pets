@@ -323,13 +323,7 @@
 .cp-pets-page {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-4);
-}
-
-.cp-pets-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
 }
 
 .cp-pets-toolbar {
@@ -352,16 +346,16 @@
 
 .cp-pets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr));
+  gap: 10px;
 }
 
 .cp-pets-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  padding: 12px 14px 10px;
+  padding: 10px 12px 8px;
   background: var(--cp-surface);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
@@ -503,58 +497,6 @@
   border-radius: var(--cp-radius-xs);
   background: var(--cp-surface-sunken);
   color: var(--cp-text-secondary);
-}
-
-/* 授权说明 */
-.cp-pets-license {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--cp-surface-muted);
-  border: 1px solid var(--cp-border);
-}
-
-.cp-pets-license-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--cp-radius-sm);
-  background: var(--cp-surface);
-  border: 1px solid var(--cp-border);
-  color: var(--cp-text-secondary);
-}
-
-.cp-pets-license-text {
-  flex: 1 1 320px;
-  min-width: 0;
-}
-
-.cp-pets-license-text strong {
-  font-size: 13.5px;
-  font-weight: var(--cp-font-semibold);
-  color: var(--cp-text);
-}
-
-.cp-pets-license-text p {
-  margin-top: 3px;
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: var(--cp-text-secondary);
-}
-
-.cp-pets-license-text p strong {
-  font-size: inherit;
-  font-weight: var(--cp-font-semibold);
-}
-
-.cp-pets-license-link {
-  flex: 0 0 auto;
-  align-self: center;
 }
 
 /* 平板 768–1023：两列 */

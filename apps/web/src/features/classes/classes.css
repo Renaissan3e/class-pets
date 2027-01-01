@@ -8,7 +8,7 @@
 .cp-classes-page {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-5);
+  gap: 16px;
 }
 
 .cp-classes-head-actions {
@@ -20,8 +20,8 @@
 
 .cp-classes-layout {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
-  gap: var(--cp-space-5);
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 }
 
@@ -31,12 +31,12 @@
 
 .cp-classes-sidebar {
   position: sticky;
-  top: calc(var(--cp-topbar-height) + 16px);
+  top: calc(var(--cp-topbar-height) + 12px);
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 12px;
+  padding: 10px;
   background: var(--cp-surface);
   border: 1px solid var(--cp-border);
   border-radius: var(--cp-radius-lg);
@@ -281,7 +281,7 @@
 }
 
 .cp-student-list-head {
-  padding: 8px 14px;
+  padding: 7px 12px;
   background: var(--cp-surface-muted);
   border-bottom: 1px solid var(--cp-border);
   font-size: var(--cp-text-xs);
@@ -321,7 +321,7 @@
 }
 
 .cp-student-row {
-  padding: 6px 14px;
+  padding: 6px 12px;
   min-height: 56px;
   border-top: 1px solid var(--cp-border);
   background: var(--cp-surface);

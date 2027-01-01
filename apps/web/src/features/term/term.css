@@ -4,7 +4,7 @@
 .cp-term-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
   min-width: 0;
 }
 
@@ -45,9 +45,9 @@
 /* ---- 当前学期卡 ---- */
 .cp-card.cp-term-current {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 24px;
-  padding: 20px 24px;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 20px;
+  padding: 18px 22px;
   align-items: start;
 }
 
@@ -81,7 +81,7 @@
 .cp-term-hero-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .cp-term-hero-stat {
@@ -129,9 +129,9 @@
 .cp-term-current-side {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
-  padding: 14px 16px;
+  padding: 12px 14px;
   background: var(--cp-surface-muted);
   border: 1px solid var(--cp-border);
   border-radius: 12px;
@@ -226,7 +226,7 @@
 .cp-term-archive-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 /* ---- 归档卡 ---- */
@@ -249,7 +249,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: 12px 16px 10px;
+  padding: 10px 14px;
 }
 
 .cp-term-archive-title {

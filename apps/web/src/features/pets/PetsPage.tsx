@@ -1,14 +1,12 @@
 /**
  * 宠物图鉴页（#/pets）：只读展示素材包全部宠物 × 8 阶段（Lv.1–Lv.8）。
- * 素材来自酷课堂™ 班级宠物园，已获作者授权，本地打包于 public/pets/。
  * 视觉：3 列紧凑卡（1440）、每卡 8 阶段小图（≤560 为 4 列两行）、懒加载。
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, ImageOff, PawPrint, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
+import { AlertTriangle, RefreshCw, Search, X } from 'lucide-react';
 import { PET_STAGE_COUNT, type PetDefinition } from '@class-pets/core';
 import { PetImage } from './PetImage';
 import { usePetPack } from './usePetPack';
-import { PET_LICENSE_PATH, joinAssetUrl } from './petsPack';
 import './pets.css';
 
 const STAGE_LABELS = Array.from({ length: PET_STAGE_COUNT }, (_, index) => `Lv.${index + 1}`);
@@ -88,8 +86,6 @@ export default function PetsPage() {
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => pets.filter((pet) => matchesQuery(pet, query)), [pets, query]);
-  const stageCount = pets.length * PET_STAGE_COUNT;
-  const licenseHref = joinAssetUrl(PET_LICENSE_PATH);
   const trimmedQuery = query.trim();
   const countText = loading
     ? '正在载入素材包…'
@@ -104,23 +100,7 @@ export default function PetsPage() {
       <header className="cp-page-header">
         <div>
           <h2>宠物图鉴</h2>
-          <p>
-            素材包共 {pets.length || 47} 只宠物 × {PET_STAGE_COUNT} 个成长阶段（Lv.1–Lv.8），学生等级 N 对应第 N 张图。
-          </p>
-        </div>
-        <div className="cp-pets-stats" aria-label="素材包统计">
-          <span className="cp-badge cp-badge-primary">
-            <PawPrint size={13} aria-hidden="true" />
-            {pets.length} 只宠物
-          </span>
-          <span className="cp-badge cp-badge-neutral">
-            <ImageOff size={13} aria-hidden="true" />
-            {stageCount} 张阶段图
-          </span>
-          <span className="cp-badge cp-badge-success">
-            <ShieldCheck size={13} aria-hidden="true" />
-            已获授权 · 本地打包
-          </span>
+          <p>学生等级 N 对应第 N 张阶段图（Lv.1–Lv.8）。</p>
         </div>
       </header>
 
@@ -170,7 +150,7 @@ export default function PetsPage() {
           <h3>宠物素材包加载失败</h3>
           <p>{error}</p>
           <p className="cp-pets-error-hint">
-            页面其它功能不受影响：缺失图片的宠物会自动降级为 emoji 圆形占位。请确认 <code>public/pets/pets.json</code> 可访问后重试。
+            缺失图片会自动降级为 emoji 占位；请确认 <code>public/pets/pets.json</code> 可访问后重试。
           </p>
           <div className="cp-empty-actions">
             <button type="button" className="cp-btn cp-btn-primary" onClick={reload}>
@@ -201,23 +181,6 @@ export default function PetsPage() {
           ))}
         </section>
       )}
-
-      <section className="cp-pets-license" aria-label="素材来源与授权说明">
-        <div className="cp-pets-license-icon" aria-hidden="true">
-          <ShieldCheck size={18} />
-        </div>
-        <div className="cp-pets-license-text">
-          <strong>素材来源与授权</strong>
-          <p>
-            宠物阶段图、蛋图与 <code>pets.json</code> 来自 <strong>酷课堂™ 班级宠物园（ClassPetGarden）</strong>，已获参考站作者授权在本项目中使用。
-            素材已下载并本地打包在 <code>public/pets/</code>，运行时不请求参考站；仅限本项目使用，不得单独再分发或用于商业用途。
-            原始授权沟通记录请与 <code>public/pets/LICENSE.md</code> 一并留存。
-          </p>
-        </div>
-        <a className="cp-btn cp-btn-secondary cp-btn-sm cp-pets-license-link" href={licenseHref} target="_blank" rel="noreferrer">
-          查看 LICENSE.md
-        </a>
-      </section>
     </div>
   );
 }

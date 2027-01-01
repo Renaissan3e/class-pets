@@ -9,7 +9,6 @@
 import { petPackSchema, type PetDefinition, type PetPack, type PetStage } from '@class-pets/core';
 
 export const PET_PACK_PATH = 'pets/pets.json';
-export const PET_LICENSE_PATH = 'pets/LICENSE.md';
 export const EGG_IMAGE_PATH = 'pets/egg.webp';
 export const PET_PACK_VERSION = 1;
 export const PET_LEVEL_MIN = 1;

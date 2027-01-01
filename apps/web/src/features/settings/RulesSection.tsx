@@ -339,13 +339,13 @@ export function RulesSection() {
 
       <p className="cp-helper cp-set-rules-helper">
         <Info size={14} aria-hidden="true" />
-        <span>停用后规则不再出现在加减分操作台；历史批次仍保留当时的分值与规则名。删除有引用的自定义规则会自动改为停用。</span>
+        <span>停用后规则从加减分操作台隐藏，历史批次仍保留；删除有引用的自定义规则会自动改为停用。</span>
       </p>
 
       {groups.length === 0 && archivedRules.length === 0 ? (
         <section className="cp-card cp-empty">
           <h3>规则库为空</h3>
-          <p>可以点击「恢复默认规则库」载入 15 条默认规则，或点击「新建规则」创建第一条自定义规则。</p>
+          <p>点击「恢复默认规则库」载入 15 条默认规则，或「新建规则」创建自定义规则。</p>
         </section>
       ) : (
         <>
@@ -444,7 +444,7 @@ export function RulesSection() {
                 <strong>停用并保留记录</strong>
                 （历史仍可读），不会物理删除。
               </p>
-              <p className="cp-helper">删除后无法在规则库中重新启用；如需保留，请改用「停用」。</p>
+              <p className="cp-helper">删除后无法重新启用；如需保留，请改用「停用」。</p>
             </div>
           ) : (
             <div className="cp-set-stack-sm">

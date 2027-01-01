@@ -1,11 +1,11 @@
-/* 设置页样式（features/settings，E.9）：标签轨道 + 紧凑规则列表 + 成长曲线表 + 大屏与显示 + 数据与备份 + 关于。
+/* 设置页样式（features/settings，E.9）：标签轨道 + 紧凑规则列表 + 成长曲线表 + 大屏与显示 + 数据与备份。
    仅使用 tokens.css 变量与 #fff；不重复定义共享原语（.cp-input/.cp-btn/.cp-table/.cp-check/.cp-dialog 等来自 components.css）；
    无渐变、无 hover 上浮、无紫调投影、无胶囊按钮；弹窗由共享 Dialog 提供。 */
 
 .cp-set-page {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   min-width: 0;
 }
 
@@ -117,7 +117,7 @@
 .cp-set-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -133,7 +133,7 @@
 }
 
 .cp-card.cp-set-card {
-  padding: 20px;
+  padding: 18px;
   min-width: 0;
 }
 
@@ -275,13 +275,6 @@
 .cp-set-list strong {
   font-weight: var(--cp-font-semibold);
   color: var(--cp-text);
-}
-
-.cp-set-strong-label {
-  margin-bottom: 6px;
-  font-size: 13px;
-  font-weight: var(--cp-font-semibold);
-  color: var(--cp-text-secondary);
 }
 
 /* ---- A 加减分规则 ---- */
@@ -676,45 +669,11 @@
   margin: 0;
 }
 
-.cp-set-explain-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px 24px;
-  font-size: 12.5px;
-  line-height: 1.65;
-  color: var(--cp-text-secondary);
-}
-
-.cp-set-explain-list li {
-  position: relative;
-  padding-left: 14px;
-  min-width: 0;
-}
-
-.cp-set-explain-list li::before {
-  content: '';
-  position: absolute;
-  left: 2px;
-  top: 8px;
-  width: 4px;
-  height: 4px;
-  border-radius: 1px;
-  background: var(--cp-text-muted);
-}
-
-.cp-set-explain-list strong {
-  font-weight: var(--cp-font-semibold);
-  color: var(--cp-text);
-}
-
 .cp-set-stat-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 0;
 }
 
 .cp-set-stat {
@@ -1025,7 +984,7 @@
   margin-top: 0;
 }
 
-/* 键值表（预览 / 关于）：平面 2 列栅格 + 发丝分隔，无外框浮起盒 */
+/* 键值表（JSON 导入预览）：平面 2 列栅格 + 发丝分隔，无外框浮起盒 */
 .cp-set-kv {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1042,13 +1001,8 @@
   border-bottom: 1px solid var(--cp-border);
 }
 
-.cp-set-kv > div:last-child,
-.cp-set-kv > div.cp-set-kv-full:last-child {
+.cp-set-kv > div:last-child {
   border-bottom: none;
-}
-
-.cp-set-kv > div.cp-set-kv-full {
-  grid-column: 1 / -1;
 }
 
 .cp-set-kv dt {
@@ -1230,43 +1184,6 @@
   flex: 0 0 auto;
 }
 
-/* ---- E 关于 ---- */
-.cp-set-about-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 20px;
-  margin-bottom: 12px;
-}
-
-.cp-set-code-block {
-  margin: 0 0 6px;
-  padding: 10px 12px;
-  border-radius: var(--cp-radius-md);
-  background: var(--cp-surface-muted);
-  border: 1px solid var(--cp-border);
-  color: var(--cp-text);
-  font-family: var(--cp-font-mono);
-  font-size: 12.5px;
-  line-height: 1.6;
-  overflow-x: auto;
-}
-
-.cp-set-about-list {
-  margin-top: 2px;
-}
-
-.cp-set-about-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  margin: 0;
-}
-
-.cp-set-about-note svg {
-  flex: 0 0 auto;
-  margin-top: 2px;
-}
-
 /* ---- 响应式与触控 ---- */
 @media (max-width: 1100px) {
   .cp-set-rule {
@@ -1281,14 +1198,6 @@
 
 @media (max-width: 900px) {
   .cp-set-radio-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cp-set-explain-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cp-set-about-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -199,7 +199,7 @@ export function ArchiveCard({
                 学生最终成长值与等级
               </h4>
               <span className="cp-helper">
-                按归档时的成长曲线 <code>[{thresholds.join(', ')}]</code> 计算；共 {classCount} 个班级 · {studentCount} 名学生
+                归档时曲线 <code>[{thresholds.join(', ')}]</code> · {classCount} 个班级 · {studentCount} 名学生
               </span>
             </div>
 
@@ -291,7 +291,6 @@ export function ArchiveCard({
           <section className="cp-term-archive-section" aria-label="批次概要">
             <div className="cp-term-archive-section-head">
               <h4>批次概要（{batches.length} 个，最新在前）</h4>
-              <span className="cp-helper">含有效、已撤回与已被更正的批次；合计变化 = 该批次全部学生 appliedDelta 之和</span>
             </div>
             {batches.length === 0 ? (
               <p className="cp-term-empty-note">该学期没有批次记录。</p>

@@ -795,7 +795,7 @@ export default function BoardPage() {
             <PawPrint size={26} strokeWidth={2.2} />
           </div>
           <h2>请先在教师端创建班级并添加学生</h2>
-          <p>大屏仅用于展示学生的宠物成长，不提供任何编辑入口；添加班级与学生后，这里会自动出现宠物卡片。</p>
+          <p>添加班级与学生后，这里会自动显示宠物卡片。</p>
           <button type="button" className="cp-btn cp-btn-secondary cpb-empty-btn" onClick={() => navigate('/')}>
             <ArrowLeft size={16} aria-hidden="true" />
             返回总览
@@ -852,7 +852,7 @@ export default function BoardPage() {
           </>
         }
       >
-        <p className="cpb-modal-desc">大屏已设置 PIN 保护。请输入 4–6 位数字 PIN，验证通过后将返回教师端总览。</p>
+        <p className="cpb-modal-desc">退出只读需输入 4–6 位数字 PIN。</p>
         <form id="cpb-pin-form" className="cpb-pin-form" onSubmit={(event) => void submitPin(event)} noValidate>
           <label className="cp-field-label" htmlFor="cpb-pin-input">
             大屏 PIN（4–6 位数字）
@@ -885,7 +885,7 @@ export default function BoardPage() {
             </p>
           ) : null}
         </form>
-        <p className="cpb-modal-hint">按 Esc 取消；连续输错可重新输入</p>
+        <p className="cpb-modal-hint">按 Esc 取消</p>
       </Dialog>
 
       <Dialog
@@ -907,9 +907,7 @@ export default function BoardPage() {
           </>
         }
       >
-        <p className="cpb-modal-desc">
-          退出后将返回教师端总览。建议在「设置 → 大屏与显示」中设置大屏 PIN，防止学生在大屏上随意退出只读展示。
-        </p>
+        <p className="cpb-modal-desc">退出后返回教师端总览。可在「设置 → 大屏与显示」设置 PIN。</p>
         <p className="cpb-modal-hint">按 Esc 取消</p>
       </Dialog>
     </div>

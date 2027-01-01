@@ -6,7 +6,7 @@
 .cp-score-page {
   display: flex;
   flex-direction: column;
-  gap: var(--cp-space-5);
+  gap: 16px;
 }
 
 .cp-score-head-actions {
@@ -18,8 +18,8 @@
 
 .cp-score-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 372px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 352px;
+  gap: 18px;
   align-items: start;
 }
 
@@ -37,8 +37,8 @@
 .cp-card.cp-score-toolbar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 10px 12px;
 }
 
 .cp-score-toolbar-row {
@@ -111,7 +111,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
   gap: 8px;
 }
 
@@ -265,8 +265,8 @@
   top: calc(var(--cp-topbar-height) + 16px);
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 14px 14px;
+  gap: 10px;
+  padding: 14px 12px 12px;
   max-height: calc(100dvh - 68px - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;
