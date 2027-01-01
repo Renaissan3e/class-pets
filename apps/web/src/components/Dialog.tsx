@@ -38,6 +38,9 @@ const FOCUSABLE_SELECTOR = [
 let dialogScrollLockCount = 0;
 let savedBodyOverflow = '';
 
+/** 当前打开的弹窗栈：焦点不在弹窗内时（如复制图片后焦点落到 body），由最顶层弹窗兜底响应 document 级 Esc */
+const dialogStack: symbol[] = [];
+
 function lockBodyScroll(): void {
   if (dialogScrollLockCount === 0) {
     savedBodyOverflow = document.body.style.overflow;
@@ -81,6 +84,18 @@ export function Dialog({
     const active = document.activeElement;
     restoreFocusRef.current = active instanceof HTMLElement ? active : null;
     lockBodyScroll();
+    const stackToken = Symbol('dialog');
+    dialogStack.push(stackToken);
+
+    // 面板内的 Esc 由下方 onKeyDown 处理（并阻止冒泡）；这里兜底焦点不在面板内的情况（document 冒泡阶段）。
+    const onDocumentKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (dialogStack[dialogStack.length - 1] !== stackToken) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!busyRef.current) onCloseRef.current();
+    };
+    document.addEventListener('keydown', onDocumentKeyDown);
 
     const timer = window.setTimeout(() => {
       const panel = panelRef.current;
@@ -96,6 +111,9 @@ export function Dialog({
 
     return () => {
       window.clearTimeout(timer);
+      document.removeEventListener('keydown', onDocumentKeyDown);
+      const stackIndex = dialogStack.lastIndexOf(stackToken);
+      if (stackIndex >= 0) dialogStack.splice(stackIndex, 1);
       unlockBodyScroll();
       const previous = restoreFocusRef.current;
       if (previous && document.contains(previous)) {

@@ -251,7 +251,7 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
   - `name`: 班级宠物 · 成长乐园；`short_name`: 班级宠物；`display`: standalone；`theme_color`: `#5B3FD6`；`background_color`: `#F7F4EF`；`lang`: zh-CN；
   - `start_url` / `scope`: `./`（相对 manifest 自身 URL 解析），配合 `base: './'`：部署在根路径时解析为 `/`，部署在 GitHub Pages 子路径时解析为 `/<repo>/`；
   - 图标：`apps/web/public/pwa/` 下的 `icon-192.png`、`icon-512.png`（`purpose: any`）、`icon-maskable-192.png`、`icon-maskable-512.png`（`purpose: maskable`），另有 `apple-touch-icon.png`（180）。全部为本地 Pillow 离线绘制的原创图标（紫底 + 奶油蛋 + 紫色爪印 + 粉色爱心），无外部图片/字体；说明见 `apps/web/public/pwa/README.md`。
-- **离线壳（预缓存，共 12 条 ≈ 1.41 MB / 1447.50 KiB）**：`index.html`、打包后的 JS/CSS（含按需加载的 xlsx 导出 chunk 与 workbox-window）、应用图标、`manifest.webmanifest` 与 `pets/pets.json`（宠物清单，便于离线时显示名称/emoji）。**不预缓存** 376 张宠物图片（47 只 × 8 阶段）：这些图片走运行时 `CacheFirst`（`class-pets-pet-images-v1`，最多 160 条 / 30 天），未访问过的图片在离线时自动降级为 emoji 占位；不配置任何后端 / API 缓存规则（本工具无后端请求）。
+- **离线壳（预缓存，共 12 条 ≈ 1.41 MB / 1447.77 KiB）**：`index.html`、打包后的 JS/CSS（含按需加载的 xlsx 导出 chunk 与 workbox-window）、应用图标、`manifest.webmanifest` 与 `pets/pets.json`（宠物清单，便于离线时显示名称/emoji）。**不预缓存** 376 张宠物图片（47 只 × 8 阶段）：这些图片走运行时 `CacheFirst`（`class-pets-pet-images-v1`，最多 160 条 / 30 天），未访问过的图片在离线时自动降级为 emoji 占位；不配置任何后端 / API 缓存规则（本工具无后端请求）。
 - **更新提示**：新版本部署后，旧标签页里新 SW 进入 `waiting`，页面底部出现「发现新版本 · 点击刷新」提示条（不自动 reload，避免加分/导入中途丢状态）。点击后向 waiting SW 发送 `SKIP_WAITING`，新 SW 接管后页面刷新；点「稍后更新」仅隐藏提示，下次打开会再次提示。首次安装完成、注册失败或环境不支持时均静默，不影响本地功能。
 - **安装**：Chrome/Edge 地址栏「安装应用」或浏览器菜单「安装班级宠物」；iOS Safari 分享 → 添加到主屏幕。PWA 安装与 Service Worker 需要 HTTPS 或 `localhost` / `127.0.0.1`（本地 `vite preview` 满足）。
 - **部署到子路径**：把 `apps/web/dist/` 整体发布到任意 HTTPS 静态目录即可（无需重写规则，HashRouter + 相对资源）。首次访问需在线以安装 SW，之后可断网打开；发布新版本后，旧客户端首次打开仍由旧缓存启动并显示更新提示。
@@ -339,7 +339,7 @@ npm run typecheck   # 严格 TS 检查（core + web）
 
 1. **纯本地工具**：不提供账号、服务器、云同步或自动多设备同步；数据只保存在当前浏览器，换设备请用「设置 → 数据与备份」导出 / 导入 JSON。旧版本留下的兼容字段与 core 旧版决策函数仅为旧数据与回归测试保留，页面不提供相关入口。
 2. **部署与线上版**：已通过 GitHub Actions 自动部署到 GitHub Pages（`.github/workflows/deploy.yml`，线上地址 <https://renaissan3e.github.io/class-pets/>，子路径 `/class-pets/`）；构建产物是纯静态站点，无后端服务。推送 `main` 即自动重新构建部署；Service Worker 为手动更新提示，旧标签页需点击「发现新版本」后才切换。
-3. **首屏体积仍可优化**：`npm run build`（Vite 8）实测产物：主 JS `assets/index-*.js` 827.56 kB（gzip 242.40 kB）、主 CSS `assets/index-*.css` 163.60 kB（gzip 25.68 kB）、按需加载的 SheetJS 导出 chunk `assets/xlsx-*.js` 484.12 kB（gzip 158.97 kB）、`workbox-window` 5.64 kB（gzip 2.20 kB）、`index.html` 1.29 kB（gzip 0.64 kB）；各 chunk 均低于 Vite 的 900 kB 体积提示阈值，构建无警告。PWA 预缓存 12 条（1447.50 KiB）。后续可用 `React.lazy` 按路由拆分页面，进一步减小首屏体积。
+3. **首屏体积仍可优化**：`npm run build`（Vite 8）实测产物：主 JS `assets/index-*.js` 827.84 kB（gzip 242.49 kB）、主 CSS `assets/index-*.css` 163.60 kB（gzip 25.68 kB）、按需加载的 SheetJS 导出 chunk `assets/xlsx-*.js` 484.12 kB（gzip 158.97 kB）、`workbox-window` 5.64 kB（gzip 2.20 kB）、`index.html` 1.29 kB（gzip 0.64 kB）；各 chunk 均低于 Vite 的 900 kB 体积提示阈值，构建无警告。PWA 预缓存 12 条（1447.77 KiB）。后续可用 `React.lazy` 按路由拆分页面，进一步减小首屏体积。
 4. **自动化测试缺口**：RTL 组件测试、Playwright E2E 待补；PWA 的 manifest/离线/更新提示目前只有手工 + CDP 验证记录，没有常驻回归脚本。
 5. **离线首次访问**：Service Worker 需要至少在线打开一次才能安装；未访问过的宠物图片离线时显示 emoji 占位；清除站点数据会同时清除 IndexedDB 中的业务数据与备份（请先导出 JSON）。
 6. **浏览器兼容**：大屏与 PWA 以 Chrome / Edge 为主，Safari 16.4+ 尽力；不支持 IE。
