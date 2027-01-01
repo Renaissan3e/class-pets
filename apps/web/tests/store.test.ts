@@ -59,7 +59,7 @@ describe('数据库初始化', () => {
     const first = await loadOrCreateLocalState({ now: '2026-12-30T09:00:00.000Z', localDate: '2026-12-30' });
     expect(first.created).toBe(true);
     expect(first.snapshot.term).toMatchObject({ name: '当前学期', startedAt: '2026-12-30' });
-    expect(first.snapshot.rules).toHaveLength(15);
+    expect(first.snapshot.rules).toHaveLength(14);
     expect(first.snapshot.settings.levelThresholds).toEqual([0, 3, 8, 14, 21, 29, 37, 46]);
     expect(first.snapshot.classes).toEqual([]);
     expect(first.snapshot.batches).toEqual([]);
@@ -79,7 +79,7 @@ describe('数据库初始化', () => {
     expect(s.ready).toBe(true);
     expect(s.persistence).toBe('indexeddb');
     expect(s.snapshot).not.toBeNull();
-    expect(s.snapshot?.rules).toHaveLength(15);
+    expect(s.snapshot?.rules).toHaveLength(14);
     expect(s.syncStatus).toMatchObject({ state: 'unconfigured', pendingConflict: false });
     expect(s.syncMeta.dirty).toBe(false);
     // 重复 init 不报错也不重置
@@ -257,7 +257,7 @@ describe('规则库（通用库 + 班级规则副本）store 写路径', () => {
     const b = await state().dispatch<ClassData>({ type: 'class.add', name: 'B班' });
     if (!a.ok || !b.ok) throw new Error('class.add failed');
     const snapshot = state().snapshot!;
-    expect(libraryRules(snapshot)).toHaveLength(15);
+    expect(libraryRules(snapshot)).toHaveLength(14);
     const rulesA = classRulesOf(snapshot, a.data.classId);
     const rulesB = classRulesOf(snapshot, b.data.classId);
     expect(rulesA).toHaveLength(14);
@@ -353,7 +353,7 @@ describe('规则库（通用库 + 班级规则副本）store 写路径', () => {
     if (!reset.ok) return;
     expect(reset.data).toMatchObject({ removedCustom: 1, archivedCustom: 0, removedClassRules: 1 });
     const afterReset = state().snapshot!;
-    expect(libraryRules(afterReset)).toHaveLength(15);
+    expect(libraryRules(afterReset)).toHaveLength(14);
     expect(libraryRules(afterReset).some((rule) => rule.name === '自定义加分')).toBe(false);
     expect(classRulesOf(afterReset, a.data.classId).some((rule) => rule.sourceRuleId === custom.data.ruleId)).toBe(false);
   });

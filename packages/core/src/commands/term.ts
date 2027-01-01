@@ -5,7 +5,7 @@
  *    所有学生 growth 清零；当前学期批次清空；term 换新名称/开始日期/新 id。
  *  - archive.delete：删除归档（二次确认与备份由调用方/Store 负责；归档写入后不可变）。
  */
-import { utcDateOf } from '../constants';
+import { RULE_MODEL_VERSION, utcDateOf } from '../constants';
 import type { Snapshot, TermArchive, TermArchiveSnapshot } from '../types';
 import { deepClone, fail, isRecord, normalizeName, ok } from './helpers';
 import type {
@@ -38,7 +38,7 @@ export function termStartNew(
     classes: draft.classes,
     students: draft.students,
     rules: draft.rules,
-    ruleModelVersion: draft.ruleModelVersion ?? 2,
+    ruleModelVersion: draft.ruleModelVersion ?? RULE_MODEL_VERSION,
     templates: draft.templates,
     imageLibrary: draft.imageLibrary,
     batches: draft.batches,

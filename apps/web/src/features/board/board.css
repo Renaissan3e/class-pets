@@ -751,6 +751,73 @@
 /* 退出 / PIN 弹窗（基于共享 Dialog，仅保留 .cpb-modal 钩子与内部排版）    */
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* 导出预览弹窗（基于共享 Dialog，桌面宽版；≤560 自动变底部 sheet）        */
+/* ------------------------------------------------------------------ */
+
+.cpb-export-dialog.cp-dialog {
+  max-width: 780px;
+}
+
+.cpb-export-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cpb-export-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--cp-border);
+  border-radius: var(--cp-radius-lg);
+  background: var(--cp-surface-muted);
+  overflow: hidden;
+}
+
+.cpb-export-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(54vh, 500px);
+  object-fit: contain;
+  border-radius: var(--cp-radius-md);
+  background: #fff;
+  box-shadow: var(--cp-shadow-sm);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.cpb-export-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--cp-text-muted);
+}
+
+.cpb-export-meta .cp-num {
+  flex: 0 0 auto;
+  font-weight: var(--cp-font-semibold);
+  color: var(--cp-text-secondary);
+}
+
+.cpb-export-filename {
+  min-width: 0;
+  color: var(--cp-text-secondary);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
 @media (min-width: 561px) {
   .cpb-modal.cp-dialog {
     max-width: 420px;
@@ -951,6 +1018,27 @@
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .cpb-export-dialog.cp-dialog {
+    max-width: none;
+  }
+
+  .cpb-export-frame {
+    padding: 8px;
+  }
+
+  .cpb-export-img {
+    max-height: min(38dvh, 360px);
+  }
+
+  .cpb-export-dialog .cp-dialog-foot {
+    gap: 8px;
+  }
+
+  .cpb-export-dialog .cp-dialog-foot .cp-btn {
+    flex: 1 1 auto;
+    padding: 0 12px;
   }
 }
 

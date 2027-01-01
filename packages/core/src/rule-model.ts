@@ -6,7 +6,7 @@
  *  - 提供只读选择器（供 UI / 命令复用）；
  *  - 提供旧快照（无 ruleModelVersion、含 archived/班级 scope 规则）的迁移升级。
  */
-import { RULE_MODEL_VERSION } from './constants';
+import { RULE_IDS, RULE_MODEL_VERSION } from './constants';
 import type { ID, Rule, Snapshot } from './types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -92,6 +92,12 @@ function idOf(value: unknown): ID | null {
   return isRecord(value) && typeof value.id === 'string' && value.id !== '' ? value.id : null;
 }
 
+/** v3 起默认规则库移除练习满分：其通用规则及班级副本（sourceRuleId 或 id 相同）一并清理 */
+function isRetiredPracticeFullRule(rule: Record<string, unknown>): boolean {
+  if (rule.id === RULE_IDS.practiceFull) return true;
+  return rule.sourceRuleId === RULE_IDS.practiceFull;
+}
+
 function upgradeRuleContainer(container: Record<string, unknown>): {
   rules: Record<string, unknown>[];
   ruleModelVersion: typeof RULE_MODEL_VERSION;
@@ -99,6 +105,15 @@ function upgradeRuleContainer(container: Record<string, unknown>): {
   const rawRules: Record<string, unknown>[] = Array.isArray(container.rules)
     ? container.rules.filter(isRecord)
     : [];
+
+  if (!isLegacyRuleContainer(container)) {
+    // v2 → v3：仅清理练习满分通用规则与班级副本，其他规则/班级排序与历史批次保持原样
+    return {
+      rules: rawRules.filter((rule) => !isRetiredPracticeFullRule(rule)),
+      ruleModelVersion: RULE_MODEL_VERSION,
+    };
+  }
+
   const rawClasses: Record<string, unknown>[] = Array.isArray(container.classes)
     ? container.classes.filter(isRecord)
     : [];
@@ -112,8 +127,10 @@ function upgradeRuleContainer(container: Record<string, unknown>): {
     if (item.archived !== true) activeClassIds.push(id);
   }
 
-  // 通用规则库：旧 scope='all' 且未 archived；archived=true 清理出通用库（历史批次含快照不受影响）
-  const libraryActive = rawRules.filter((rule) => rule.scope === 'all' && rule.archived !== true);
+  // 通用规则库：旧 scope='all' 且未 archived；archived=true 与已移除的 practice_full 清理出通用库（历史批次含快照不受影响）
+  const libraryActive = rawRules.filter(
+    (rule) => rule.scope === 'all' && rule.archived !== true && !isRetiredPracticeFullRule(rule),
+  );
   const libraryClones = libraryActive.map(cloneWithoutArchived);
   const activeLibraryIds = new Set<ID>();
   for (const rule of libraryActive) {
@@ -129,6 +146,7 @@ function upgradeRuleContainer(container: Record<string, unknown>): {
   }
   for (const rule of rawRules) {
     if (rule.scope === 'all' || rule.archived === true) continue;
+    if (isRetiredPracticeFullRule(rule)) continue;
     if (typeof rule.scope !== 'string' || !allClassIds.has(rule.scope)) continue;
     const sourceId = rule.sourceRuleId;
     if (
@@ -182,8 +200,17 @@ function upgradeRuleContainer(container: Record<string, unknown>): {
 
 function isLegacyRuleContainer(container: Record<string, unknown>): boolean {
   if (!Array.isArray(container.rules)) return false;
+  const hasArchived = container.rules.some((rule) => isRecord(rule) && hasOwn(rule, 'archived'));
+  if (hasArchived) return true;
+  const version = container.ruleModelVersion;
+  return typeof version !== 'number' || version < 2;
+}
+
+function needsRuleModelUpgrade(container: Record<string, unknown>): boolean {
+  if (!Array.isArray(container.rules)) return false;
+  if (isLegacyRuleContainer(container)) return true;
   if (container.ruleModelVersion !== RULE_MODEL_VERSION) return true;
-  return container.rules.some((rule) => isRecord(rule) && hasOwn(rule, 'archived'));
+  return container.rules.some((rule) => isRecord(rule) && isRetiredPracticeFullRule(rule));
 }
 
 export interface RuleModelUpgradeResult {
@@ -192,18 +219,18 @@ export interface RuleModelUpgradeResult {
 }
 
 /**
- * 将旧快照（以及归档快照）升级到规则模型 v2：
- *  - archived=true 的规则清理出通用库/班级库，批次历史不动；
- *  - 旧 scope='all' 规则留在通用库；
- *  - 每个在用班级按原 ruleAppliesToClass 初始化规则副本（旧 scope=classId 规则直接保留在该班）；
- *  - 已升级快照（ruleModelVersion=2 且无 archived 字段）原样返回。
+ * 将旧快照（以及归档快照）升级到规则模型 v3：
+ *  - 旧版（无 ruleModelVersion 或含 archived 字段）：archived=true 的规则清理出通用库/班级库，
+ *    每个在用班级初始化规则副本（旧 scope=classId 规则直接保留在该班），批次历史不动；
+ *  - v2 → v3：仅移除练习满分（rule.practice_full）通用规则及其班级副本，其他规则与班级规则不变；
+ *  - 清理后 ruleModelVersion=3；已是最新结构且无练习满分残留的快照原样返回（迁移幂等）。
  */
 export function upgradeSnapshotRuleModel(raw: unknown): RuleModelUpgradeResult {
   if (!isRecord(raw)) return { value: raw, migrated: false };
   let migrated = false;
   let top: Record<string, unknown> = raw;
 
-  if (isLegacyRuleContainer(raw)) {
+  if (needsRuleModelUpgrade(raw)) {
     const upgraded = upgradeRuleContainer(raw);
     top = { ...raw, ...upgraded };
     migrated = true;
@@ -214,7 +241,7 @@ export function upgradeSnapshotRuleModel(raw: unknown): RuleModelUpgradeResult {
     const nextArchives = top.archives.map((archive) => {
       if (!isRecord(archive) || !isRecord(archive.snapshot)) return archive;
       const archivedSnapshot = archive.snapshot;
-      if (!isLegacyRuleContainer(archivedSnapshot)) return archive;
+      if (!needsRuleModelUpgrade(archivedSnapshot)) return archive;
       const upgraded = upgradeRuleContainer(archivedSnapshot);
       archivesChanged = true;
       return { ...archive, snapshot: { ...archivedSnapshot, ...upgraded } };

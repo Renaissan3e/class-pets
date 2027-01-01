@@ -126,8 +126,8 @@ function formatNameList(items: readonly ScorePreviewItem[], nameOf: (student: St
 
 /**
  * Toast 文案：
- *  - 单人：「已给 Ada +1（练习满分）· Lv.1 → Lv.2」
- *  - 多人：「已给 3 人 +1（练习满分）· 实际 +2（1 人成长值已为 0，无法再扣）· 降级 1 人（Cindy）」
+ *  - 单人：「已给 Ada +1（老师点名表扬）· Lv.1 → Lv.2」
+ *  - 多人：「已给 3 人 +1（老师点名表扬）· 实际 +2（1 人成长值已为 0，无法再扣）· 降级 1 人（Cindy）」
  */
 export function describeScoreResult(input: {
   preview: ScorePreviewSummary;

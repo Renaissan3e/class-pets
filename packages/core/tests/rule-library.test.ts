@@ -17,18 +17,20 @@ import type { Rule, TermArchive } from '../src/index';
 import { T0, T1, T2, TestEnv } from './helpers';
 
 describe('规则库模型：通用规则库 + 班级独立规则库', () => {
-  it('新建班级默认复制通用库中所有 manual.enabled 的可手动规则，跳过不可手动规则', () => {
+  it('新建班级默认复制通用库中所有 manual.enabled 的规则（默认 14 条，无练习满分）', () => {
     const env = new TestEnv();
     const cls = env.addClass('一班');
     expect(env.snapshot.ruleModelVersion).toBe(RULE_MODEL_VERSION);
     const library = libraryRules(env.snapshot);
-    expect(library).toHaveLength(15);
+    expect(library).toHaveLength(14);
+    expect(library.every((rule) => rule.manual?.enabled === true)).toBe(true);
+    expect(library.some((rule) => rule.id === RULE_IDS.practiceFull)).toBe(false);
     const expectedManual = library.filter((rule) => rule.manual?.enabled === true);
     expect(expectedManual).toHaveLength(14);
     const copies = classRulesOf(env.snapshot, cls);
     expect(copies).toHaveLength(14);
     expect(copies.map((rule) => rule.sourceRuleId).sort()).toEqual(expectedManual.map((rule) => rule.id).sort());
-    // 自动导入专用规则（manual.enabled=false）默认不进入班级规则库
+    // 已移除的 practice_full 不进入通用库或班级规则库
     expect(copies.some((rule) => rule.sourceRuleId === RULE_IDS.practiceFull)).toBe(false);
     // 副本内容拷贝当前通用规则：名称/分类/方向/分值/别名等，id 独立且 scope=classId
     for (const copy of copies) {
@@ -128,10 +130,19 @@ describe('规则库模型：通用规则库 + 班级独立规则库', () => {
       ok: false,
       code: 'DUPLICATE',
     });
-    // 通用库 manual.enabled=false 的规则不能加入班级
-    expect(env.run({ type: 'classRule.add', classId: cls, libraryRuleId: RULE_IDS.practiceFull }).result).toMatchObject({
+    // 通用库 manual.enabled=false 的自定义规则仍可创建，但不能加入班级
+    const nonManual = env.must<{ ruleId: string }>({
+      type: 'rule.add',
+      rule: { name: '仅自动导入规则', category: '行为类指标', manual: { enabled: false, direction: 'add', points: 1 } },
+    }).ruleId;
+    expect(env.run({ type: 'classRule.add', classId: cls, libraryRuleId: nonManual }).result).toMatchObject({
       ok: false,
       code: 'INVALID',
+    });
+    // 已从默认库移除的 practice_full 不存在（NOT_FOUND）
+    expect(env.run({ type: 'classRule.add', classId: cls, libraryRuleId: RULE_IDS.practiceFull }).result).toMatchObject({
+      ok: false,
+      code: 'NOT_FOUND',
     });
     expect(env.run({ type: 'classRule.add', classId: 'nope', libraryRuleId: added }).result).toMatchObject({
       ok: false,
@@ -262,7 +273,7 @@ describe('规则库模型：通用规则库 + 班级独立规则库', () => {
     // 空班级物理删除时清理其班级规则
     env.must({ type: 'class.delete', classId: cls });
     expect(env.snapshot.rules.some((rule) => rule.scope === cls)).toBe(false);
-    expect(libraryRules(env.snapshot)).toHaveLength(15);
+    expect(libraryRules(env.snapshot)).toHaveLength(14);
   });
 
   it('score.manual 使用班级规则计分；班级规则后续修改/删除不影响历史批次显示与撤回', () => {
@@ -286,7 +297,7 @@ describe('规则库模型：通用规则库 + 班级独立规则库', () => {
     expect(validateSnapshot(env.snapshot).ok).toBe(true);
   });
 
-  it('rule.resetDefaults：恢复 15 条默认并移除自定义规则；同步移除源自自定义规则的班级规则，保留默认规则班级副本', () => {
+  it('rule.resetDefaults：恢复 14 条默认可手动规则（无练习满分）并移除自定义规则；同步移除源自自定义规则的班级规则，保留默认规则班级副本', () => {
     const env = new TestEnv();
     const cls = env.addClass('一班');
     const praiseClass = env.classRuleId(cls, RULE_IDS.praise);
@@ -300,6 +311,9 @@ describe('规则库模型：通用规则库 + 班级独立规则库', () => {
     const reset = env.must<{ removedCustom: number; removedClassRules: number; total: number }>({ type: 'rule.resetDefaults' });
     expect(reset.removedCustom).toBe(1);
     expect(reset.removedClassRules).toBe(1);
+    expect(libraryRules(env.snapshot)).toHaveLength(14);
+    expect(libraryRules(env.snapshot).every((rule) => rule.manual?.enabled === true)).toBe(true);
+    expect(libraryRules(env.snapshot).some((rule) => rule.id === RULE_IDS.practiceFull)).toBe(false);
     expect(libraryRules(env.snapshot)).toEqual(createDefaultRules());
     expect(env.snapshot.rules.some((rule) => rule.id === custom || rule.id === customClass)).toBe(false);
     // 班级内对默认规则的专属修改在 resetDefaults 后保留（班级独立）
@@ -321,7 +335,7 @@ describe('规则库模型：通用规则库 + 班级独立规则库', () => {
 
     const data = env.must<{ archiveId: string }>({ type: 'term.startNew', name: '2027 春' }, T1);
     expect(env.snapshot.rules).toEqual(rulesBefore);
-    expect(libraryRules(env.snapshot)).toHaveLength(15);
+    expect(libraryRules(env.snapshot)).toHaveLength(14);
     expect(classRulesOf(env.snapshot, cls).find((rule) => rule.id === praiseClass)).toMatchObject({ name: '保留我' });
     const archive = env.snapshot.archives.find((item) => item.id === data.archiveId) as TermArchive;
     expect(archive.snapshot.rules).toEqual(rulesBefore);
@@ -380,6 +394,18 @@ describe('旧快照兼容与迁移', () => {
       ...rule,
       archived: rule.id === RULE_IDS.oralFull,
     }));
+    // 旧版默认规则库曾包含不可手动的练习满分（迁移时移除）
+    oldRules.unshift({
+      id: RULE_IDS.practiceFull,
+      name: '练习满分',
+      aliases: [],
+      category: '学习类指标',
+      scope: 'all',
+      manual: { enabled: false, direction: 'add', points: 1 },
+      autoImport: true,
+      archived: false,
+      sortOrder: 1,
+    });
     // 旧版班级专属规则（scope=classId）
     oldRules.push({
       id: 'rule.legacy_c1',
@@ -417,20 +443,23 @@ describe('旧快照兼容与迁移', () => {
     expect(snapshot.ruleModelVersion).toBe(RULE_MODEL_VERSION);
     expect(snapshot.rules.every((rule) => !('archived' in rule))).toBe(true);
     expect(snapshot.rules.some((rule) => rule.id === 'rule.legacy_archived_c1')).toBe(false);
-    // 通用库：旧 scope=all 且未 archived 的 14 条（oralFull 被清理），不含班级专属规则
+    // 通用库：旧 scope=all 且未 archived 的 13 条（oralFull 归档清理 + practice_full 移除），不含班级专属规则
     const library = libraryRules(snapshot);
-    expect(library).toHaveLength(14);
+    expect(library).toHaveLength(13);
     expect(library.some((rule) => rule.id === RULE_IDS.oralFull)).toBe(false);
+    expect(library.some((rule) => rule.id === RULE_IDS.practiceFull)).toBe(false);
     expect(library.some((rule) => rule.id === 'rule.legacy_c1')).toBe(false);
     // 在用班级一班：按原 ruleAppliesToClass 初始化（所有有效通用规则 + 原班级专属规则）
     const c1Rules = classRulesOf(snapshot, c1);
-    expect(c1Rules).toHaveLength(15);
+    expect(c1Rules).toHaveLength(14);
     expect(c1Rules.some((rule) => rule.id === 'rule.legacy_c1')).toBe(true);
-    expect(c1Rules.filter((rule) => typeof rule.sourceRuleId === 'string')).toHaveLength(14);
+    expect(c1Rules.filter((rule) => typeof rule.sourceRuleId === 'string')).toHaveLength(13);
     expect(c1Rules.some((rule) => rule.sourceRuleId === RULE_IDS.oralFull)).toBe(false);
+    expect(c1Rules.some((rule) => rule.sourceRuleId === RULE_IDS.practiceFull)).toBe(false);
     // 二班只得到通用库规则副本
-    expect(classRulesOf(snapshot, c2)).toHaveLength(14);
+    expect(classRulesOf(snapshot, c2)).toHaveLength(13);
     expect(classRulesOf(snapshot, c2).some((rule) => rule.id === 'rule.legacy_c1')).toBe(false);
+    expect(snapshot.rules.some((rule) => rule.id === RULE_IDS.practiceFull)).toBe(false);
     // 已归档三班不初始化规则副本
     expect(classRulesOf(snapshot, c3)).toHaveLength(0);
     // 历史批次完整保留（含引用已清理 oralFull 的 ruleRefs/effects）
@@ -529,7 +558,175 @@ describe('旧快照兼容与迁移', () => {
     expect(direct.ok).toBe(true);
   });
 
-  it('DEFAULT_RULE_ID_SET 常量与默认规则 id 保持一致', () => {
-    expect([...DEFAULT_RULE_ID_SET]).toEqual(Object.values(RULE_IDS));
+  it('v2 快照迁移：移除 practice_full 通用规则及班级副本，其他规则/班级规则与历史批次原样保留，且幂等', () => {
+    const env = new TestEnv();
+    const c1 = env.addClass('一班');
+    const c2 = env.addClass('二班');
+    const ada = env.addStudent(c1, 'Ada');
+    // 历史批次引用 practice_full（旧反馈表导入结果）
+    env.must({
+      type: 'import.apply',
+      plan: {
+        classId: c1,
+        source: {
+          fileName: 'f.xlsx',
+          sheetName: 'Sheet1',
+          title: 't',
+          templateId: null,
+          lessonNo: 1,
+          lessonDate: null,
+          parsedAt: T0,
+          sourceHash: 'practice-full-history',
+          hiddenSkipped: [],
+          hiddenIncluded: false,
+          totalRows: 1,
+          unmatchedIgnored: [],
+        },
+        rows: [
+          {
+            studentId: ada,
+            rawName: 'Ada',
+            effects: [
+              { ruleId: RULE_IDS.practiceFull, ruleName: '练习满分', points: 1, columnName: 'IP', rawText: '100' },
+            ],
+          },
+        ],
+      },
+    });
+    const legacyV2 = JSON.parse(JSON.stringify(env.snapshot)) as Record<string, unknown>;
+    legacyV2.ruleModelVersion = 2;
+    const baseRules = legacyV2.rules as Record<string, unknown>[];
+    const practiceLibrary = {
+      id: RULE_IDS.practiceFull,
+      name: '练习满分',
+      aliases: [],
+      category: '学习类指标',
+      scope: 'all',
+      manual: { enabled: false, direction: 'add', points: 1 },
+      autoImport: true,
+      sortOrder: 1,
+    };
+    const practiceClassCopy = {
+      id: 'cr_c1_practice_full',
+      name: '练习满分',
+      aliases: [],
+      category: '学习类指标',
+      scope: c1,
+      manual: { enabled: false, direction: 'add', points: 1 },
+      autoImport: true,
+      sourceRuleId: RULE_IDS.practiceFull,
+      sortOrder: 1,
+    };
+    const practiceClassCopyById = {
+      ...practiceClassCopy,
+      id: RULE_IDS.practiceFull,
+      scope: c2,
+      sourceRuleId: undefined,
+    };
+    delete (practiceClassCopyById as Record<string, unknown>).sourceRuleId;
+    baseRules.push(practiceLibrary, practiceClassCopy, practiceClassCopyById);
+    const batchesBefore = JSON.parse(JSON.stringify(env.snapshot.batches));
+
+    const migrated = migrateSnapshot(legacyV2);
+    expect(migrated.ok).toBe(true);
+    if (!migrated.ok) return;
+    expect(migrated.migrated).toBe(true);
+    const snapshot = migrated.snapshot;
+    expect(snapshot.ruleModelVersion).toBe(RULE_MODEL_VERSION);
+    expect(snapshot.rules.some((rule) => rule.id === RULE_IDS.practiceFull)).toBe(false);
+    expect(snapshot.rules.some((rule) => rule.sourceRuleId === RULE_IDS.practiceFull)).toBe(false);
+    // 其他规则与班级规则原样保留（种类/排序/内容不受影响）
+    expect(snapshot.rules.filter((rule) => rule.name !== '练习满分')).toEqual(
+      (baseRules as unknown as { name: string }[])
+        .filter((rule) => rule.name !== '练习满分')
+        .map((rule) => JSON.parse(JSON.stringify(rule))),
+    );
+    expect(snapshot.rules.filter((rule) => rule.scope === c1).map((rule) => rule.sourceRuleId).sort()).toEqual(
+      libraryRules(snapshot).map((rule) => rule.id).sort(),
+    );
+    // 历史批次（含 practice_full 的 ruleRefs/effects/ruleName）原样保留
+    expect(snapshot.batches).toEqual(batchesBefore);
+    expect(snapshot.students.find((s) => s.id === ada)?.growth).toBe(1);
+    expect(validateSnapshot(snapshot).ok).toBe(true);
+
+    // 幂等：再次迁移不再变化
+    const second = migrateSnapshot(snapshot);
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.migrated).toBe(false);
+    expect(second.snapshot).toEqual(snapshot);
+  });
+
+  it('旧归档 v2 快照加载时也清理 practice_full 通用规则与班级副本', () => {
+    const { legacy } = makeLegacySnapshot();
+    const withArchive = JSON.parse(JSON.stringify(legacy)) as Record<string, unknown>;
+    // 构造 v2 归档快照，含练习满分通用规则与班级副本
+    withArchive.archives = [
+      {
+        id: 'arc_v2',
+        name: '2025 秋',
+        startedAt: '2025-09-01',
+        endedAt: '2026-01-20',
+        archivedAt: T0,
+        summary: { classCount: 1, studentCount: 0, batchCount: 0, totalGrowth: 0, activeBatchCount: 0 },
+        snapshot: {
+          classes: [{ id: 'cls_arc', name: '旧班', sortOrder: 1, createdAt: T0, archived: false }],
+          students: [],
+          rules: [
+            {
+              id: RULE_IDS.practiceFull,
+              name: '练习满分',
+              aliases: [],
+              category: '学习类指标',
+              scope: 'all',
+              manual: { enabled: false, direction: 'add', points: 1 },
+              autoImport: true,
+              sortOrder: 1,
+            },
+            {
+              id: 'cr_cls_arc_practice_full',
+              name: '练习满分',
+              aliases: [],
+              category: '学习类指标',
+              scope: 'cls_arc',
+              manual: { enabled: false, direction: 'add', points: 1 },
+              autoImport: true,
+              sourceRuleId: RULE_IDS.practiceFull,
+              sortOrder: 1,
+            },
+            {
+              id: RULE_IDS.praise,
+              name: '老师点名表扬',
+              aliases: [],
+              category: '行为类指标',
+              scope: 'all',
+              manual: { enabled: true, direction: 'add', points: 1 },
+              autoImport: false,
+              sortOrder: 2,
+            },
+          ],
+          ruleModelVersion: 2,
+          templates: [],
+          imageLibrary: [],
+          batches: [],
+          levelThresholds: [0, 3, 8, 14, 21, 29, 37, 46],
+        },
+      },
+    ];
+    const migrated = migrateSnapshot(withArchive);
+    expect(migrated.ok).toBe(true);
+    if (!migrated.ok) return;
+    const archive = migrated.snapshot.archives[0] as TermArchive;
+    expect(archive.snapshot.ruleModelVersion).toBe(RULE_MODEL_VERSION);
+    expect(archive.snapshot.rules.some((rule) => rule.id === RULE_IDS.practiceFull)).toBe(false);
+    expect(archive.snapshot.rules.some((rule) => rule.sourceRuleId === RULE_IDS.practiceFull)).toBe(false);
+    expect(archive.snapshot.rules.some((rule) => rule.id === RULE_IDS.praise && rule.scope === 'all')).toBe(true);
+    expect(validateSnapshot(migrated.snapshot).ok).toBe(true);
+  });
+
+  it('DEFAULT_RULE_ID_SET 常量与默认规则 id 保持一致（14 条，不含 practiceFull）', () => {
+    expect([...DEFAULT_RULE_ID_SET]).toEqual(createDefaultRules().map((rule) => rule.id));
+    expect(DEFAULT_RULE_ID_SET.has(RULE_IDS.practiceFull)).toBe(false);
+    expect(Object.values(RULE_IDS)).toContain(RULE_IDS.practiceFull); // 常量仍保留供旧导入兼容
   });
 });

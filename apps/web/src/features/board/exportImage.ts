@@ -4,6 +4,7 @@
  *  - 纯前端、同源素材：宠物图用原卡片同一套 `pets/<petId>/level-N.webp`（按当前成长值取当前等级），
  *    加载失败用 `pets/egg.webp` 鸡蛋兜底；不使用跨域图片，导出不会触发 Canvas 污染；
  *  - 画布固定宽 1600px，高度随学生数自适应；大班自动多列（最多 6 列）排布，全部在读学生都会出现；
+ *  - 画面只包含页头（标题/班级名/日期）与学生卡片，底部不再绘制解释性页脚文字，仅保留底部留白；
  *  - 内容只读取传入的快照数据（班级名 / 学期名 / 学生当前成长值与等级 / 显示名模式），不写任何数据；
  *  - 纯布局与文件名校验函数（exportColumns / planBoardExport / boardExportFileName）不依赖 DOM，可在 Node 单测。
  */
@@ -20,7 +21,8 @@ export const EXPORT_IMAGE_WIDTH = 1600;
 
 const OUTER_PAD = 64;
 const GRID_TOP = 148;
-const FOOTER_SPACE = 66;
+/** 底部仅保留留白（不绘制页脚文字、不为其预留额外高度） */
+export const EXPORT_BOTTOM_PADDING = 40;
 
 const FONT_STACK =
   "'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Segoe UI', system-ui, sans-serif";
@@ -87,7 +89,7 @@ export function planBoardExport(count: number): BoardExportPlan {
   const rowGap = cols >= 5 ? 18 : 22;
   const cardWidth = Math.floor((EXPORT_IMAGE_WIDTH - OUTER_PAD * 2 - columnGap * (cols - 1)) / cols);
   const cardHeight = exportCardHeight(cols);
-  const height = GRID_TOP + rows * cardHeight + (rows - 1) * rowGap + FOOTER_SPACE;
+  const height = GRID_TOP + rows * cardHeight + (rows - 1) * rowGap + EXPORT_BOTTOM_PADDING;
   return {
     width: EXPORT_IMAGE_WIDTH,
     height,
@@ -617,12 +619,7 @@ export async function exportBoardImage(input: BoardExportInput): Promise<BoardEx
     ctx.fillText(truncateToWidth(ctx, subGrowth, width - padX * 2), x + width / 2, growthTop + 32);
   });
 
-  /* ---------- 页脚 ---------- */
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  setFont(ctx, 13.5, 500);
-  ctx.fillStyle = COLOR.textMuted;
-  ctx.fillText('由「班级宠物」本地生成 · 数据为导出时的只读快照', plan.width / 2, plan.height - 28);
+  /* 底部不再绘制解释性页脚文字：画布高度 = 卡片网格 + EXPORT_BOTTOM_PADDING 留白 */
 
   /* ---------- 导出 PNG（全部同源图片，不会触发画布污染） ---------- */
   const blob = await new Promise<Blob>((resolve, reject) => {

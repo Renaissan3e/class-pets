@@ -14,6 +14,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -27,6 +28,8 @@ import {
   AlertTriangle,
   ArrowLeft,
   CalendarDays,
+  Copy,
+  Download,
   ImageDown,
   LoaderCircle,
   LockKeyhole,
@@ -54,7 +57,7 @@ import { useAppStore } from '../../store/appStore';
 import { activeClasses, activeStudents, resolveCurrentClassId } from '../../store/selectors';
 import { PIN_MAX_LENGTH, verifyPin } from './pin';
 import { buildPetMap, getCachedPetPack, loadPetPack, petImageUrl } from './pets';
-import { exportBoardImage, triggerDownload } from './exportImage';
+import { exportBoardImage, triggerDownload, type BoardExportResult } from './exportImage';
 import './board.css';
 
 const TOOLBAR_IDLE_MS = 3000;
@@ -63,6 +66,11 @@ const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '�
 const DEFAULT_PET_COLOR = '#EDE7FF';
 
 type ExitModal = null | 'pin' | 'confirm';
+
+interface ExportPreviewState {
+  result: BoardExportResult;
+  url: string;
+}
 
 /** 大屏密度分档（纯展示映射，见 docs/ui-redesign-plan.md E.4 / D.8）：按在读学生数选择列×行。 */
 export type BoardDensity =
@@ -477,11 +485,18 @@ export default function BoardPage() {
   const hideTimerRef = useRef<number | null>(null);
 
   const [exitModal, setExitModal] = useState<ExitModal>(null);
+  const [exportPreview, setExportPreview] = useState<ExportPreviewState | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [copying, setCopying] = useState(false);
+  const exportingRef = useRef(false);
+  const copyingRef = useRef(false);
+  const previewUrlRef = useRef<string | null>(null);
+  const exportButtonRef = useRef<HTMLButtonElement | null>(null);
   const modalOpenRef = useRef(false);
 
   useEffect(() => {
-    modalOpenRef.current = exitModal !== null;
-    interactiveRef.current = focusWithin || exitModal !== null;
+    modalOpenRef.current = exitModal !== null || exportPreview !== null;
+    interactiveRef.current = focusWithin || exitModal !== null || exportPreview !== null;
     if (hideTimerRef.current !== null) {
       window.clearTimeout(hideTimerRef.current);
       hideTimerRef.current = null;
@@ -492,7 +507,23 @@ export default function BoardPage() {
       hideTimerRef.current = null;
       setToolbarShown(false);
     }, TOOLBAR_IDLE_MS);
-  }, [focusWithin, exitModal]);
+  }, [focusWithin, exitModal, exportPreview]);
+
+  // 预览图的 Object URL 生命周期：替换/关闭/卸载时在 DOM 卸载后回收，避免关闭前失效导致裂图
+  useEffect(() => {
+    if (exportPreview === null) return;
+    const url = exportPreview.url;
+    return () => {
+      URL.revokeObjectURL(url);
+      if (previewUrlRef.current === url) previewUrlRef.current = null;
+    };
+  }, [exportPreview]);
+
+  // 生成中导出按钮被禁用时浏览器会把焦点移到 body；在预览打开的同一次提交里先把焦点放回导出按钮，
+  // 这样共享 Dialog 记录的「关闭后还原焦点」目标就是导出按钮。
+  useLayoutEffect(() => {
+    if (exportPreview !== null) exportButtonRef.current?.focus({ preventScroll: true });
+  }, [exportPreview]);
 
   useEffect(
     () => () => {
@@ -619,6 +650,8 @@ export default function BoardPage() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      // 导出预览弹窗打开（或正在生成）时，Esc 由共享 Dialog 处理 / 忽略，不触发退出流程
+      if (exportPreview !== null || exportingRef.current) return;
       if (modalOpenRef.current) {
         if (verifyingRef.current) return;
         event.preventDefault();
@@ -633,7 +666,7 @@ export default function BoardPage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [openExitFlow, closeExitModal]);
+  }, [openExitFlow, closeExitModal, exportPreview]);
 
   const handleExitConfirmed = useCallback(() => {
     setExitModal(null);
@@ -678,9 +711,11 @@ export default function BoardPage() {
     [handleExitConfirmed, pin],
   );
 
-  /* ---------- 导出当前班级图片（本地 Canvas 绘制，只读快照） ---------- */
-  const [exporting, setExporting] = useState(false);
-  const exportingRef = useRef(false);
+  /* ---------- 导出当前班级图片（本地 Canvas 绘制 → 预览弹窗：下载 / 复制） ---------- */
+  const closeExportPreview = useCallback(() => {
+    if (copyingRef.current) return;
+    setExportPreview(null);
+  }, []);
 
   const handleExportImage = useCallback(async () => {
     if (exportingRef.current) return;
@@ -691,6 +726,7 @@ export default function BoardPage() {
     exportingRef.current = true;
     setExporting(true);
     try {
+      // 每次点击都基于当前页面快照重新绘制（成长值 / 姓名变化即时反映）
       const result = await exportBoardImage({
         className: currentClass.name,
         termName,
@@ -700,8 +736,10 @@ export default function BoardPage() {
         petMap,
         date: new Date(),
       });
-      triggerDownload(result.blob, result.filename);
-      showToast({ message: `已导出图片：${result.filename}（${result.width}×${result.height}）`, tone: 'success' });
+      const url = URL.createObjectURL(result.blob);
+      if (previewUrlRef.current !== null) URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = url;
+      setExportPreview({ result, url });
     } catch (error) {
       showToast({
         message: `导出图片失败：${error instanceof Error ? error.message : '未知错误'}`,
@@ -712,6 +750,35 @@ export default function BoardPage() {
       setExporting(false);
     }
   }, [currentClass, students, termName, thresholds, nameMode, petMap, showToast]);
+
+  const handleDownloadPreview = useCallback(() => {
+    if (exportPreview === null) return;
+    triggerDownload(exportPreview.result.blob, exportPreview.result.filename);
+    showToast({ message: `已下载图片：${exportPreview.result.filename}`, tone: 'success' });
+  }, [exportPreview, showToast]);
+
+  const handleCopyPreview = useCallback(async () => {
+    if (exportPreview === null || copyingRef.current) return;
+    copyingRef.current = true;
+    setCopying(true);
+    try {
+      if (typeof ClipboardItem === 'undefined' || typeof navigator.clipboard?.write !== 'function') {
+        throw new Error('当前浏览器不支持复制图片到剪贴板');
+      }
+      const item = new ClipboardItem({ 'image/png': exportPreview.result.blob });
+      await navigator.clipboard.write([item]);
+      showToast({ message: '已复制图片，可直接粘贴到班级群', tone: 'success' });
+    } catch (error) {
+      const detail = error instanceof Error && error.message !== '' ? error.message : '当前环境不支持复制图片';
+      showToast({
+        message: `复制图片失败：${detail}。可点击「下载图片」保存后再发送。`,
+        tone: 'error',
+      });
+    } finally {
+      copyingRef.current = false;
+      setCopying(false);
+    }
+  }, [exportPreview, showToast]);
 
   /* ---------- 派生展示值 ---------- */
   const statusText = localStatusText(persistence === 'memory' ? 'memory' : 'indexeddb');
@@ -805,12 +872,13 @@ export default function BoardPage() {
           </div>
 
           <button
+            ref={exportButtonRef}
             type="button"
             className="cpb-tool cpb-tool-export"
             onClick={() => void handleExportImage()}
             disabled={exporting || isEmpty}
             aria-busy={exporting ? true : undefined}
-            title="把当前班级的宠物卡片导出为 PNG 图片（可发到班级群，离线可用）"
+            title="生成当前班级宠物卡片图片并预览（可下载或复制到班级群，离线可用）"
           >
             {exporting ? (
               <LoaderCircle className="cpb-spin" aria-hidden="true" />
@@ -880,6 +948,68 @@ export default function BoardPage() {
           宠物素材清单加载失败，已使用表情占位显示
         </div>
       ) : null}
+
+      <Dialog
+        open={exportPreview !== null}
+        title="导出图片预览"
+        description="预览当前班级的宠物卡片图片：可下载 PNG，或直接复制图片粘贴到班级群。"
+        onClose={closeExportPreview}
+        size="lg"
+        className="cpb-export-dialog"
+        busy={copying}
+        icon={<ImageDown size={18} aria-hidden="true" />}
+        footer={
+          <>
+            <button type="button" className="cp-btn cp-btn-secondary" onClick={closeExportPreview} disabled={copying}>
+              关闭
+            </button>
+            <button
+              type="button"
+              className="cp-btn cp-btn-secondary"
+              onClick={() => void handleCopyPreview()}
+              disabled={copying || exportPreview === null}
+              aria-busy={copying ? true : undefined}
+            >
+              {copying ? (
+                <LoaderCircle size={16} className="cpb-spin" aria-hidden="true" />
+              ) : (
+                <Copy size={16} aria-hidden="true" />
+              )}
+              {copying ? '复制中…' : '复制图片'}
+            </button>
+            <button
+              type="button"
+              className="cp-btn cp-btn-primary"
+              onClick={handleDownloadPreview}
+              disabled={copying || exportPreview === null}
+            >
+              <Download size={16} aria-hidden="true" />
+              下载图片
+            </button>
+          </>
+        }
+      >
+        {exportPreview !== null ? (
+          <div className="cpb-export-preview">
+            <div className="cpb-export-frame">
+              <img
+                className="cpb-export-img"
+                src={exportPreview.url}
+                alt={`导出预览：${exportPreview.result.filename}`}
+                draggable={false}
+              />
+            </div>
+            <p className="cpb-export-meta">
+              <span className="cp-num">
+                {exportPreview.result.width} × {exportPreview.result.height} px
+              </span>
+              <span className="cpb-export-filename" title={exportPreview.result.filename}>
+                {exportPreview.result.filename}
+              </span>
+            </p>
+          </div>
+        ) : null}
+      </Dialog>
 
       <Dialog
         open={exitModal === 'pin'}

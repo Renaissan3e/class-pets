@@ -1,6 +1,6 @@
 /**
  * 班级宠物 —— 默认常量（冻结）
- * 默认 15 条规则库、默认成长曲线、默认导入计分参数、空快照工厂。
+ * 默认 14 条规则库（全部可手动）、默认成长曲线、默认导入计分参数、空快照工厂。
  */
 import type {
   ColumnPolicyKind,
@@ -13,8 +13,12 @@ import type {
 
 export const APP_ID = 'class-pets' as const;
 export const SCHEMA_VERSION = 1 as const;
-/** 规则模型版本：2 = 通用规则库（scope='all'）+ 班级独立规则副本（scope=classId） */
-export const RULE_MODEL_VERSION = 2 as const;
+/**
+ * 规则模型版本：
+ * 2 = 通用规则库（scope='all'）+ 班级独立规则副本（scope=classId）；
+ * 3 = 默认规则库移除练习满分（rule.practice_full），旧快照迁移时清理其通用/班级规则副本。
+ */
+export const RULE_MODEL_VERSION = 3 as const;
 
 /** 每只宠物 8 阶段，对应 Lv.1–Lv.8（每级一张图） */
 export const PET_STAGE_COUNT = 8;
@@ -24,7 +28,10 @@ export const LEVEL_COUNT = 8;
 /** 默认 8 级阈值（满级 46） */
 export const DEFAULT_LEVEL_THRESHOLDS: readonly number[] = Object.freeze([0, 3, 8, 14, 21, 29, 37, 46]);
 
-/** 固定规则 id（自动导入始终按固定 id 找规则，改名不影响） */
+/**
+ * 固定规则 id（自动导入始终按固定 id 找规则，改名不影响）。
+ * practiceFull 仅作旧反馈表/旧快照兼容保留，不再进入默认规则库。
+ */
 export const RULE_IDS = {
   practiceFull: 'rule.practice_full',
   dictWordFail: 'rule.dict_word_fail',
@@ -140,31 +147,32 @@ function defineRule(
 }
 
 /**
- * 默认 15 条规则库（清单 6.3 最终口径）。
+ * 默认 14 条规则库（全部 manual.enabled=true；不再包含不可手动的练习满分）。
  * manual.points 恒为正整数，方向由 manual.direction 表示；实际分值 = add ? +points : -points。
  */
 export function createDefaultRules(): Rule[] {
   return [
-    defineRule(RULE_IDS.practiceFull, '练习满分', '学习类指标', 'add', 1, false, true, 1),
-    defineRule(RULE_IDS.dictWordFail, '单词默写不合格', '学习类指标', 'deduct', 1, true, true, 2),
-    defineRule(RULE_IDS.dictIrregularFail, '不规则默写不合格', '学习类指标', 'deduct', 1, true, true, 3),
-    defineRule(RULE_IDS.homeworkMissing, '未完成作业', '学习类指标', 'deduct', 1, true, true, 4),
-    defineRule(RULE_IDS.oralPass, '打卡达标', '学习类指标', 'add', 1, true, true, 5),
-    defineRule(RULE_IDS.oralFull, '打卡全勤', '学习类指标', 'add', 2, true, true, 6),
-    defineRule(RULE_IDS.oralMiss, '打卡未达标', '学习类指标', 'deduct', 1, true, true, 7),
-    defineRule(RULE_IDS.reciteDone, '按时完成背诵', '行为类指标', 'add', 1, true, true, 8),
-    defineRule(RULE_IDS.late, '上课迟到', '行为类指标', 'deduct', 1, true, true, 9),
-    defineRule(RULE_IDS.interactWin, '课堂互动获胜小组', '行为类指标', 'add', 1, true, false, 10),
-    defineRule(RULE_IDS.praise, '老师点名表扬', '行为类指标', 'add', 1, true, false, 11),
-    defineRule(RULE_IDS.restroom, '上课去上卫生间', '行为类指标', 'deduct', 1, true, false, 12),
-    defineRule(RULE_IDS.criticize, '老师点名批评', '行为类指标', 'deduct', 1, true, false, 13),
-    defineRule(RULE_IDS.noMaterial, '忘带学具/教材', '行为类指标', 'deduct', 1, true, false, 14),
-    defineRule(RULE_IDS.litter, '课后留下垃圾', '健康类指标', 'deduct', 1, true, false, 15),
+    defineRule(RULE_IDS.dictWordFail, '单词默写不合格', '学习类指标', 'deduct', 1, true, true, 1),
+    defineRule(RULE_IDS.dictIrregularFail, '不规则默写不合格', '学习类指标', 'deduct', 1, true, true, 2),
+    defineRule(RULE_IDS.homeworkMissing, '未完成作业', '学习类指标', 'deduct', 1, true, true, 3),
+    defineRule(RULE_IDS.oralPass, '打卡达标', '学习类指标', 'add', 1, true, true, 4),
+    defineRule(RULE_IDS.oralFull, '打卡全勤', '学习类指标', 'add', 2, true, true, 5),
+    defineRule(RULE_IDS.oralMiss, '打卡未达标', '学习类指标', 'deduct', 1, true, true, 6),
+    defineRule(RULE_IDS.reciteDone, '按时完成背诵', '行为类指标', 'add', 1, true, true, 7),
+    defineRule(RULE_IDS.late, '上课迟到', '行为类指标', 'deduct', 1, true, true, 8),
+    defineRule(RULE_IDS.interactWin, '课堂互动获胜小组', '行为类指标', 'add', 1, true, false, 9),
+    defineRule(RULE_IDS.praise, '老师点名表扬', '行为类指标', 'add', 1, true, false, 10),
+    defineRule(RULE_IDS.restroom, '上课去上卫生间', '行为类指标', 'deduct', 1, true, false, 11),
+    defineRule(RULE_IDS.criticize, '老师点名批评', '行为类指标', 'deduct', 1, true, false, 12),
+    defineRule(RULE_IDS.noMaterial, '忘带学具/教材', '行为类指标', 'deduct', 1, true, false, 13),
+    defineRule(RULE_IDS.litter, '课后留下垃圾', '健康类指标', 'deduct', 1, true, false, 14),
   ];
 }
 
-/** 固定规则 id 集合（15 条默认规则；用于自动导入按固定 id 查找与恢复默认） */
-export const DEFAULT_RULE_ID_SET: ReadonlySet<string> = new Set(Object.values(RULE_IDS));
+/** 默认规则 id 集合（14 条默认规则；用于界面标记固定 id 与恢复默认） */
+export const DEFAULT_RULE_ID_SET: ReadonlySet<string> = new Set(
+  createDefaultRules().map((rule) => rule.id),
+);
 
 export function createDefaultSettings(): Settings {
   return {
@@ -203,7 +211,7 @@ export interface CreateSnapshotOptions {
   newId?: (prefix: string) => string;
 }
 
-/** 生成空快照：默认 15 条规则、默认曲线、空批次、term.name = '当前学期' */
+/** 生成空快照：默认 14 条规则、默认曲线、空批次、term.name = '当前学期' */
 export function createEmptySnapshot(options: CreateSnapshotOptions): Snapshot {
   const now = options.now;
   const newId = options.newId ?? defaultIdFactory(now);

@@ -16,9 +16,14 @@ import { T0, T1, T2, T3, TestEnv } from './helpers';
 
 const ORAL_COL = '每日口语打卡（4天达标，7天全勤）';
 
+/** 旧反馈表 effects 里 practice_full 仍按历史 ruleName 保留（默认规则库已移除该规则，import.apply 按 id/name 原样落账） */
+const LEGACY_RULE_NAMES: Record<string, string> = {
+  [RULE_IDS.practiceFull]: '练习满分',
+};
+
 function fx(ruleId: string, points: number, columnName = 'IP', rawText = String(points)): BatchEffect {
   const rule = createDefaultRules().find((item) => item.id === ruleId);
-  return { ruleId, ruleName: rule?.name ?? ruleId, points, columnName, rawText };
+  return { ruleId, ruleName: rule?.name ?? LEGACY_RULE_NAMES[ruleId] ?? ruleId, points, columnName, rawText };
 }
 
 function makeSource(overrides: Partial<ImportSource> = {}): ImportSource {

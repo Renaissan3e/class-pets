@@ -22,11 +22,13 @@ function ruleById(rules: Rule[], id: string): Rule {
 }
 
 describe('默认规则库 / 默认设置 / 空快照', () => {
-  it('默认 15 条规则：固定 id、名称、分类、分值、手动可用、自动导入标记', () => {
+  it('默认 14 条规则：固定 id、名称、分类、分值、全部可手动、自动导入标记，且不含练习满分', () => {
     const rules = createDefaultRules();
-    expect(rules).toHaveLength(15);
+    expect(rules).toHaveLength(14);
+    expect(rules.every((rule) => rule.manual?.enabled === true)).toBe(true);
+    expect(rules.some((rule) => rule.id === RULE_IDS.practiceFull)).toBe(false);
+    expect(rules.some((rule) => rule.name === '练习满分')).toBe(false);
     expect(rules.map((rule) => rule.id)).toEqual([
-      'rule.practice_full',
       'rule.dict_word_fail',
       'rule.dict_irregular_fail',
       'rule.homework_missing',
@@ -43,7 +45,6 @@ describe('默认规则库 / 默认设置 / 空快照', () => {
       'rule.litter',
     ]);
     const expected: [string, string, string, 'add' | 'deduct', number, boolean, boolean][] = [
-      [RULE_IDS.practiceFull, '练习满分', '学习类指标', 'add', 1, false, true],
       [RULE_IDS.dictWordFail, '单词默写不合格', '学习类指标', 'deduct', 1, true, true],
       [RULE_IDS.dictIrregularFail, '不规则默写不合格', '学习类指标', 'deduct', 1, true, true],
       [RULE_IDS.homeworkMissing, '未完成作业', '学习类指标', 'deduct', 1, true, true],
@@ -97,7 +98,7 @@ describe('默认规则库 / 默认设置 / 空快照', () => {
     expect(snapshot.clientUpdatedAt).toBe(T0);
     expect(snapshot.lastModifiedBy).toBeNull();
     expect(snapshot.term).toMatchObject({ name: '当前学期', startedAt: '2026-12-30' });
-    expect(snapshot.rules).toHaveLength(15);
+    expect(snapshot.rules).toHaveLength(14);
     expect(snapshot.classes).toEqual([]);
     expect(snapshot.students).toEqual([]);
     expect(snapshot.batches).toEqual([]);
@@ -414,10 +415,16 @@ describe('规则命令', () => {
       scope: 'all',
       manual: { enabled: true, direction: 'add', points: 2 },
       autoImport: false,
-      sortOrder: 16,
+      sortOrder: 15,
       aliases: ['发言'],
     });
     expect('archived' in rule).toBe(false);
+    // 自定义规则仍可选择不可手动（保留能力，不影响默认规则库）
+    const noManual = env.must<{ ruleId: string }>({
+      type: 'rule.add',
+      rule: { name: '仅自动导入', category: '行为类指标', manual: { enabled: false, direction: 'add', points: 1 }, autoImport: false },
+    }).ruleId;
+    expect(ruleById(env.snapshot.rules, noManual).manual).toEqual({ enabled: false, direction: 'add', points: 1 });
     expect(env.run({ type: 'rule.add', rule: { name: '积极发言', category: 'x', manual: null } }).result).toMatchObject({ ok: false, code: 'DUPLICATE' });
     expect(env.run({ type: 'rule.add', rule: { name: '', category: 'x', manual: null } }).result).toMatchObject({ ok: false, code: 'INVALID' });
     expect(env.run({ type: 'rule.add', rule: { name: 'X1', category: 'x', manual: { enabled: true, direction: 'add', points: 0 } } }).result).toMatchObject({ ok: false, code: 'INVALID' });
@@ -497,7 +504,7 @@ describe('规则命令', () => {
     expect(env.run({ type: 'rule.reorder', orderedIds: ['nope'] }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
   });
 
-  it('rule.resetDefaults：恢复 15 条默认规则；自定义规则移除并同步移除源自它的班级规则', () => {
+  it('rule.resetDefaults：恢复 14 条默认规则（无练习满分）；自定义规则移除并同步移除源自它的班级规则', () => {
     const env = new TestEnv();
     const cls = env.addClass('班');
     const ada = env.addStudent(cls, 'Ada');
@@ -509,8 +516,11 @@ describe('规则命令', () => {
     env.must({ type: 'score.manual', ruleId: usedClassRule, studentIds: [ada] });
 
     const reset = env.must<{ removedCustom: number; archivedCustom: number; removedClassRules: number; total: number }>({ type: 'rule.resetDefaults' });
-    expect(reset).toEqual({ removedCustom: 2, archivedCustom: 0, removedClassRules: 1, total: 28 });
+    expect(reset).toEqual({ removedCustom: 2, archivedCustom: 0, removedClassRules: 1, total: 27 });
     const libraryRules = env.snapshot.rules.filter((r) => r.scope === 'all');
+    expect(libraryRules).toHaveLength(14);
+    expect(libraryRules.every((r) => r.manual?.enabled === true)).toBe(true);
+    expect(libraryRules.some((r) => r.id === RULE_IDS.practiceFull)).toBe(false);
     expect(libraryRules).toEqual(createDefaultRules());
     expect(env.snapshot.rules.some((r) => r.id === used)).toBe(false);
     expect(env.snapshot.rules.some((r) => r.id === usedClassRule)).toBe(false);
