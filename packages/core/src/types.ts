@@ -38,8 +38,8 @@ export interface Snapshot {
   students: Student[];
   /** 通用规则库（scope='all'）与各班级规则副本（scope=classId）统一存放 */
   rules: Rule[];
-  /** 规则模型版本：3 = 通用规则库 + 班级独立规则库（默认规则库已移除练习满分）；旧快照缺省，加载时迁移 */
-  ruleModelVersion?: 3;
+  /** 规则模型版本：4 = 通用规则库 + 班级独立规则库（默认规则库含可手动练习满分）；旧快照缺省，加载时迁移 */
+  ruleModelVersion?: 4;
   /** 列策略记忆（仅保存老师手工覆盖过的列策略） */
   templates: FeedbackTemplate[];
   /** 嵌入图片哈希 → 语义 */
@@ -249,7 +249,7 @@ export interface TermArchiveSnapshot {
   classes: ClassRoom[];
   students: Student[];
   rules: Rule[];
-  ruleModelVersion?: 3;
+  ruleModelVersion?: 4;
   templates: FeedbackTemplate[];
   imageLibrary: ImageLabel[];
   batches: ScoringBatch[];

@@ -19,7 +19,7 @@ import {
 } from './constants';
 import type { BatchRuleTotal, ColumnPolicyKind, ID, Rule } from './types';
 
-/** 默认规则库副本（只读使用；仅用于列策略引擎的默认分值与固定 id；已不含 rule.practice_full） */
+/** 默认规则库副本（只读使用；仅用于列策略引擎的默认分值与固定 id；含可手动加分的 rule.practice_full） */
 const DEFAULT_RULES: readonly Rule[] = createDefaultRules();
 
 // ---------------------------------------------------------------------------
@@ -472,15 +472,10 @@ const DEFAULT_RULE_BY_ID: ReadonlyMap<ID, Rule> = new Map(
   DEFAULT_RULES.map((rule) => [rule.id, rule] as const),
 );
 
-/** 旧反馈表自动导入兼容的降级元数据（仅用于缺失规则时的展示名称/默认分值与 warning） */
-const LEGACY_AUTO_RULE_FALLBACKS: Partial<Record<AutoRuleKind, { ruleName: string; points: number }>> = {
-  practice_full: { ruleName: '练习满分', points: 1 },
-};
-
 /**
- * 构建自动规则表。rules 省略时使用默认 14 条规则（不含 practice_full）；传入 snapshot.rules 时：
+ * 构建自动规则表。rules 省略时使用默认 15 条规则（含 practice_full）；传入 snapshot.rules 时：
  *  - 读取老师修改后的名称与分值；
- *  - 缺失（被删除，或已从默认库移除的 practice_full）或关闭 autoImport / 无 manual 的规则 enabled=false。
+ *  - 缺失（被删除）或关闭 autoImport / 无 manual 的规则 enabled=false。
  */
 export function buildAutoRuleTable(rules?: readonly Rule[]): Record<AutoRuleKind, AutoRuleInfo> {
   const byId = new Map<ID, Rule>();
@@ -489,16 +484,15 @@ export function buildAutoRuleTable(rules?: readonly Rule[]): Record<AutoRuleKind
   for (const kind of AUTO_RULE_KINDS) {
     const ruleId = AUTO_RULE_IDS[kind];
     const def = DEFAULT_RULE_BY_ID.get(ruleId);
-    const fallback = LEGACY_AUTO_RULE_FALLBACKS[kind];
-    const fallbackName = def?.name ?? fallback?.ruleName ?? ruleId;
-    const fallbackPoints = def ? ruleSignedPoints(def) : (fallback?.points ?? DEFAULT_POINTS[kind]);
+    const defaultName = def?.name ?? ruleId;
+    const defaultPoints = def ? ruleSignedPoints(def) : DEFAULT_POINTS[kind];
     const actual = byId.get(ruleId);
     if (!actual) {
-      table[kind] = { ruleId, ruleName: fallbackName, points: fallbackPoints, enabled: false };
+      table[kind] = { ruleId, ruleName: defaultName, points: defaultPoints, enabled: false };
     } else {
       table[kind] = {
         ruleId,
-        ruleName: actual.name || fallbackName,
+        ruleName: actual.name || defaultName,
         points: ruleSignedPoints(actual),
         enabled: actual.archived !== true && actual.autoImport && actual.manual !== null,
       };
@@ -556,7 +550,7 @@ export interface RowOptions {
 
 /**
  * 一行学生的效果聚合：
- *  - 满分列（旧 practice_full）：规则存在于所传规则表时每个满分列各计分（可累计）；默认库已移除该规则，缺失时按降级跳过并告警；
+ *  - 练习满分（practice_full）：每个满分列 +1（可累计）；默认规则库已含该规则，规则表缺失时按降级跳过并告警；
  *  - 未完成作业：每列各 −1（notDoneStacksPerItem 默认 true）；
  *  - 上课迟到：全课最多 1 次（latenessOncePerLesson 默认 true）；
  *  - 默写不合格、按时完成背诵、口语三类：每列至多 1 次（由 computeColumnEffects 保证）。

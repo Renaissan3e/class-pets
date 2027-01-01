@@ -6,7 +6,13 @@
  *  - 提供只读选择器（供 UI / 命令复用）；
  *  - 提供旧快照（无 ruleModelVersion、含 archived/班级 scope 规则）的迁移升级。
  */
-import { RULE_IDS, RULE_MODEL_VERSION } from './constants';
+import {
+  RULE_IDS,
+  RULE_MODEL_VERSION,
+  RULE_POINTS_MAX,
+  RULE_POINTS_MIN,
+  createDefaultRules,
+} from './constants';
 import type { ID, Rule, Snapshot } from './types';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -82,8 +88,12 @@ export function findClassRule(snapshot: Snapshot, ruleId: ID): Rule | undefined 
 // 旧快照规则模型迁移
 // ---------------------------------------------------------------------------
 
+function cloneRule(rule: Record<string, unknown>): Record<string, unknown> {
+  return JSON.parse(JSON.stringify(rule)) as Record<string, unknown>;
+}
+
 function cloneWithoutArchived(rule: Record<string, unknown>): Record<string, unknown> {
-  const copy = JSON.parse(JSON.stringify(rule)) as Record<string, unknown>;
+  const copy = cloneRule(rule);
   delete copy.archived;
   return copy;
 }
@@ -92,28 +102,75 @@ function idOf(value: unknown): ID | null {
   return isRecord(value) && typeof value.id === 'string' && value.id !== '' ? value.id : null;
 }
 
-/** v3 起默认规则库移除练习满分：其通用规则及班级副本（sourceRuleId 或 id 相同）一并清理 */
-function isRetiredPracticeFullRule(rule: Record<string, unknown>): boolean {
-  if (rule.id === RULE_IDS.practiceFull) return true;
-  return rule.sourceRuleId === RULE_IDS.practiceFull;
+function isGeneralPracticeFullRule(rule: Record<string, unknown>): boolean {
+  return rule.scope === 'all' && rule.id === RULE_IDS.practiceFull;
 }
 
-function upgradeRuleContainer(container: Record<string, unknown>): {
-  rules: Record<string, unknown>[];
-  ruleModelVersion: typeof RULE_MODEL_VERSION;
-} {
-  const rawRules: Record<string, unknown>[] = Array.isArray(container.rules)
-    ? container.rules.filter(isRecord)
-    : [];
+function isClassPracticeFullRule(rule: Record<string, unknown>): boolean {
+  return (
+    rule.scope !== 'all' &&
+    (rule.id === RULE_IDS.practiceFull || rule.sourceRuleId === RULE_IDS.practiceFull)
+  );
+}
 
-  if (!isLegacyRuleContainer(container)) {
-    // v2 → v3：仅清理练习满分通用规则与班级副本，其他规则/班级排序与历史批次保持原样
-    return {
-      rules: rawRules.filter((rule) => !isRetiredPracticeFullRule(rule)),
-      ruleModelVersion: RULE_MODEL_VERSION,
-    };
+const DEFAULT_PRACTICE_FULL_MANUAL = { enabled: true, direction: 'add', points: 1 } as const;
+
+/** v4：通用库练习满分设为可手动加分；已启用则保留现有配置，否则修正为默认 +1 */
+function normalizeGeneralPracticeFullManual(rule: Record<string, unknown>): void {
+  if (isRecord(rule.manual) && rule.manual.enabled === true) return;
+  rule.manual = { ...DEFAULT_PRACTICE_FULL_MANUAL };
+}
+
+/** v4：班级练习满分副本启用 manual；已有合法自定义方向/分值保留，仅把 enabled 设为 true；无 manual 用默认 */
+function normalizeClassPracticeFullManual(rule: Record<string, unknown>): void {
+  const manual = rule.manual;
+  if (isRecord(manual) && manual.enabled === true) return;
+  if (!isRecord(manual)) {
+    rule.manual = { ...DEFAULT_PRACTICE_FULL_MANUAL };
+    return;
   }
+  const direction = manual.direction === 'deduct' ? 'deduct' : 'add';
+  const points =
+    typeof manual.points === 'number' &&
+    Number.isInteger(manual.points) &&
+    manual.points >= RULE_POINTS_MIN &&
+    manual.points <= RULE_POINTS_MAX
+      ? manual.points
+      : DEFAULT_PRACTICE_FULL_MANUAL.points;
+  rule.manual = { enabled: true, direction, points };
+}
 
+function normalizePracticeFullManuals(rules: Record<string, unknown>[]): void {
+  for (const rule of rules) {
+    if (isGeneralPracticeFullRule(rule)) normalizeGeneralPracticeFullManual(rule);
+    else if (isClassPracticeFullRule(rule)) normalizeClassPracticeFullManual(rule);
+  }
+}
+
+function ruleNameKey(name: unknown): string {
+  if (typeof name !== 'string') return '';
+  return name
+    .normalize('NFKC')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+function maxSortOrder(rules: Record<string, unknown>[]): number {
+  let max = 0;
+  for (const rule of rules) {
+    if (typeof rule.sortOrder === 'number' && Number.isFinite(rule.sortOrder) && rule.sortOrder > max) {
+      max = rule.sortOrder;
+    }
+  }
+  return max;
+}
+
+/** v1 旧快照迁移到规则模型（通用库 + 班级副本），保留并启用练习满分 */
+function migrateLegacyRules(
+  container: Record<string, unknown>,
+  rawRules: Record<string, unknown>[],
+): Record<string, unknown>[] {
   const rawClasses: Record<string, unknown>[] = Array.isArray(container.classes)
     ? container.classes.filter(isRecord)
     : [];
@@ -127,10 +184,8 @@ function upgradeRuleContainer(container: Record<string, unknown>): {
     if (item.archived !== true) activeClassIds.push(id);
   }
 
-  // 通用规则库：旧 scope='all' 且未 archived；archived=true 与已移除的 practice_full 清理出通用库（历史批次含快照不受影响）
-  const libraryActive = rawRules.filter(
-    (rule) => rule.scope === 'all' && rule.archived !== true && !isRetiredPracticeFullRule(rule),
-  );
+  // 通用规则库：旧 scope='all' 且未 archived；archived=true 清理出通用库（历史批次含快照不受影响）
+  const libraryActive = rawRules.filter((rule) => rule.scope === 'all' && rule.archived !== true);
   const libraryClones = libraryActive.map(cloneWithoutArchived);
   const activeLibraryIds = new Set<ID>();
   for (const rule of libraryActive) {
@@ -146,7 +201,6 @@ function upgradeRuleContainer(container: Record<string, unknown>): {
   }
   for (const rule of rawRules) {
     if (rule.scope === 'all' || rule.archived === true) continue;
-    if (isRetiredPracticeFullRule(rule)) continue;
     if (typeof rule.scope !== 'string' || !allClassIds.has(rule.scope)) continue;
     const sourceId = rule.sourceRuleId;
     if (
@@ -192,10 +246,114 @@ function upgradeRuleContainer(container: Record<string, unknown>): {
     }
   }
 
-  return {
-    rules: [...libraryClones, ...preservedClassRules, ...generatedClassRules],
-    ruleModelVersion: RULE_MODEL_VERSION,
-  };
+  const rules = [...libraryClones, ...preservedClassRules, ...generatedClassRules];
+  normalizePracticeFullManuals(rules);
+  return rules;
+}
+
+/** v2 旧快照迁移到 v4：保留现有规则/排序，仅启用练习满分通用规则与班级副本的 manual */
+function migrateV2Rules(rawRules: Record<string, unknown>[]): Record<string, unknown>[] {
+  const rules = rawRules.map(cloneRule);
+  normalizePracticeFullManuals(rules);
+  return rules;
+}
+
+/**
+ * v3 快照迁移到 v4：
+ *  - 通用库缺少 rule.practice_full 时从默认定义补回（追加排序；同名冲突则跳过）；
+ *  - 每个在用（archived!==true）班级缺少练习满分副本时补建一份（追加排序；同名冲突则跳过）；
+ *  - 其他规则、班级内已有自定义改动与历史批次不动。
+ */
+function migrateV3Rules(
+  container: Record<string, unknown>,
+  rawRules: Record<string, unknown>[],
+): Record<string, unknown>[] {
+  const rules = rawRules.map(cloneRule);
+  const usedRuleIds = new Set<string>();
+  for (const rule of rules) {
+    if (typeof rule.id === 'string' && rule.id !== '') usedRuleIds.add(rule.id);
+  }
+
+  let generalRule = rules.find(isGeneralPracticeFullRule);
+  if (!generalRule) {
+    const defaultRule = createDefaultRules().find((rule) => rule.id === RULE_IDS.practiceFull);
+    if (defaultRule) {
+      const defaultNameKey = ruleNameKey(defaultRule.name);
+      const nameConflict = rules.some(
+        (rule) =>
+          rule.scope === 'all' &&
+          rule.id !== RULE_IDS.practiceFull &&
+          ruleNameKey(rule.name) === defaultNameKey,
+      );
+      if (!nameConflict) {
+        const restored = cloneRule(defaultRule as unknown as Record<string, unknown>);
+        delete restored.archived;
+        restored.sortOrder = maxSortOrder(rules.filter((rule) => rule.scope === 'all')) + 1;
+        rules.push(restored);
+        usedRuleIds.add(RULE_IDS.practiceFull);
+        generalRule = restored;
+      }
+    }
+  }
+
+  if (!generalRule) return rules;
+
+  const rawClasses: Record<string, unknown>[] = Array.isArray(container.classes)
+    ? container.classes.filter(isRecord)
+    : [];
+  const activeClassIds: ID[] = [];
+  for (const item of rawClasses) {
+    const id = idOf(item);
+    if (id !== null && item.archived !== true) activeClassIds.push(id);
+  }
+
+  const generalNameKey = ruleNameKey(generalRule.name);
+  for (const classId of activeClassIds) {
+    const classRules = rules.filter((rule) => rule.scope === classId);
+    const hasCopy = classRules.some(
+      (rule) => rule.id === RULE_IDS.practiceFull || rule.sourceRuleId === RULE_IDS.practiceFull,
+    );
+    if (hasCopy) continue;
+    if (classRules.some((rule) => ruleNameKey(rule.name) === generalNameKey)) continue;
+
+    const baseId = `cr_${classId}_${RULE_IDS.practiceFull}`;
+    let nextId = baseId;
+    let suffix = 2;
+    while (usedRuleIds.has(nextId)) {
+      nextId = `${baseId}_${suffix}`;
+      suffix += 1;
+    }
+    usedRuleIds.add(nextId);
+    const copy = cloneWithoutArchived(generalRule);
+    copy.id = nextId;
+    copy.scope = classId;
+    copy.sourceRuleId = RULE_IDS.practiceFull;
+    copy.sortOrder = maxSortOrder(classRules) + 1;
+    rules.push(copy);
+  }
+
+  return rules;
+}
+
+function upgradeRuleContainer(container: Record<string, unknown>): {
+  rules: Record<string, unknown>[];
+  ruleModelVersion: typeof RULE_MODEL_VERSION;
+} {
+  const rawRules: Record<string, unknown>[] = Array.isArray(container.rules)
+    ? container.rules.filter(isRecord)
+    : [];
+
+  let rules: Record<string, unknown>[];
+  if (isLegacyRuleContainer(container)) {
+    rules = migrateLegacyRules(container, rawRules);
+  } else {
+    const version = typeof container.ruleModelVersion === 'number' ? container.ruleModelVersion : 0;
+    if (version < 3) rules = migrateV2Rules(rawRules);
+    else if (version === 3) rules = migrateV3Rules(container, rawRules);
+    else rules = rawRules.map(cloneRule);
+  }
+
+  return { rules, ruleModelVersion: RULE_MODEL_VERSION };
 }
 
 function isLegacyRuleContainer(container: Record<string, unknown>): boolean {
@@ -209,8 +367,7 @@ function isLegacyRuleContainer(container: Record<string, unknown>): boolean {
 function needsRuleModelUpgrade(container: Record<string, unknown>): boolean {
   if (!Array.isArray(container.rules)) return false;
   if (isLegacyRuleContainer(container)) return true;
-  if (container.ruleModelVersion !== RULE_MODEL_VERSION) return true;
-  return container.rules.some((rule) => isRecord(rule) && isRetiredPracticeFullRule(rule));
+  return container.ruleModelVersion !== RULE_MODEL_VERSION;
 }
 
 export interface RuleModelUpgradeResult {
@@ -219,11 +376,12 @@ export interface RuleModelUpgradeResult {
 }
 
 /**
- * 将旧快照（以及归档快照）升级到规则模型 v3：
- *  - 旧版（无 ruleModelVersion 或含 archived 字段）：archived=true 的规则清理出通用库/班级库，
- *    每个在用班级初始化规则副本（旧 scope=classId 规则直接保留在该班），批次历史不动；
- *  - v2 → v3：仅移除练习满分（rule.practice_full）通用规则及其班级副本，其他规则与班级规则不变；
- *  - 清理后 ruleModelVersion=3；已是最新结构且无练习满分残留的快照原样返回（迁移幂等）。
+ * 将旧快照（以及归档快照）升级到规则模型 v4：
+ *  - 旧版（v1 / 无 ruleModelVersion / 含 archived 字段）：archived=true 的规则清理出通用库/班级库，
+ *    每个在用班级初始化规则副本（旧 scope=classId 规则直接保留在该班），保留并启用练习满分，批次历史不动；
+ *  - v2：保留现有规则，启用练习满分通用规则与班级副本的 manual（保留副本已有方向/分值）；
+ *  - v3：补回被上一版误删的练习满分通用规则，并为每个在用班级补建缺失的练习满分副本；
+ *  - 升级后 ruleModelVersion=4；已是最新结构（v4）的快照原样返回（迁移幂等）。
  */
 export function upgradeSnapshotRuleModel(raw: unknown): RuleModelUpgradeResult {
   if (!isRecord(raw)) return { value: raw, migrated: false };
