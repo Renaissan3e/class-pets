@@ -13,6 +13,8 @@ import type {
 
 export const APP_ID = 'class-pets' as const;
 export const SCHEMA_VERSION = 1 as const;
+/** 规则模型版本：2 = 通用规则库（scope='all'）+ 班级独立规则副本（scope=classId） */
+export const RULE_MODEL_VERSION = 2 as const;
 
 /** 每只宠物 8 阶段，对应 Lv.1–Lv.8（每级一张图） */
 export const PET_STAGE_COUNT = 8;
@@ -133,7 +135,6 @@ function defineRule(
     scope: 'all',
     manual: { enabled: manualEnabled, direction, points },
     autoImport,
-    archived: false,
     sortOrder,
   };
 }
@@ -162,7 +163,7 @@ export function createDefaultRules(): Rule[] {
   ];
 }
 
-/** 固定规则 id 集合（15 条默认规则；删除时只停用不物理删除） */
+/** 固定规则 id 集合（15 条默认规则；用于自动导入按固定 id 查找与恢复默认） */
 export const DEFAULT_RULE_ID_SET: ReadonlySet<string> = new Set(Object.values(RULE_IDS));
 
 export function createDefaultSettings(): Settings {
@@ -222,6 +223,7 @@ export function createEmptySnapshot(options: CreateSnapshotOptions): Snapshot {
     classes: [],
     students: [],
     rules: createDefaultRules(),
+    ruleModelVersion: RULE_MODEL_VERSION,
     templates: [],
     imageLibrary: [],
     batches: [],

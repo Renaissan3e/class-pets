@@ -81,4 +81,13 @@ export class TestEnv {
     if (!found) throw new Error(`测试学生不存在：${englishName}`);
     return found;
   }
+
+  /** 找到某班中由指定通用规则复制出的班级规则 id */
+  classRuleId(classId: ID, libraryRuleId: ID): ID {
+    const found = this.snapshot.rules.find(
+      (item) => item.scope === classId && item.sourceRuleId === libraryRuleId,
+    );
+    if (!found) throw new Error(`班级规则不存在：${classId} / ${libraryRuleId}`);
+    return found.id;
+  }
 }

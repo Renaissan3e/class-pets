@@ -147,7 +147,7 @@ describe('summarizeSnapshot / summarizeDiff（冲突摘要）', () => {
     env.must({ type: 'score.custom', points: 2, reason: 'b2', studentIds: [ada, alice] }, T1);
     const b3 = env.must<{ batchId: string }>({ type: 'score.custom', points: 1, reason: 'b3', studentIds: [alice] }, T2);
     env.must({ type: 'batch.undo', batchId: b3.batchId }, T3);
-    env.must({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [removed] }, T3);
+    env.must({ type: 'score.manual', ruleId: env.classRuleId(cls, RULE_IDS.praise), studentIds: [removed] }, T3);
     env.must({ type: 'student.delete', studentId: removed }, T3);
 
     const summary = summarizeSnapshot(env.snapshot, 3);

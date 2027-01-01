@@ -34,6 +34,7 @@ import { useToast } from '../../components/ToastProvider';
 import { createId, formatLocalDate } from '../../lib/context';
 import { formatDateTime } from '../../lib/format';
 import { useAppStore } from '../../store/appStore';
+import { libraryRules } from '../../store/selectors';
 import { Modal } from './Modal';
 import {
   downloadBackupJson,
@@ -473,8 +474,7 @@ export function DataSection() {
               <div>
                 <dt>规则数</dt>
                 <dd>
-                  <strong className="cp-num">{preview.rules.length}</strong> 条（启用{' '}
-                  {preview.rules.filter((rule) => !rule.archived).length} 条）
+                  <strong className="cp-num">{libraryRules(preview).length}</strong> 条（通用规则库）
                 </dd>
               </div>
               <div>

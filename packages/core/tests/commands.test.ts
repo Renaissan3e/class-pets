@@ -68,10 +68,10 @@ describe('默认规则库 / 默认设置 / 空快照', () => {
         scope: 'all',
         manual: { enabled: manualEnabled, direction, points },
         autoImport,
-        archived: false,
         sortOrder: index + 1,
         aliases: [],
       });
+      expect('archived' in rule).toBe(false);
     });
     expect([...RULE_CATEGORIES]).toEqual(['学习类指标', '行为类指标', '健康类指标']);
   });
@@ -346,7 +346,8 @@ describe('学生命令', () => {
     const a = env.addStudent(cls, 'A');
     const b = env.addStudent(cls, 'B');
     const c = env.addStudent(cls, 'C');
-    env.must({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [b] });
+    const praiseRuleId = env.classRuleId(cls, RULE_IDS.praise);
+    env.must({ type: 'score.manual', ruleId: praiseRuleId, studentIds: [b] });
 
     // 无任何批次记录 → 彻底删除
     const hard = env.must<{ hardDeleted: boolean }>({ type: 'student.delete', studentId: a });
@@ -360,7 +361,7 @@ describe('学生命令', () => {
     expect(env.snapshot.batches).toHaveLength(1);
     expect(env.student(c).sortOrder).toBe(1);
     // 软删后不能计分/导入
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [b] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+    expect(env.run({ type: 'score.manual', ruleId: praiseRuleId, studentIds: [b] }).result).toMatchObject({ ok: false, code: 'INVALID' });
 
     // 恢复：追加到末尾
     env.must({ type: 'student.restore', studentId: b });
@@ -413,10 +414,10 @@ describe('规则命令', () => {
       scope: 'all',
       manual: { enabled: true, direction: 'add', points: 2 },
       autoImport: false,
-      archived: false,
       sortOrder: 16,
       aliases: ['发言'],
     });
+    expect('archived' in rule).toBe(false);
     expect(env.run({ type: 'rule.add', rule: { name: '积极发言', category: 'x', manual: null } }).result).toMatchObject({ ok: false, code: 'DUPLICATE' });
     expect(env.run({ type: 'rule.add', rule: { name: '', category: 'x', manual: null } }).result).toMatchObject({ ok: false, code: 'INVALID' });
     expect(env.run({ type: 'rule.add', rule: { name: 'X1', category: 'x', manual: { enabled: true, direction: 'add', points: 0 } } }).result).toMatchObject({ ok: false, code: 'INVALID' });
@@ -426,20 +427,19 @@ describe('规则命令', () => {
     expect(env.run({ type: 'rule.add', rule: { name: 'X5', category: 'x', manual: null, scope: 'cls_missing' } }).result).toMatchObject({ ok: false, code: 'INVALID' });
   });
 
-  it('rule.update：改分值/名称/停用；默认规则 id 不变；非法修改整体拒绝', () => {
+  it('rule.update：改分值/名称；默认规则 id 不变；停用字段已取消；非法修改整体拒绝', () => {
     const env = new TestEnv();
     env.must({ type: 'rule.update', ruleId: RULE_IDS.praise, patch: { name: '点名表扬', manual: { enabled: true, direction: 'add', points: 2 }, aliases: ['表扬'] } });
     expect(ruleById(env.snapshot.rules, RULE_IDS.praise)).toMatchObject({ name: '点名表扬', manual: { enabled: true, direction: 'add', points: 2 }, aliases: ['表扬'] });
-    env.must({ type: 'rule.update', ruleId: RULE_IDS.litter, patch: { archived: true } });
-    expect(ruleById(env.snapshot.rules, RULE_IDS.litter).archived).toBe(true);
     const before = env.snapshot;
+    expect(env.run({ type: 'rule.update', ruleId: RULE_IDS.litter, patch: { archived: true } }).result).toMatchObject({ ok: false, code: 'INVALID' });
     expect(env.run({ type: 'rule.update', ruleId: RULE_IDS.late, patch: { manual: null } }).result).toMatchObject({ ok: false, code: 'INVALID' });
     expect(env.run({ type: 'rule.update', ruleId: RULE_IDS.late, patch: { name: '点名表扬' } }).result).toMatchObject({ ok: false, code: 'DUPLICATE' });
     expect(env.run({ type: 'rule.update', ruleId: 'nope', patch: { name: 'x' } }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
     expect(env.snapshot).toBe(before);
   });
 
-  it('rule.delete：未引用的自定义规则物理删除；被批次引用或固定自动规则只停用', () => {
+  it('rule.delete：物理删除通用规则并同步移除班级规则；历史批次快照保留', () => {
     const env = new TestEnv();
     const cls = env.addClass('班');
     const ada = env.addStudent(cls, 'Ada');
@@ -449,23 +449,39 @@ describe('规则命令', () => {
     }).ruleId;
     const custom2 = env.must<{ ruleId: string }>({
       type: 'rule.add',
-      rule: { name: '已用规则', category: '行为类指标', manual: { enabled: true, direction: 'add', points: 1 } },
+      rule: { name: '已用规则', category: '行为类指标', manual: { enabled: true, direction: 'add', points: 2 } },
     }).ruleId;
-    env.must({ type: 'score.manual', ruleId: custom2, studentIds: [ada] });
+    const custom2ClassRule = env.must<{ ruleId: string }>({
+      type: 'classRule.add',
+      classId: cls,
+      libraryRuleId: custom2,
+    }).ruleId;
+    env.must({ type: 'score.manual', ruleId: custom2ClassRule, studentIds: [ada] });
 
     const delUnused = env.must<{ archived: boolean }>({ type: 'rule.delete', ruleId: custom });
     expect(delUnused.archived).toBe(false);
     expect(env.snapshot.rules.some((r) => r.id === custom)).toBe(false);
 
-    const delUsed = env.must<{ archived: boolean }>({ type: 'rule.delete', ruleId: custom2 });
-    expect(delUsed.archived).toBe(true);
-    expect(env.snapshot.rules.find((r) => r.id === custom2)?.archived).toBe(true);
+    const delUsed = env.must<{ archived: boolean; removedClassRuleIds: string[] }>({ type: 'rule.delete', ruleId: custom2 });
+    expect(delUsed.archived).toBe(false);
+    expect(delUsed.removedClassRuleIds).toEqual([custom2ClassRule]);
+    expect(env.snapshot.rules.some((r) => r.id === custom2)).toBe(false);
+    expect(env.snapshot.rules.some((r) => r.id === custom2ClassRule)).toBe(false);
+    // 历史批次仍在，ruleName 快照保留，可撤回
+    expect(env.snapshot.batches).toHaveLength(1);
+    expect(env.snapshot.batches[0]?.ruleRefs).toEqual([{ ruleId: custom2ClassRule, ruleName: '已用规则' }]);
+    env.must({ type: 'batch.undo', batchId: env.snapshot.batches[0]!.id });
+    expect(env.student(ada).growth).toBe(0);
 
-    // 固定自动规则即使未被引用也只停用（导入仍按固定 id 找规则）
-    const delDefault = env.must<{ archived: boolean }>({ type: 'rule.delete', ruleId: RULE_IDS.oralFull });
-    expect(delDefault.archived).toBe(true);
-    expect(env.snapshot.rules.some((r) => r.id === RULE_IDS.oralFull && r.archived)).toBe(true);
+    // 固定自动规则同样物理删除，并移除各班源自它的班级规则
+    const oralFullClassRule = env.classRuleId(cls, RULE_IDS.oralFull);
+    const delDefault = env.must<{ archived: boolean; removedClassRuleIds: string[] }>({ type: 'rule.delete', ruleId: RULE_IDS.oralFull });
+    expect(delDefault.archived).toBe(false);
+    expect(delDefault.removedClassRuleIds).toEqual([oralFullClassRule]);
+    expect(env.snapshot.rules.some((r) => r.id === RULE_IDS.oralFull)).toBe(false);
+    expect(env.snapshot.rules.some((r) => r.id === oralFullClassRule)).toBe(false);
     expect(env.run({ type: 'rule.delete', ruleId: 'nope' }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
+    expect(validateSnapshot(env.snapshot).ok).toBe(true);
   });
 
   it('rule.reorder：按给定顺序重排，未列出的规则排在后面', () => {
@@ -481,23 +497,27 @@ describe('规则命令', () => {
     expect(env.run({ type: 'rule.reorder', orderedIds: ['nope'] }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
   });
 
-  it('rule.resetDefaults：恢复 15 条默认规则；未引用自定义规则删除，被引用自定义规则保留并停用', () => {
+  it('rule.resetDefaults：恢复 15 条默认规则；自定义规则移除并同步移除源自它的班级规则', () => {
     const env = new TestEnv();
     const cls = env.addClass('班');
     const ada = env.addStudent(cls, 'Ada');
-    env.must({ type: 'rule.update', ruleId: RULE_IDS.praise, patch: { manual: { enabled: true, direction: 'add', points: 5 }, archived: true } });
+    env.must({ type: 'rule.update', ruleId: RULE_IDS.praise, patch: { manual: { enabled: true, direction: 'add', points: 5 } } });
     env.must({ type: 'rule.delete', ruleId: RULE_IDS.oralFull });
     env.must({ type: 'rule.add', rule: { name: '未用自定义', category: 'x', manual: { enabled: true, direction: 'add', points: 1 } } });
     const used = env.must<{ ruleId: string }>({ type: 'rule.add', rule: { name: '已用自定义', category: 'x', manual: { enabled: true, direction: 'add', points: 1 } } }).ruleId;
-    env.must({ type: 'score.manual', ruleId: used, studentIds: [ada] });
+    const usedClassRule = env.must<{ ruleId: string }>({ type: 'classRule.add', classId: cls, libraryRuleId: used }).ruleId;
+    env.must({ type: 'score.manual', ruleId: usedClassRule, studentIds: [ada] });
 
-    const reset = env.must<{ removedCustom: number; archivedCustom: number; total: number }>({ type: 'rule.resetDefaults' });
-    expect(reset).toEqual({ removedCustom: 1, archivedCustom: 1, total: 16 });
-    const defaults = env.snapshot.rules.filter((r) => r.id !== used);
-    expect(defaults).toEqual(createDefaultRules());
-    const kept = env.snapshot.rules.find((r) => r.id === used)!;
-    expect(kept).toMatchObject({ archived: true, sortOrder: 16 });
-    expect(ruleById(env.snapshot.rules, RULE_IDS.praise)).toMatchObject({ archived: false, manual: { enabled: true, direction: 'add', points: 1 } });
+    const reset = env.must<{ removedCustom: number; archivedCustom: number; removedClassRules: number; total: number }>({ type: 'rule.resetDefaults' });
+    expect(reset).toEqual({ removedCustom: 2, archivedCustom: 0, removedClassRules: 1, total: 28 });
+    const libraryRules = env.snapshot.rules.filter((r) => r.scope === 'all');
+    expect(libraryRules).toEqual(createDefaultRules());
+    expect(env.snapshot.rules.some((r) => r.id === used)).toBe(false);
+    expect(env.snapshot.rules.some((r) => r.id === usedClassRule)).toBe(false);
+    expect(ruleById(env.snapshot.rules, RULE_IDS.praise)).toMatchObject({ manual: { enabled: true, direction: 'add', points: 1 } });
+    // 班级中原有的默认规则副本保留（班级内曾做的编辑/全局后续修改互不影响）
+    expect(env.snapshot.rules.filter((r) => r.scope === cls)).toHaveLength(13);
+    expect(validateSnapshot(env.snapshot).ok).toBe(true);
   });
 });
 

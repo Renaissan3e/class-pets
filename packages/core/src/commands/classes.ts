@@ -5,7 +5,15 @@
  * - 空班级物理删除。
  */
 import type { Snapshot } from '../types';
-import { fail, findClass, nameKey, nextSortOrder, normalizeName, ok } from './helpers';
+import {
+  createClassRuleCopy,
+  fail,
+  findClass,
+  nameKey,
+  nextSortOrder,
+  normalizeName,
+  ok,
+} from './helpers';
 import type {
   ClassAddCommand,
   ClassData,
@@ -30,6 +38,19 @@ export function classAdd(draft: Snapshot, cmd: ClassAddCommand, ctx: CommandCont
     sortOrder: nextSortOrder(draft.classes),
     createdAt: ctx.now,
   });
+  // 新建班级默认复制通用规则库中所有“可手动（manual.enabled）”的规则作为本班规则副本
+  const templateRules = draft.rules
+    .filter(
+      (rule) =>
+        rule.scope === 'all' &&
+        rule.archived !== true &&
+        rule.manual !== null &&
+        rule.manual.enabled === true,
+    )
+    .sort((a, b) => a.sortOrder - b.sortOrder || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  for (const source of templateRules) {
+    draft.rules.push(createClassRuleCopy(source, classId, ctx.newId('rule'), source.sortOrder));
+  }
   return ok({ classId });
 }
 
@@ -63,6 +84,10 @@ export function classDelete(
 
   if (students.length === 0) {
     draft.classes.splice(index, 1);
+    // 空班级物理删除时一并清理其班级规则库
+    for (let i = draft.rules.length - 1; i >= 0; i -= 1) {
+      if (draft.rules[i]!.scope === target.id) draft.rules.splice(i, 1);
+    }
     return ok({ classId: target.id, archived: false, softDeletedStudentIds: [] });
   }
 

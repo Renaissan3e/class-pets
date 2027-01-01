@@ -36,7 +36,10 @@ export interface Snapshot {
   archives: TermArchive[];
   classes: ClassRoom[];
   students: Student[];
+  /** 通用规则库（scope='all'）与各班级规则副本（scope=classId）统一存放 */
   rules: Rule[];
+  /** 规则模型版本：2 = 通用规则库 + 班级独立规则库；旧快照缺省，加载时迁移 */
+  ruleModelVersion?: 2;
   /** 列策略记忆（仅保存老师手工覆盖过的列策略） */
   templates: FeedbackTemplate[];
   /** 嵌入图片哈希 → 语义 */
@@ -96,14 +99,24 @@ export interface Rule {
   name: string;
   aliases: string[];
   category: RuleCategory;
-  /** 'all' 或 classId */
+  /** 'all' = 通用规则库（跨班模板）；classId = 某班自己的规则副本 */
   scope: 'all' | ID;
   /** 手动加减分配置；null = 不提供手动分值（也不可被自动导入触发） */
   manual: RuleManual | null;
   /** 是否可被自动导入触发（默认规则见 constants.DEFAULT_RULES） */
   autoImport: boolean;
-  /** 被批次引用过的规则只停用不物理删除 */
-  archived: boolean;
+  /**
+   * 班级规则来源：创建副本时对应的通用规则 id。
+   * - 通用规则库规则不设置；
+   * - 从通用库加入班级的规则设置此字段，通用库删除/重置时按此移除；
+   * - 旧快照迁移出的班级专属规则（旧 scope=classId）无此字段，保持独立。
+   */
+  sourceRuleId?: ID;
+  /**
+   * @deprecated 旧版“停用”字段已取消。仅保留可选类型用于旧前端兼容；
+   * 新快照不会写入该字段，旧快照加载/校验时迁移清理。
+   */
+  archived?: boolean;
   sortOrder: number;
 }
 
@@ -236,6 +249,7 @@ export interface TermArchiveSnapshot {
   classes: ClassRoom[];
   students: Student[];
   rules: Rule[];
+  ruleModelVersion?: 2;
   templates: FeedbackTemplate[];
   imageLibrary: ImageLabel[];
   batches: ScoringBatch[];

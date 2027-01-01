@@ -244,11 +244,12 @@ describe('score.batch：批量自定义分值（粘贴导入）', () => {
     const env = new TestEnv();
     const cls = env.addClass('班');
     const a = env.addStudent(cls, 'A');
-    env.must({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [a] }, T0);
+    const praiseRuleId = env.classRuleId(cls, RULE_IDS.praise);
+    env.must({ type: 'score.manual', ruleId: praiseRuleId, studentIds: [a] }, T0);
     env.must({ type: 'score.batch', label: '第 1 课', items: [{ studentId: a, points: 2 }] }, T1);
     expect(env.student(a).growth).toBe(3);
     expect(env.snapshot.batches.map((batch) => batch.kind)).toEqual(['manual', 'manual']);
-    expect(env.snapshot.batches[0]?.ruleRefs).toEqual([{ ruleId: RULE_IDS.praise, ruleName: '老师点名表扬' }]);
+    expect(env.snapshot.batches[0]?.ruleRefs).toEqual([{ ruleId: praiseRuleId, ruleName: '老师点名表扬' }]);
     expect(env.snapshot.batches[1]?.ruleRefs).toEqual([{ ruleId: CUSTOM_RULE_ID, ruleName: CUSTOM_RULE_NAME }]);
     // 撤回较早的手动批次：成长值按 appliedDelta 精确扣回
     env.must({ type: 'batch.undo', batchId: env.snapshot.batches[0]!.id }, T2);

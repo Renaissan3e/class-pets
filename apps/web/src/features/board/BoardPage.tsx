@@ -27,6 +27,8 @@ import {
   AlertTriangle,
   ArrowLeft,
   CalendarDays,
+  ImageDown,
+  LoaderCircle,
   LockKeyhole,
   Maximize2,
   Minimize2,
@@ -52,6 +54,7 @@ import { useAppStore } from '../../store/appStore';
 import { activeClasses, activeStudents, resolveCurrentClassId } from '../../store/selectors';
 import { PIN_MAX_LENGTH, verifyPin } from './pin';
 import { buildPetMap, getCachedPetPack, loadPetPack, petImageUrl } from './pets';
+import { exportBoardImage, triggerDownload } from './exportImage';
 import './board.css';
 
 const TOOLBAR_IDLE_MS = 3000;
@@ -675,6 +678,41 @@ export default function BoardPage() {
     [handleExitConfirmed, pin],
   );
 
+  /* ---------- 导出当前班级图片（本地 Canvas 绘制，只读快照） ---------- */
+  const [exporting, setExporting] = useState(false);
+  const exportingRef = useRef(false);
+
+  const handleExportImage = useCallback(async () => {
+    if (exportingRef.current) return;
+    if (currentClass === null || students.length === 0) {
+      showToast({ message: '当前班级暂无在读学生，无法导出图片', tone: 'warning' });
+      return;
+    }
+    exportingRef.current = true;
+    setExporting(true);
+    try {
+      const result = await exportBoardImage({
+        className: currentClass.name,
+        termName,
+        students,
+        thresholds,
+        nameMode,
+        petMap,
+        date: new Date(),
+      });
+      triggerDownload(result.blob, result.filename);
+      showToast({ message: `已导出图片：${result.filename}（${result.width}×${result.height}）`, tone: 'success' });
+    } catch (error) {
+      showToast({
+        message: `导出图片失败：${error instanceof Error ? error.message : '未知错误'}`,
+        tone: 'error',
+      });
+    } finally {
+      exportingRef.current = false;
+      setExporting(false);
+    }
+  }, [currentClass, students, termName, thresholds, nameMode, petMap, showToast]);
+
   /* ---------- 派生展示值 ---------- */
   const statusText = localStatusText(persistence === 'memory' ? 'memory' : 'indexeddb');
   const statusTitle = `每 ${pollSeconds} 秒自动从本机数据库重新载入${persistence === 'memory' ? '（当前为仅内存模式）' : ''}`;
@@ -765,6 +803,22 @@ export default function BoardPage() {
               上次刷新 {lastRefreshText}
             </span>
           </div>
+
+          <button
+            type="button"
+            className="cpb-tool cpb-tool-export"
+            onClick={() => void handleExportImage()}
+            disabled={exporting || isEmpty}
+            aria-busy={exporting ? true : undefined}
+            title="把当前班级的宠物卡片导出为 PNG 图片（可发到班级群，离线可用）"
+          >
+            {exporting ? (
+              <LoaderCircle className="cpb-spin" aria-hidden="true" />
+            ) : (
+              <ImageDown aria-hidden="true" />
+            )}
+            {exporting ? '导出中…' : '导出图片'}
+          </button>
 
           <button
             type="button"

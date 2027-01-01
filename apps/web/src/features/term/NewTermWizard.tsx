@@ -19,6 +19,7 @@ import type { TermStartNewData } from '@class-pets/core';
 import { useToast } from '../../components/ToastProvider';
 import { formatLocalDate } from '../../lib/context';
 import { useAppStore } from '../../store/appStore';
+import { libraryRules } from '../../store/selectors';
 import { TermModal } from './Modal';
 
 export interface NewTermWizardProps {
@@ -233,7 +234,7 @@ export function NewTermWizard({ onClose }: NewTermWizardProps) {
                 </li>
                 <li>宠物选择（petId）与排序</li>
                 <li>
-                  规则库 <b>{snapshot.rules.length}</b> 条（含启停状态与分值）
+                  通用规则库 <b>{libraryRules(snapshot).length}</b> 条（含分值与各班规则副本）
                 </li>
                 <li>
                   图片标注 <b>{snapshot.imageLibrary.length}</b> 条

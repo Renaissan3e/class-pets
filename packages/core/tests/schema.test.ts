@@ -16,7 +16,7 @@ function validEnv(): TestEnv {
   const cls = env.addClass('好学');
   const ada = env.addStudent(cls, 'Ada', { chineseName: '小艾', petId: 'cat' });
   env.addStudent(cls, 'Bob', { petId: 'dog' });
-  env.must({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] }, T1);
+  env.must({ type: 'score.manual', ruleId: env.classRuleId(cls, RULE_IDS.praise), studentIds: [ada] }, T1);
   env.must({ type: 'score.custom', points: -2, reason: '自定义', studentIds: [ada] }, T1);
   return env;
 }

@@ -97,14 +97,17 @@ export function scoreManual(
   cmd: ScoreManualCommand,
   ctx: CommandContext,
 ): CommandOutcome<ScoreData> {
-  const rule = draft.rules.find((item) => item.id === cmd.ruleId);
-  if (!rule) return fail('NOT_FOUND', '规则不存在');
-  if (rule.archived) return fail('INVALID', `规则「${rule.name}」已停用，请先在设置中启用`);
+  // 手动计分只使用“班级规则库”中的规则副本（通用规则库是跨班模板，不能直接用于计分）
+  const rule = draft.rules.find((item) => item.id === cmd.ruleId && item.scope !== 'all');
+  if (!rule) return fail('NOT_FOUND', '班级规则不存在');
   if (!rule.manual || !rule.manual.enabled) {
     return fail('INVALID', `规则「${rule.name}」未开启手动加减分`);
   }
   const resolved = resolveScoringStudents(draft, cmd.studentIds);
   if (!resolved.ok) return fail(resolved.code, resolved.message);
+  if (rule.scope !== resolved.classId) {
+    return fail('INVALID', `规则「${rule.name}」不属于所选学生所在班级`);
+  }
 
   const points = signedRulePoints(rule);
   if (points === 0) return fail('INVALID', `规则「${rule.name}」的分值为 0，无法计分`);

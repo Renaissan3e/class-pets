@@ -14,4 +14,5 @@
 - 主题色：`#7C5CFC`（主紫）；背景色：`#FFF9F2`（暖白）；点缀粉 `#FF7AB6`。
 - 图标由 Pillow 以 4× 超采样离线绘制后缩放输出（无外部素材）；如后续需要品牌升级，按同一配色重新导出并保持文件名不变即可，manifest 与 `index.html` 无需改动。
 - 这些图标由 `vite-plugin-pwa` 自动加入 Service Worker 预缓存（`manifest.icons` + `includeAssets`），保证离线时安装图标也可用。
-- `public/pets/` 是授权宠物素材包（47 只 × 8 阶段，见 `public/pets/LICENSE.md`），**不在**预缓存范围内，由运行时 `CacheFirst` 按需缓存。
+- 标签页 favicon 位于 `public/` 根目录：`favicon-32x32.png`、`favicon-16x16.png`、`favicon.ico`（由 `pwa/icon-512.png` 以 Lanczos 缩放生成，同一套新品牌标），`index.html` 以 `./` 相对路径引用；`pwa/apple-touch-icon.png`（180×180）继续作为 apple-touch-icon 复用。构建产物中这些相对路径随 `base: './'` 可用于 GitHub Pages 子路径 `/class-pets/`。
+- `public/pets/` 是宠物素材包（47 只 × 8 阶段），**不在**预缓存范围内，由运行时 `CacheFirst` 按需缓存。

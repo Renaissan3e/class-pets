@@ -456,7 +456,7 @@ export interface AutoRuleInfo {
   ruleName: string;
   /** 带符号的实际分值（add 为正、deduct 为负） */
   points: number;
-  /** archived=false 且 autoImport=true 才可用 */
+  /** autoImport=true 且配置了 manual 才可用（规则被删除后缺失 → enabled=false） */
   enabled: boolean;
 }
 
@@ -474,8 +474,8 @@ const DEFAULT_RULE_BY_ID: ReadonlyMap<ID, Rule> = new Map(
 
 /**
  * 构建自动规则表。rules 省略时使用默认 15 条规则；传入 snapshot.rules 时：
- *  - 读取老师修改后的名称、分值与启停；
- *  - 缺失（被删除）或被停用/关闭 autoImport 的规则 enabled=false。
+ *  - 读取老师修改后的名称与分值；
+ *  - 缺失（被删除）或关闭 autoImport / 无 manual 的规则 enabled=false。
  */
 export function buildAutoRuleTable(rules?: readonly Rule[]): Record<AutoRuleKind, AutoRuleInfo> {
   const byId = new Map<ID, Rule>();
@@ -492,7 +492,7 @@ export function buildAutoRuleTable(rules?: readonly Rule[]): Record<AutoRuleKind
         ruleId,
         ruleName: actual.name || def.name,
         points: ruleSignedPoints(actual),
-        enabled: !actual.archived && actual.autoImport && actual.manual !== null,
+        enabled: actual.archived !== true && actual.autoImport && actual.manual !== null,
       };
     }
   }

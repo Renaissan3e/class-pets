@@ -10,6 +10,9 @@
   z-index: var(--cp-z-board);
   display: flex;
   flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
   gap: clamp(10px, 0.8vw, 18px);
   padding: clamp(12px, 1.1vw, 28px) clamp(16px, 1.4vw, 40px);
   overflow: hidden;
@@ -323,6 +326,10 @@
 
 /* ------------------------------------------------------------------ */
 /* 宠物卡片网格：按人数密度分档（列 × 行，撑满一屏）                     */
+/*  - 行轨道最小为 min-content（卡片内容所需高度），空间足够时用 1fr     */
+/*    均分撑满一屏（1920×1080 各档无滚动）；空间不足（短视口/高缩放）时  */
+/*    行保持内容高度、网格纵向滚动，绝不把卡片压扁裁切姓名；              */
+/*  - 任何情况下横向不溢出（overflow-x: hidden）。                       */
 /* ------------------------------------------------------------------ */
 
 .cpb-grid {
@@ -332,7 +339,9 @@
   display: grid;
   gap: clamp(8px, 0.65vw, 16px);
   padding: 2px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   align-content: stretch;
 }
 
@@ -340,52 +349,56 @@
 .cpb-grid[data-density='d-1-4'] {
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(min-content, 1fr);
 }
 
 .cpb-grid[data-density='d-5-6'] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(min-content, 1fr));
 }
 
 .cpb-grid[data-density='d-7-12'] {
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(min-content, 1fr));
 }
 
 .cpb-grid[data-density='d-13-18'] {
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(min-content, 1fr));
 }
 
 .cpb-grid[data-density='d-19-24'] {
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(min-content, 1fr));
 }
 
 .cpb-grid[data-density='d-25-32'] {
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(min-content, 1fr));
 }
 
 .cpb-grid[data-density='d-33-40'] {
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(min-content, 1fr));
 }
 
 .cpb-grid[data-density='d-41-50'] {
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  grid-template-rows: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(min-content, 1fr));
 }
 
-/* >50：自动列 + 纵向滚动（唯一允许滚动的情况） */
+/* >50：自动列 + 纵向滚动（行高按内容自适应，不裁切） */
 .cpb-grid[data-density='d-many'] {
   grid-template-columns: repeat(auto-fill, minmax(clamp(132px, 9.5vw, 190px), 1fr));
-  grid-auto-rows: minmax(150px, 190px);
+  grid-auto-rows: max-content;
   align-content: start;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.cpb-grid[data-density='d-many'] .cpb-card {
+  min-height: 170px;
 }
 
 /* 卡片 */
@@ -421,7 +434,8 @@
 .cpb-card-stage {
   position: relative;
   flex: 1 1 auto;
-  min-height: 0;
+  /* 保底宠物可见高度：空间不足时由行轨道 min-content 撑开并允许网格纵向滚动 */
+  min-height: clamp(40px, 7vh, 110px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -445,9 +459,13 @@
 }
 
 .cpb-pet-img {
-  position: relative;
+  /* 绝对定位居中于宠物舞台：图片自然尺寸不参与卡片 min-content 高度计算，
+     低高度/高密度分档下不会把行轨道撑高导致 1920×1080 出现滚动，也不会被裁切 */
+  position: absolute;
+  inset: 0;
   z-index: 1;
   display: block;
+  margin: auto;
   max-width: 100%;
   max-height: 100%;
   width: auto;
@@ -538,9 +556,13 @@
   line-height: 1.25;
   text-align: center;
   color: var(--cp-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* 姓名永不截断：空间足够单行显示，过长时自然换行（由行高自适应撑开） */
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-wrap: balance;
 }
 
 .cpb-progress-wrap {
@@ -611,7 +633,7 @@
 .cpb-grid[data-density='d-33-40'] .cpb-card .cpb-card-stage,
 .cpb-grid[data-density='d-41-50'] .cpb-card .cpb-card-stage,
 .cpb-grid[data-density='d-many'] .cpb-card .cpb-card-stage {
-  min-height: 0;
+  min-height: clamp(28px, 3.6vh, 56px);
   flex: 1 1 auto;
 }
 
@@ -788,7 +810,9 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* 响应式：≤1100 精简辅助文字；≤900 栅格改 2 列可滚动 + 工具栏换行       */
+/* 响应式：≤1100 精简辅助文字；≤900 改为 2 列流式可滚动网格 + 工具栏换行   */
+/*  - 窄屏/低高度/高缩放：卡片按内容自然撑开，纵向滚动而不是压扁裁切；   */
+/*  - 612–900 宽（如 900×581）：工具栏右侧控件尽量排在同一行，减少占高。  */
 /* ------------------------------------------------------------------ */
 
 @media (max-width: 1100px) {
@@ -808,6 +832,7 @@
   .cpb-toolbar {
     padding: 8px 12px;
     border-radius: var(--cp-radius-lg);
+    gap: 8px;
   }
 
   .cpb-left,
@@ -834,9 +859,14 @@
   }
 
   .cpb-select {
-    width: 100%;
+    width: auto;
+    flex: 1 1 150px;
+    max-width: 240px;
     min-width: 0;
-    flex: 1 1 100%;
+  }
+
+  .cpb-refresh-group {
+    flex: 0 0 auto;
   }
 
   .cpb-tool,
@@ -845,34 +875,39 @@
     font-size: 13px;
   }
 
+  /* 窄屏：卡片改为自然流式网格（2 列，纵向滚动），行高由内容决定，不再压扁裁切 */
   .cpb-grid,
   .cpb-grid[data-density] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none;
     grid-auto-flow: row;
     grid-auto-columns: auto;
-    grid-auto-rows: minmax(150px, auto);
+    grid-auto-rows: max-content;
     align-content: start;
-    gap: 8px;
+    gap: 10px;
+    padding: 2px 2px 14px;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
 
   .cpb-grid[data-density] .cpb-card {
-    padding: 8px;
-    gap: 4px;
+    height: auto;
+    min-height: 0;
+    padding: 10px;
+    gap: 5px;
     border-radius: var(--cp-radius-lg);
   }
 
   .cpb-grid[data-density] .cpb-card .cpb-card-stage {
     flex: 0 0 auto;
-    height: clamp(72px, 18vw, 120px);
+    height: clamp(64px, 15vw, 112px);
     min-height: 0;
   }
 
   .cpb-grid[data-density] .cpb-card .cpb-name {
     font-size: 18px;
+    white-space: normal;
   }
 
   .cpb-grid[data-density] .cpb-card .cpb-growth {
@@ -903,6 +938,26 @@
 
   .cpb-empty p {
     font-size: 13px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cpb-select {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .cpb-status {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 380px) {
+  .cpb-grid,
+  .cpb-grid[data-density] {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

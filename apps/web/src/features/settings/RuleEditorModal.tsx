@@ -1,8 +1,9 @@
 /**
- * 新建 / 编辑规则弹窗（docs/ui-redesign-plan.md E.9）：共享 Dialog + 共享表单原语（.cp-form-grid / .cp-input / .cp-select / .cp-check）。
- * 字段：名称、分类（三大预设 + 自定义）、生效范围、手动可用、方向、分值（1–100）、别名、排序值。
- * 保存调用 core 命令 rule.add / rule.update，错误同时 inline + toast 显示。
- * 编辑既有规则时不提交 autoImport 补丁，完整保留 core 中已有值（旧数据兼容）。
+ * 通用规则库 新建 / 编辑规则弹窗（共享 Dialog + 共享表单原语）：
+ *  - 作用于通用规则库（scope 恒为 all）；去掉旧「生效范围」选择；
+ *  - 字段：名称、分类（三大预设 + 自定义）、手动可用、方向、分值（1–100）、别名、排序值；
+ *  - 保存调用 core 命令 rule.add / rule.update，错误同时 inline + toast 显示；
+ *  - 编辑既有规则时不提交 autoImport 补丁，完整保留 core 中已有值（旧数据兼容）。
  */
 import { useState, type FormEvent } from 'react';
 import { AlertCircle, Pencil, Plus } from 'lucide-react';
@@ -19,16 +20,9 @@ import { useAppStore } from '../../store/appStore';
 import { Modal } from './Modal';
 import { DEFAULT_CATEGORY_ORDER } from './ruleMeta';
 
-export interface RuleClassOption {
-  id: string;
-  name: string;
-  archived: boolean;
-}
-
 export interface RuleEditorModalProps {
-  /** null = 新建规则 */
+  /** null = 新建通用规则 */
   rule: Rule | null;
-  classes: RuleClassOption[];
   nextSortOrder: number;
   onClose: () => void;
 }
@@ -45,7 +39,7 @@ function parseAliases(text: string): string[] {
   return result;
 }
 
-export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleEditorModalProps) {
+export function RuleEditorModal({ rule, nextSortOrder, onClose }: RuleEditorModalProps) {
   const dispatch = useAppStore((state) => state.dispatch);
   const { showToast } = useToast();
   const isEdit = rule !== null;
@@ -59,7 +53,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
   const [customCategory, setCustomCategory] = useState(
     rule !== null && presetCategory === null ? rule.category : '',
   );
-  const [scope, setScope] = useState<string>(rule?.scope ?? 'all');
   const [manualEnabled, setManualEnabled] = useState(rule?.manual?.enabled ?? true);
   const [direction, setDirection] = useState<'add' | 'deduct'>(rule?.manual?.direction ?? 'add');
   const [pointsInput, setPointsInput] = useState(String(rule?.manual?.points ?? 1));
@@ -111,7 +104,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
         const patch: RuleUpdatePatch = {
           name: trimmedName,
           category,
-          scope,
           manual,
           aliases,
           sortOrder,
@@ -129,7 +121,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
           rule: {
             name: trimmedName,
             category,
-            scope,
+            scope: 'all',
             manual,
             autoImport: false,
             aliases,
@@ -153,8 +145,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
     }
   }
 
-  const hasUnknownScope = rule !== null && rule.scope !== 'all' && !classes.some((item) => item.id === rule.scope);
-
   return (
     <Modal
       open
@@ -165,8 +155,8 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
       title={rule !== null ? `编辑规则「${rule.name}」` : '新建规则'}
       subtitle={
         isEdit
-          ? '修改只影响之后的加减分；历史批次保留当时的分值快照。'
-          : '自定义规则用于手动加减分，可在加减分操作台作为按钮出现。'
+          ? '修改通用规则库中的规则；已加入班级的规则副本不会被自动覆盖。'
+          : '添加到通用规则库；各班可在加减分页「管理规则」中选用。'
       }
       footer={
         <>
@@ -205,11 +195,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
               data-autofocus
               onChange={(event) => setName(event.target.value)}
             />
-            {rule !== null ? (
-              <span className="cp-field-hint">
-                固定 id：<code className="cp-set-code">{rule.id}</code>
-              </span>
-            ) : null}
           </div>
 
           <div className="cp-field">
@@ -244,27 +229,18 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
           </div>
 
           <div className="cp-field">
-            <label className="cp-field-label" htmlFor="cp-rule-scope">
-              生效范围 <span className="cp-required" aria-hidden="true">*</span>
+            <label className="cp-field-label" htmlFor="cp-rule-sort">
+              排序值（越小越靠前）
             </label>
-            <select
-              id="cp-rule-scope"
-              className="cp-select"
-              value={scope}
-              onChange={(event) => setScope(event.target.value)}
-            >
-              <option value="all">全部班级</option>
-              {hasUnknownScope && rule !== null ? (
-                <option value={rule.scope}>未知班级（{rule.scope}）</option>
-              ) : null}
-              {classes.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                  {item.archived ? '（已归档）' : ''}
-                </option>
-              ))}
-            </select>
-            <span className="cp-field-hint">仅在该班显示。</span>
+            <input
+              id="cp-rule-sort"
+              className="cp-input cp-set-points-input"
+              type="text"
+              inputMode="numeric"
+              value={sortOrderInput}
+              autoComplete="off"
+              onChange={(event) => setSortOrderInput(event.target.value)}
+            />
           </div>
 
           <fieldset className="cp-set-fieldset is-full">
@@ -325,7 +301,7 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
             )}
           </fieldset>
 
-          <div className="cp-field">
+          <div className="cp-field is-full">
             <label className="cp-field-label" htmlFor="cp-rule-aliases">
               别名 <span className="cp-field-optional">可选</span>
             </label>
@@ -340,22 +316,6 @@ export function RuleEditorModal({ rule, classes, nextSortOrder, onClose }: RuleE
               onChange={(event) => setAliasesInput(event.target.value)}
             />
             <span className="cp-field-hint">逗号 / 顿号 / 分号分隔。</span>
-          </div>
-
-          <div className="cp-field">
-            <label className="cp-field-label" htmlFor="cp-rule-sort">
-              排序值（越小越靠前）
-            </label>
-            <input
-              id="cp-rule-sort"
-              className="cp-input cp-set-points-input"
-              type="text"
-              inputMode="numeric"
-              value={sortOrderInput}
-              autoComplete="off"
-              onChange={(event) => setSortOrderInput(event.target.value)}
-            />
-
           </div>
         </div>
       </form>

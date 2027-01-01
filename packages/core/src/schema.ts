@@ -9,11 +9,13 @@ import {
   COLUMN_POLICY_KINDS,
   IMAGE_LABEL_VALUES,
   LEVEL_COUNT,
+  RULE_MODEL_VERSION,
   RULE_POINTS_MAX,
   RULE_POINTS_MIN,
   SCHEMA_VERSION,
 } from './constants';
 import { normalizeCellText, normalizeHeader } from './policies';
+import { upgradeSnapshotRuleModel } from './rule-model';
 import type { Snapshot } from './types';
 
 // ---------------------------------------------------------------------------
@@ -74,7 +76,7 @@ export const ruleSchema = z
     scope: z.string().min(1),
     manual: ruleManualSchema.nullable(),
     autoImport: z.boolean(),
-    archived: z.boolean(),
+    sourceRuleId: idSchema.optional(),
     sortOrder: z.number().int(),
   })
   .refine((rule) => !(rule.autoImport && rule.manual === null), {
@@ -189,6 +191,7 @@ export const termArchiveSnapshotSchema = z.object({
   classes: z.array(classRoomSchema),
   students: z.array(studentSchema),
   rules: z.array(ruleSchema),
+  ruleModelVersion: z.literal(RULE_MODEL_VERSION).optional(),
   templates: z.array(feedbackTemplateSchema),
   imageLibrary: z.array(imageLabelSchema),
   batches: z.array(scoringBatchSchema),
@@ -211,23 +214,27 @@ export const termArchiveSchema = z.object({
   snapshot: termArchiveSnapshotSchema,
 });
 
-export const snapshotSchema = z.object({
-  schemaVersion: z.literal(SCHEMA_VERSION),
-  app: z.literal(APP_ID),
-  revision: z.number().int().min(0),
-  clientUpdatedAt: isoDateTimeSchema,
-  serverUpdatedAt: isoDateTimeSchema.nullable(),
-  lastModifiedBy: deviceRefSchema.nullable(),
-  term: termInfoSchema,
-  archives: z.array(termArchiveSchema),
-  classes: z.array(classRoomSchema),
-  students: z.array(studentSchema),
-  rules: z.array(ruleSchema),
-  templates: z.array(feedbackTemplateSchema),
-  imageLibrary: z.array(imageLabelSchema),
-  batches: z.array(scoringBatchSchema),
-  settings: settingsSchema,
-});
+export const snapshotSchema = z.preprocess(
+  (input) => upgradeSnapshotRuleModel(input).value,
+  z.object({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    app: z.literal(APP_ID),
+    revision: z.number().int().min(0),
+    clientUpdatedAt: isoDateTimeSchema,
+    serverUpdatedAt: isoDateTimeSchema.nullable(),
+    lastModifiedBy: deviceRefSchema.nullable(),
+    term: termInfoSchema,
+    archives: z.array(termArchiveSchema),
+    classes: z.array(classRoomSchema),
+    students: z.array(studentSchema),
+    rules: z.array(ruleSchema),
+    ruleModelVersion: z.literal(RULE_MODEL_VERSION).optional(),
+    templates: z.array(feedbackTemplateSchema),
+    imageLibrary: z.array(imageLabelSchema),
+    batches: z.array(scoringBatchSchema),
+    settings: settingsSchema,
+  }),
+);
 
 // ---------------------------------------------------------------------------
 // 宠物素材包 schema（每只 8 阶段，level 1..8；与 public/pets/pets.json 对齐）
@@ -335,6 +342,38 @@ export function checkSnapshotInvariants(snapshot: Snapshot): string[] {
   for (const student of snapshot.students) {
     if (!classIds.has(student.classId)) {
       push(`学生「${student.englishName}」(${student.id}) 指向不存在的班级 ${student.classId}`);
+    }
+  }
+
+  // 规则模型：班级规则 scope 必须指向存在的班级；通用/同班规则名称唯一（忽略大小写与全半角）
+  const libraryRuleIds = new Set(
+    snapshot.rules.filter((rule) => rule.scope === 'all').map((rule) => rule.id),
+  );
+  const ruleNameKeys = new Map<string, string>();
+  for (const rule of snapshot.rules) {
+    if (rule.scope !== 'all' && !classIds.has(rule.scope)) {
+      push(`规则「${rule.name}」(${rule.id}) 指向不存在的班级 ${rule.scope}`);
+    }
+    if (rule.scope === 'all' && rule.sourceRuleId !== undefined) {
+      push(`通用规则「${rule.name}」(${rule.id}) 不应设置 sourceRuleId`);
+    }
+    if (
+      rule.scope !== 'all' &&
+      rule.sourceRuleId !== undefined &&
+      !libraryRuleIds.has(rule.sourceRuleId)
+    ) {
+      push(`班级规则「${rule.name}」(${rule.id}) 的来源通用规则不存在 ${rule.sourceRuleId}`);
+    }
+    const key = `${rule.scope}::${rule.name
+      .normalize('NFKC')
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase()}`;
+    const existing = ruleNameKeys.get(key);
+    if (existing !== undefined) {
+      push(`规则「${rule.name}」在同一规则库中重复（${existing} / ${rule.id}）`);
+    } else {
+      ruleNameKeys.set(key, rule.id);
     }
   }
 

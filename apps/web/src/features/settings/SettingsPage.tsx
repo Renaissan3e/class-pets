@@ -1,6 +1,6 @@
 /**
  * 设置页（/settings）— docs/ui-redesign-plan.md E.9：
- *  4 个标签页：加减分规则 · 成长曲线 · 大屏与显示 · 数据与备份（纯本地工具，无云同步 UI）。
+ *  4 个标签页：加减分规则库 · 成长曲线 · 大屏与显示 · 数据与备份（纯本地工具，无云同步 UI）。
  * 页头使用共享 .cp-page-header（h2 设置）；标签保留 role=tablist / 漫游 tabindex / 方向键 / Home / End。
  * 所有写操作都走 store.dispatch（core 纯函数命令），错误以 inline + toast 显示。
  */
@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useAppStore } from '../../store/appStore';
+import { libraryRules } from '../../store/selectors';
 import { BoardSection } from './BoardSection';
 import { DataSection } from './DataSection';
 import { GrowthSection } from './GrowthSection';
@@ -28,7 +29,7 @@ interface TabDef {
 }
 
 const TABS: TabDef[] = [
-  { id: 'rules', label: '加减分规则', icon: ListChecks },
+  { id: 'rules', label: '加减分规则库', icon: ListChecks },
   { id: 'growth', label: '成长曲线', icon: TrendingUp },
   { id: 'board', label: '大屏与显示', icon: MonitorPlay },
   { id: 'data', label: '数据与备份', icon: DatabaseBackup },
@@ -58,9 +59,9 @@ export default function SettingsPage() {
     );
   }
 
-  const activeRules = snapshot.rules.filter((rule) => !rule.archived).length;
+  const ruleLibraryCount = libraryRules(snapshot).length;
   const tabBadge: Partial<Record<TabId, string>> = {
-    rules: `${activeRules}/${snapshot.rules.length}`,
+    rules: `${ruleLibraryCount} 条`,
     data: backups.length > 0 ? `${backups.length} 份备份` : undefined,
   };
 

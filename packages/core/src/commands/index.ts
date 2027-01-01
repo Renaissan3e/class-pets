@@ -2,7 +2,17 @@ export { applyCommand, isKnownCommandType } from './apply';
 export { batchUndo } from './batches';
 export { classAdd, classDelete, classRename } from './classes';
 export { importApply } from './import';
-export { ruleAdd, ruleDelete, ruleReorder, ruleResetDefaults, ruleUpdate } from './rules';
+export {
+  classRuleAdd,
+  classRuleRemove,
+  classRuleReorder,
+  classRuleUpdate,
+  ruleAdd,
+  ruleDelete,
+  ruleReorder,
+  ruleResetDefaults,
+  ruleUpdate,
+} from './rules';
 export { scoreBatch, scoreCustom, scoreManual } from './scoring';
 export { settingsUpdate } from './settings';
 export {
@@ -10,6 +20,7 @@ export {
   cleanOptionalText,
   collectReferencedRuleIds,
   compareStudentOrder,
+  createClassRuleCopy,
   deepClone,
   findActiveClass,
   findClass,

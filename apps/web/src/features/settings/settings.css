@@ -385,15 +385,6 @@
   background: color-mix(in srgb, var(--cp-surface-muted) 45%, #fff);
 }
 
-.cp-set-rule.is-archived {
-  background: transparent;
-}
-
-.cp-set-rule.is-archived .cp-set-rule-main,
-.cp-set-rule.is-archived .cp-set-rule-points {
-  opacity: 0.72;
-}
-
 .cp-set-rule-main {
   grid-area: main;
   min-width: 0;
@@ -473,35 +464,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: 2px;
-}
-
-.cp-set-rule-stop:hover:not(:disabled) {
-  background: var(--cp-danger-soft);
-  color: var(--cp-danger-ink);
-}
-
-.cp-set-archived {
-  margin-top: 2px;
-}
-
-.cp-set-archived > summary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 4px;
-  font-size: var(--cp-text-sm);
-  font-weight: var(--cp-font-semibold);
-  color: var(--cp-text-secondary);
-  cursor: pointer;
-  list-style-position: inside;
-}
-
-.cp-set-archived > summary:hover {
-  color: var(--cp-text);
-}
-
-.cp-set-archived-list {
-  margin-top: 6px;
 }
 
 /* ---- 规则编辑弹窗（Dialog 内） ---- */
@@ -1211,13 +1173,13 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       'main points'
-      'meta actions';
+      'actions actions';
     row-gap: 4px;
     padding: 8px 12px;
   }
 
   .cp-set-rule-meta {
-    display: flex;
+    display: none;
   }
 
   .cp-set-rule-actions {
@@ -1279,10 +1241,6 @@
   .cp-input.cp-set-threshold-input {
     min-height: var(--cp-hit-touch);
     height: var(--cp-hit-touch);
-  }
-
-  .cp-set-archived > summary {
-    min-height: var(--cp-hit-touch);
   }
 
   .cp-set-details > summary {

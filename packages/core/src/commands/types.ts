@@ -138,6 +138,7 @@ export interface StudentAssignPetCommand {
 // 规则
 // ---------------------------------------------------------------------------
 
+/** 通用规则库新增输入（scope 只能为 all；省略时按 all） */
 export interface RuleAddInput {
   id?: ID;
   name: string;
@@ -159,6 +160,7 @@ export interface RuleUpdatePatch {
   scope?: 'all' | ID;
   manual?: RuleManual | null;
   autoImport?: boolean;
+  /** @deprecated 停用已取消；传入会返回 INVALID，仅保留类型兼容旧前端 */
   archived?: boolean;
   sortOrder?: number;
 }
@@ -177,6 +179,39 @@ export interface RuleReorderCommand {
 }
 export interface RuleResetDefaultsCommand {
   type: 'rule.resetDefaults';
+}
+
+// ---- 班级独立规则库（从通用规则库选用副本） ----
+
+export interface ClassRuleAddCommand {
+  type: 'classRule.add';
+  classId: ID;
+  /** 通用规则库中的规则 id */
+  libraryRuleId: ID;
+  /** 可选指定新班级规则 id；缺省用 ctx.newId('rule') */
+  id?: ID;
+}
+export interface ClassRuleUpdatePatch {
+  name?: string;
+  aliases?: string[];
+  category?: string;
+  manual?: RuleManual | null;
+  autoImport?: boolean;
+  sortOrder?: number;
+}
+export interface ClassRuleUpdateCommand {
+  type: 'classRule.update';
+  ruleId: ID;
+  patch: ClassRuleUpdatePatch;
+}
+export interface ClassRuleRemoveCommand {
+  type: 'classRule.remove';
+  ruleId: ID;
+}
+export interface ClassRuleReorderCommand {
+  type: 'classRule.reorder';
+  classId: ID;
+  orderedIds: ID[];
 }
 
 // ---------------------------------------------------------------------------
@@ -340,6 +375,10 @@ export type Command =
   | RuleDeleteCommand
   | RuleReorderCommand
   | RuleResetDefaultsCommand
+  | ClassRuleAddCommand
+  | ClassRuleUpdateCommand
+  | ClassRuleRemoveCommand
+  | ClassRuleReorderCommand
   | ScoreManualCommand
   | ScoreCustomCommand
   | ScoreBatchCommand
@@ -390,13 +429,33 @@ export interface RuleData {
 }
 export interface RuleDeleteData {
   ruleId: ID;
-  /** true = 被引用/固定自动规则 → 仅停用；false = 物理删除 */
-  archived: boolean;
+  /** @deprecated 停用已取消，恒为 false（真正物理删除）；保留字段兼容旧前端 */
+  archived: false;
+  /** 因来源通用规则被删除而同步移除的班级规则 id */
+  removedClassRuleIds: ID[];
+  /** 受影响班级 id（去重） */
+  affectedClassIds: ID[];
 }
 export interface RuleResetData {
   removedCustom: number;
+  /** @deprecated 停用已取消，恒为 0；保留字段兼容旧前端 */
   archivedCustom: number;
+  /** 因来源自定义规则被清除而同步移除的班级规则数 */
+  removedClassRules: number;
+  /** 重置后 snapshot.rules 总条数（通用库 + 班级库） */
   total: number;
+}
+export interface ClassRuleData {
+  ruleId: ID;
+  classId: ID;
+  sourceRuleId: ID;
+}
+export interface ClassRuleRemoveData {
+  ruleId: ID;
+  classId: ID;
+}
+export interface ClassRuleReorderData {
+  ruleIds: ID[];
 }
 export interface ScoreData {
   batchId: ID;

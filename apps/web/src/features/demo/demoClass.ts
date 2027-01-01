@@ -1,7 +1,7 @@
 /**
  * 统一演示班级（总览页「载入演示数据」与批量导入页「一键载入演示班级」共用）
  *
- *  - 班级名：E4 睿学WX7（演示）
+ *  - 班级名：演示班级（旧版名为「E4 睿学WX7（演示）」，发现旧名活跃班时通过 class.rename 改名复用，不新建重复班）
  *  - 11 名脱敏假名学生，名单与历史样例 / 黄金数据的 11 个可见行保持一致（隐藏行 Hana / Lena 不在名单中）；
  *  - 不写入任何预置分数：可复制英文名后粘贴分数体验批量加分；
  *  - 幂等：演示班已存在时复用（只补缺失学生），重复点击不会报「班级已存在」，也不会建出第二个演示班；
@@ -11,7 +11,10 @@ import type { ClassData, StudentBulkAddData } from '@class-pets/core';
 import { useAppStore } from '../../store/appStore';
 import { activeClasses, activeStudents } from '../../store/selectors';
 
-export const DEMO_CLASS_NAME = 'E4 睿学WX7（演示）';
+export const DEMO_CLASS_NAME = '演示班级';
+
+/** 旧版演示班名（兼容已有本机数据：ensureDemoClass 发现旧名活跃班时改名复用，不建重复班） */
+export const LEGACY_DEMO_CLASS_NAMES: readonly string[] = ['E4 睿学WX7（演示）'];
 
 export interface DemoStudent {
   englishName: string;
@@ -55,6 +58,8 @@ export interface EnsureDemoClassResult {
   classId?: string;
   /** true = 本次新建了演示班；false = 复用了已存在的演示班 */
   createdClass?: boolean;
+  /** true = 发现旧名演示班并通过 class.rename 改名为「演示班级」后复用 */
+  renamedLegacy?: boolean;
   /** 本次新增的学生数（复用时不重复添加已有学生） */
   addedStudentCount?: number;
   /** 演示班当前在读学生总数 */
@@ -70,8 +75,36 @@ export async function ensureDemoClass(petIdsPool?: readonly string[]): Promise<E
   const store = useAppStore.getState();
   if (store.snapshot === null) return { ok: false, message: '本地数据尚未载入完成，请稍后重试' };
 
-  let classId = activeClasses(store.snapshot).find((item) => item.name === DEMO_CLASS_NAME)?.id;
+  const activeBefore = activeClasses(store.snapshot);
+  let classId = activeBefore.find((item) => item.name === DEMO_CLASS_NAME)?.id;
   let createdClass = false;
+  let renamedLegacy = false;
+  if (classId === undefined) {
+    const legacy = activeBefore.find((item) => LEGACY_DEMO_CLASS_NAMES.includes(item.name));
+    if (legacy !== undefined) {
+      const renamed = await store.dispatch<ClassData>({
+        type: 'class.rename',
+        classId: legacy.id,
+        name: DEMO_CLASS_NAME,
+      });
+      if (renamed.ok) {
+        classId = legacy.id;
+        renamedLegacy = true;
+      } else {
+        // 改名失败（如并发下已存在新名班级）：若新名班已出现则复用；否则明确报错，不新建重复班
+        const refreshed = useAppStore.getState().snapshot;
+        const target =
+          refreshed === null
+            ? undefined
+            : activeClasses(refreshed).find((item) => item.name === DEMO_CLASS_NAME);
+        if (target !== undefined) {
+          classId = target.id;
+        } else {
+          return { ok: false, message: `旧演示班重命名失败：${renamed.message}` };
+        }
+      }
+    }
+  }
   if (classId === undefined) {
     const created = await store.dispatch<ClassData>({ type: 'class.add', name: DEMO_CLASS_NAME });
     if (!created.ok) return { ok: false, message: created.message };
@@ -106,5 +139,12 @@ export async function ensureDemoClass(petIdsPool?: readonly string[]): Promise<E
   const finalSnapshot = useAppStore.getState().snapshot;
   const totalStudentCount = finalSnapshot === null ? addedStudentCount : activeStudents(finalSnapshot, classId).length;
 
-  return { ok: true, classId, createdClass, addedStudentCount, totalStudentCount };
+  return {
+    ok: true,
+    classId,
+    createdClass,
+    addedStudentCount,
+    totalStudentCount,
+    ...(renamedLegacy ? { renamedLegacy: true } : {}),
+  };
 }

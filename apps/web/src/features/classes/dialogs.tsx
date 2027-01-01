@@ -156,7 +156,7 @@ export function ClassFormDialog({ open, mode, classRoom = null, onClose, onCreat
             className="cp-input"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="例如：E4 睿学WX7"
+            placeholder="例如：三年级 2 班"
             maxLength={40}
             autoComplete="off"
             aria-required="true"

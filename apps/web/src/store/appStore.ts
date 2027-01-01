@@ -180,6 +180,13 @@ async function doInit(): Promise<void> {
     // 校验 / 版本检查：损坏或更高版本不覆盖原数据，只提示
     const checked = migrateSnapshot(local.snapshot);
     const snapshot = checked.ok ? checked.snapshot : local.snapshot;
+    if (checked.ok && checked.migrated) {
+      try {
+        await kvPut('snapshot', checked.snapshot);
+      } catch {
+        // 迁移结果落库失败不阻止本次以迁移后的内存状态运行
+      }
+    }
     useAppStore.setState({
       ready: true,
       persistence: 'indexeddb',
@@ -259,7 +266,9 @@ export const useAppStore = create<AppState>()((set, get) => ({
       }
 
       return db.transaction('rw', db.kv, async () => {
-        const latest = (await kvGet<Snapshot>('snapshot')) ?? (get().snapshot as Snapshot);
+        const latestRaw = (await kvGet<Snapshot>('snapshot')) ?? (get().snapshot as Snapshot);
+        const migrated = migrateSnapshot(latestRaw);
+        const latest = migrated.ok ? migrated.snapshot : latestRaw;
         const meta = (await kvGet<SyncMeta>('syncMeta')) ?? get().syncMeta;
         const applied = applyCommand(latest, command, createCommandContext());
 
@@ -318,11 +327,27 @@ export const useAppStore = create<AppState>()((set, get) => ({
   reloadFromDb: async () => {
     if (get().persistence === 'memory') return;
     try {
-      const [snapshot, meta, prefs] = await Promise.all([
+      const [rawSnapshot, meta, prefs] = await Promise.all([
         kvGet<Snapshot>('snapshot'),
         kvGet<SyncMeta>('syncMeta'),
         kvGet<DevicePrefs>('devicePrefs'),
       ]);
+      let snapshot: Snapshot | undefined;
+      if (rawSnapshot !== undefined) {
+        const checked = migrateSnapshot(rawSnapshot);
+        if (checked.ok) {
+          snapshot = checked.snapshot;
+          if (checked.migrated) {
+            try {
+              await kvPut('snapshot', checked.snapshot);
+            } catch {
+              // 忽略落库失败，内存使用迁移后快照
+            }
+          }
+        } else {
+          snapshot = rawSnapshot;
+        }
+      }
       set((state) => ({
         snapshot: snapshot ?? state.snapshot,
         syncMeta: meta ?? state.syncMeta,

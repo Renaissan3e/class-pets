@@ -35,11 +35,12 @@ import { GrowthLadder } from '../../components/GrowthLadder';
 import { useToast } from '../../components/ToastProvider';
 import { displayName, signedText } from '../../lib/format';
 import { useAppStore } from '../../store/appStore';
-import { activeClasses, activeStudents, resolveCurrentClassId, ruleAppliesToClass } from '../../store/selectors';
+import { activeClasses, activeStudents, resolveCurrentClassId, usableClassRulesOf } from '../../store/selectors';
 import { Dialog } from '../../components/Dialog';
 import { PetImage } from '../pets/PetImage';
 import { usePetPack } from '../pets/usePetPack';
 import { getPetDisplayName } from '../pets/petsPack';
+import { ClassRulesDialog } from './ClassRulesDialog';
 import { CustomScoreDialog } from './CustomScoreDialog';
 import { ScorePreviewList } from './ScorePreviewList';
 import {
@@ -81,6 +82,7 @@ export default function ScoringPage() {
   const [query, setQuery] = useState('');
   const [pendingRule, setPendingRule] = useState<PendingRule | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
+  const [classRulesOpen, setClassRulesOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   // 同步提交锁：防止同一 tick 内连续触发两次提交（极快的双击）生成两个相同批次
   const submitLockRef = useRef(false);
@@ -120,11 +122,8 @@ export default function ScoringPage() {
   }, [snapshot]);
 
   const ruleGroups = useMemo(() => {
-    if (!snapshot) return [];
-    const usable = snapshot.rules.filter(
-      (rule) => !rule.archived && rule.manual !== null && rule.manual.enabled && ruleAppliesToClass(rule, currentClassId),
-    );
-    return groupRulesByCategory(usable);
+    if (!snapshot || currentClassId === null) return [];
+    return groupRulesByCategory(usableClassRulesOf(snapshot, currentClassId));
   }, [snapshot, currentClassId]);
 
   // 当前班级写入 devicePrefs.currentClassId
@@ -140,6 +139,7 @@ export default function ScoringPage() {
     setQuery('');
     setPendingRule(null);
     setCustomOpen(false);
+    setClassRulesOpen(false);
     setDialogError(null);
   }, [currentClassId]);
 
@@ -615,24 +615,31 @@ export default function ScoringPage() {
                             .join('、')} 等 ${selectedCount} 人`}
                 </p>
               </div>
-              <Link
-                to="/settings"
+              <button
+                type="button"
                 className="cp-btn cp-btn-ghost cp-btn-sm is-accent cp-score-manage-link"
-                title="前往设置管理规则库"
+                title="管理本班规则库"
+                disabled={currentClassId === null}
+                onClick={() => setClassRulesOpen(true)}
               >
                 <Settings2 size={15} aria-hidden="true" />
                 管理规则
-              </Link>
+              </button>
             </div>
 
             {ruleGroups.length === 0 ? (
               <div className="cp-score-rules-empty">
                 <Info size={22} aria-hidden="true" />
-                <p>没有可用规则：可能被停用、关闭了「允许手动加减分」，或只适用于其它班级。</p>
-                <Link to="/settings" className="cp-btn cp-btn-secondary cp-btn-sm">
+                <p>本班规则库为空，请从通用规则库选用。</p>
+                <button
+                  type="button"
+                  className="cp-btn cp-btn-secondary cp-btn-sm"
+                  disabled={currentClassId === null}
+                  onClick={() => setClassRulesOpen(true)}
+                >
                   <Settings2 size={15} aria-hidden="true" />
-                  去设置规则库
-                </Link>
+                  管理规则
+                </button>
               </div>
             ) : (
               <>
@@ -683,7 +690,7 @@ export default function ScoringPage() {
                   </button>
                   <p className="cp-score-rules-hint">
                     <Info size={13} aria-hidden="true" />
-                    <span>仅显示已启用且可手动加减分的规则；可在评价历史整批撤回。</span>
+                    <span>仅显示本班规则库中可手动加减分的规则；可在评价历史整批撤回。</span>
                   </p>
                 </div>
               </>
@@ -775,6 +782,14 @@ export default function ScoringPage() {
           }
         }}
         onSubmit={(points, reason) => void submitCustom(points, reason)}
+      />
+
+      {/* 本班规则管理 */}
+      <ClassRulesDialog
+        open={classRulesOpen}
+        classId={currentClassId}
+        className={currentClass?.name ?? ''}
+        onClose={() => setClassRulesOpen(false)}
       />
     </div>
   );

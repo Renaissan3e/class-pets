@@ -28,7 +28,7 @@ function Brand() {
       <span className="cp-brand-mark">
         <PawPrint size={18} strokeWidth={2.4} aria-hidden="true" />
       </span>
-      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <span className="cp-brand-text">
         <span className="cp-brand-name">班级宠物</span>
         <span className="cp-brand-sub">Class Pets · 纯本地工具</span>
       </span>

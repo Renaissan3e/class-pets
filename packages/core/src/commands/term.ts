@@ -38,6 +38,7 @@ export function termStartNew(
     classes: draft.classes,
     students: draft.students,
     rules: draft.rules,
+    ruleModelVersion: draft.ruleModelVersion ?? 2,
     templates: draft.templates,
     imageLibrary: draft.imageLibrary,
     batches: draft.batches,

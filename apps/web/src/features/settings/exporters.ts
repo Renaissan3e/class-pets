@@ -15,7 +15,7 @@ import {
 } from '@class-pets/core';
 import { formatLocalDate } from '../../lib/context';
 import { formatDateTime } from '../../lib/format';
-import { activeClasses, activeStudents } from '../../store/selectors';
+import { activeClasses, activeStudents, libraryRules } from '../../store/selectors';
 
 // ---------------------------------------------------------------------------
 // 标签
@@ -303,8 +303,9 @@ export async function exportTermScoresXlsx(
   const thresholds = snapshot.settings.levelThresholds;
   const activeTermBatches = snapshot.batches.filter((batch) => batch.status === 'active');
 
-  // 规则列：先按规则库 sortOrder，再追加批次里出现但规则库缺失的规则
-  const ruleNames = new Map<string, string>();
+  // 规则列：按规则名称合并（各班规则副本同名合并为一列，避免重复计数）；
+  // 先按通用规则库 sortOrder，再按各班规则，最后追加批次里出现但规则库缺失的规则
+  const ruleNames = new Set<string>();
   const studentRuleTotals = new Map<string, Map<string, number>>();
   for (const batch of activeTermBatches) {
     for (const row of batch.students) {
@@ -314,22 +315,21 @@ export async function exportTermScoresXlsx(
         studentRuleTotals.set(row.studentId, totals);
       }
       for (const item of row.ruleTotals) {
-        totals.set(item.ruleId, (totals.get(item.ruleId) ?? 0) + item.points);
-        if (!ruleNames.has(item.ruleId)) ruleNames.set(item.ruleId, item.ruleName);
+        totals.set(item.ruleName, (totals.get(item.ruleName) ?? 0) + item.points);
+        ruleNames.add(item.ruleName);
       }
     }
   }
-  const orderedRuleIds: string[] = [];
-  const sortedRules = [...snapshot.rules].sort((a, b) => a.sortOrder - b.sortOrder || a.id.localeCompare(b.id));
-  for (const rule of sortedRules) {
-    if (ruleNames.has(rule.id)) {
-      orderedRuleIds.push(rule.id);
-      ruleNames.set(rule.id, rule.name);
-    }
-  }
-  for (const ruleId of ruleNames.keys()) {
-    if (!orderedRuleIds.includes(ruleId)) orderedRuleIds.push(ruleId);
-  }
+  const orderedRuleNames: string[] = [];
+  const pushRuleName = (name: string): void => {
+    if (ruleNames.has(name) && !orderedRuleNames.includes(name)) orderedRuleNames.push(name);
+  };
+  for (const rule of libraryRules(snapshot)) pushRuleName(rule.name);
+  const sortedClassRules = snapshot.rules
+    .filter((rule) => rule.scope !== 'all')
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, 'zh-CN'));
+  for (const rule of sortedClassRules) pushRuleName(rule.name);
+  for (const name of ruleNames) pushRuleName(name);
 
   const workbook = XLSX.utils.book_new();
   const usedNames = new Set<string>();
@@ -363,7 +363,7 @@ export async function exportTermScoresXlsx(
       '成长值',
       '等级',
       '宠物',
-      ...orderedRuleIds.map((ruleId) => `规则：${ruleNames.get(ruleId) ?? ruleId}`),
+      ...orderedRuleNames.map((ruleName) => `规则：${ruleName}`),
     ];
     const rows: (string | number)[][] = [header];
     for (const student of students) {
@@ -375,11 +375,11 @@ export async function exportTermScoresXlsx(
         student.growth,
         `Lv.${levelOf(student.growth, thresholds)}`,
         petNames[student.petId] ?? student.petId,
-        ...orderedRuleIds.map((ruleId) => totals?.get(ruleId) ?? 0),
+        ...orderedRuleNames.map((ruleName) => totals?.get(ruleName) ?? 0),
       ]);
     }
     const sheet = XLSX.utils.aoa_to_sheet(rows);
-    setColumnWidths(sheet, [16, 12, 12, 9, 8, 12, ...orderedRuleIds.map(() => 14)]);
+    setColumnWidths(sheet, [16, 12, 12, 9, 8, 12, ...orderedRuleNames.map(() => 14)]);
     XLSX.utils.book_append_sheet(workbook, sheet, makeSheetName(classroom.name, usedNames));
   }
 

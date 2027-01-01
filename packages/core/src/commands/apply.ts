@@ -8,7 +8,17 @@ import { batchUndo } from './batches';
 import { classAdd, classDelete, classRename } from './classes';
 import { deepClone, fail } from './helpers';
 import { importApply } from './import';
-import { ruleAdd, ruleDelete, ruleReorder, ruleResetDefaults, ruleUpdate } from './rules';
+import {
+  classRuleAdd,
+  classRuleRemove,
+  classRuleReorder,
+  classRuleUpdate,
+  ruleAdd,
+  ruleDelete,
+  ruleReorder,
+  ruleResetDefaults,
+  ruleUpdate,
+} from './rules';
 import { scoreBatch, scoreCustom, scoreManual } from './scoring';
 import { settingsUpdate } from './settings';
 import { archiveDelete, termStartNew } from './term';
@@ -61,6 +71,15 @@ function dispatch(draft: Snapshot, command: Command, ctx: CommandContext): Comma
       return ruleReorder(draft, command, ctx);
     case 'rule.resetDefaults':
       return ruleResetDefaults(draft, command, ctx);
+
+    case 'classRule.add':
+      return classRuleAdd(draft, command, ctx);
+    case 'classRule.update':
+      return classRuleUpdate(draft, command, ctx);
+    case 'classRule.remove':
+      return classRuleRemove(draft, command, ctx);
+    case 'classRule.reorder':
+      return classRuleReorder(draft, command, ctx);
 
     case 'score.manual':
       return scoreManual(draft, command, ctx);
@@ -125,6 +144,10 @@ export function isKnownCommandType(type: string): boolean {
     case 'rule.delete':
     case 'rule.reorder':
     case 'rule.resetDefaults':
+    case 'classRule.add':
+    case 'classRule.update':
+    case 'classRule.remove':
+    case 'classRule.reorder':
     case 'score.manual':
     case 'score.custom':
     case 'score.batch':

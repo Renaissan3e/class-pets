@@ -478,12 +478,13 @@ describe('computeRowEffects —— 真实样例与去重聚合', () => {
     expect(multi.requestedDelta).toBe(-3);
   });
 
-  it('读取自定义规则库：改分值/改名生效；停用/归档的规则被跳过并给出 warning', () => {
+  it('读取自定义规则库：改分值/改名生效；已删除（缺失）的规则被跳过并给出 warning', () => {
     const rules = rulesWith((list) => {
       const late = list.find((r) => r.id === RULE_IDS.late)!;
       late.name = '迟到扣分';
       late.manual = { enabled: true, direction: 'deduct', points: 2 };
-      list.find((r) => r.id === RULE_IDS.reciteDone)!.archived = true;
+      const reciteIndex = list.findIndex((r) => r.id === RULE_IDS.reciteDone);
+      list.splice(reciteIndex, 1);
       list.find((r) => r.id === RULE_IDS.oralFull)!.autoImport = false;
     });
     const table = buildAutoRuleTable(rules);

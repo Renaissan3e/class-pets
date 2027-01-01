@@ -28,6 +28,7 @@ import {
   activeClasses,
   activeStudents,
   classSummary,
+  libraryRules,
   resolveCurrentClassId,
   sortedBatches,
 } from '../../store/selectors';
@@ -125,8 +126,7 @@ export default function OverviewPage() {
       activeBatchCount,
       totalBatchCount: snapshot.batches.length,
       archivedClassCount: snapshot.classes.filter((item) => item.archived === true).length,
-      activeRuleCount: snapshot.rules.filter((rule) => !rule.archived).length,
-      totalRuleCount: snapshot.rules.length,
+      ruleLibraryCount: libraryRules(snapshot).length,
       recentBatches,
     };
   }, [snapshot, devicePrefs]);
@@ -324,7 +324,7 @@ export default function OverviewPage() {
             <div className="cp-ov-brief-facts">
               <span>
                 <ListChecks size={14} aria-hidden="true" />
-                规则 启用 {view.activeRuleCount}/{view.totalRuleCount} 条
+                规则库 {view.ruleLibraryCount} 条
               </span>
               <span>
                 <TrendingUp size={14} aria-hidden="true" />

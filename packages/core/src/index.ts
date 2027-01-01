@@ -5,6 +5,7 @@ export * from './types';
 export * from './constants';
 export * from './levels';
 export * from './policies';
+export * from './rule-model';
 export * from './schema';
 export * from './hash';
 export * from './sync-decision';

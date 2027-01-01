@@ -65,8 +65,23 @@ export function classSummary(snapshot: Snapshot, classId: ID): ClassSummary {
   };
 }
 
-/** 规则是否适用于指定班级（scope='all' 或等于该班 id） */
+/** 规则是否适用于指定班级（scope='all' 或等于该班 id；旧版兼容用） */
 export function ruleAppliesToClass(rule: { scope: 'all' | ID }, classId: ID | null): boolean {
   if (rule.scope === 'all') return true;
   return classId !== null && rule.scope === classId;
 }
+
+// ---------------------------------------------------------------------------
+// 规则库选择器（通用规则库 + 班级独立规则库）
+// ---------------------------------------------------------------------------
+
+/** 通用规则库（scope='all'），按 sortOrder 升序 */
+export { libraryRules } from '@class-pets/core';
+/** 某班班级规则库（scope=classId），按 sortOrder 升序 */
+export { classRulesOf } from '@class-pets/core';
+/** 某班可用于手动加减分的规则（manual.enabled），按 sortOrder 升序 */
+export { usableClassRulesOf } from '@class-pets/core';
+/** 通用规则库中尚未加入该班、可手动且可被选用的规则，按 sortOrder 升序 */
+export { availableLibraryRulesForClass } from '@class-pets/core';
+/** 按 id 查找班级规则 / 通用规则 */
+export { findClassRule, findLibraryRule } from '@class-pets/core';

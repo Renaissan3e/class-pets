@@ -9,11 +9,11 @@
 | 项目 | 说明 |
 | --- | --- |
 | 前端 | React 19 + Vite 8 + TypeScript 5.9 + React Router 7（HashRouter）+ Zustand + Dexie（IndexedDB） |
-| 领域核心 | `@class-pets/core`：纯 TypeScript 纯函数（命令、批次记账与撤回、zod 校验），无 DOM/IO 依赖 |
+| 领域核心 | `@class-pets/core`：纯 TypeScript 纯函数（命令、通用规则库 + 班级独立规则库模型、批次记账与撤回、zod 校验），无 DOM/IO 依赖 |
 | 样式 | plain CSS + 设计令牌 v2（暖纸底 `#F7F4EF`、墨紫主操作 `#5B3FD6`、品牌紫 `#7C5CFC` 仅图形；`styles/components.css` 共享原语；无外链字体/CSS 框架） |
 | 批量导入 | 粘贴「英文名 + 分数」（唯一导入入口，纯函数解析 / 匹配 / 预览，`score.batch` 一次原子落账） |
 | PWA | vite-plugin-pwa 2（Workbox `generateSW`，`registerType: 'prompt'`：不自动刷新，提示后手动更新） |
-| 测试 | Vitest（核心 8 文件 148 用例 + web 3 文件 34 用例） |
+| 测试 | Vitest（核心 9 文件 160 用例 + web 4 文件 43 用例） |
 
 ---
 
@@ -22,14 +22,14 @@
 **已交付并可用**
 
 - 班级与学生：建班/改名/删除（有学生的班级归档并软删学生）、单个添加与批量粘贴、英文名班内唯一、排序/跨班移动、软删/恢复、宠物选择与批量随机分配。
-- 加减分：默认 15 条规则库 + 自定义规则、自定义分值（−50..+50）、手动批次、Toast 撤销（10 秒）、扣分 0 下限截断与降级提示。
+- 加减分与规则库：**通用规则库（默认 15 条，含 1 条不可手动「练习满分」）+ 每班独立规则库**。新建班级自动带入通用库中可手动加减分的规则（默认 14 条），旧快照 / 旧备份 / 归档加载时为已有班级生成规则副本（旧班级专属规则保留）。加减分页规则面板只显示本班规则库中可手动加减分的规则；右上角「管理规则」打开「管理本班规则」弹窗（共享 Dialog，窄屏底部 sheet）：可从通用规则库勾选加入 / 取消勾选移除、编辑（名称 / 分类 / 方向与分值 / 别名，仅影响本班）、上移下移、移除、恢复规则库默认、前往通用规则库；标「已自定义 / 本班专属」。自定义分值（−50..+50）、手动批次、Toast 撤销（10 秒）、扣分 0 下限截断与降级提示不变（详见 6.2）。
 - **批量导入（`#/import`，唯一导入入口）**：在 Excel 用函数算好每次课后每个孩子的得分，复制「英文名 + 分数」两列粘贴进来 → 实时预览（匹配 / 名单外 / 无效 / 重复 / 0 分跳过 / 0 下限截断 / 等级变化）→ 填写课次与日期 → 确认生成**一个可整批撤回的「批量加分」批次**。英文名忽略大小写/全半角/空格，兼容中文名与「英文名 中文名」组合；重复学生全部拒绝并提示行号；名单外/无效行不阻断其余有效行。桌面为「左侧英文名参考清单 + 右侧粘贴/预览」两栏（窄屏单列），`import.css` 已由面板引入（详见 6.3）。
 - 成长与宠物：净成长值（≥0 整数，可降级）；默认 8 级阈值 `[0, 3, 8, 14, 21, 29, 37, 46]`；47 只宠物 × 8 阶段（Lv.1–Lv.8 每级一张图）；缺图/加载失败降级为 emoji 占位。
 - 评价历史（`#/history`）：两行筛选（班级 / 类型 / 状态 / 搜索 / 日期区间）、批次明细（规则胶囊 + 来源行 + 完整效果明细）、来源信息、整批撤回（共享 Dialog，含守卫）、导出 XLSX；批量加分批次带「批量加分」徽标，支持按学生、课次/备注、批次标题搜索；旧版本产生的导入 / 更正批次仍可查看与撤回（不再新增）。无批次时显示空态引导，筛选无结果时显示筛选空态。
-- 课堂大屏（`#/board`）：只读卡片墙（全屏覆盖布局）、8 段成长阶梯（`GrowthLadder`）、按人数密度分档（1–4 / 5–6 / 7–12 / 13–18 / 19–24 / 25–32 / 33–40 / 41–50，超过 50 人纵向滚动）、自动刷新轮询（15–300 秒，默认 45 秒）、PIN / 退出确认（共享 Dialog）、PIN 退出只读。
+- 课堂大屏（`#/board`）：只读卡片墙（全屏覆盖布局）、8 段成长阶梯（`GrowthLadder`）、按人数密度分档（1–4 / 5–6 / 7–12 / 13–18 / 19–24 / 25–32 / 33–40 / 41–50；1920×1080 一屏无滚动，超过 50 人纵向滚动；短视口 / 高缩放 / 窄屏时行高保持内容所需高度并改为纵向滚动，不压扁裁切姓名；≤900px 两列、≤380px 单列）、**「导出图片」**（本地 Canvas 生成当前班级宠物 PNG：固定宽 1600px、高度随人数自适应，含品牌图标、标题、班级名、日期、学期与人数、每名在读学生的当前等级宠物图（失败用蛋图兜底）/ 显示名 / Lv / 满级徽标 / 8 段进度 / 成长值与距下一级、页脚；文件名 `班级宠物-<班级名>-<日期>.png`，离线可用，只读快照）、自动刷新轮询（15–300 秒，默认 45 秒）、PIN / 退出确认（共享 Dialog）、PIN 退出只读。
 - 学期归档（`#/archives`）：白底「当前学期」简报卡 + 一键开启新学期（共享 Dialog 两步向导：成长值清零、旧学期完整归档），归档摘要 / 展开明细 / 导出 JSON / 导出 XLSX / 删除（先备份可取消）。
-- 设置（`#/settings`，共 4 个分区）：加减分规则（紧凑规则列表、编辑 / 停用 / 折叠区启用 / 恢复默认 15 条）、成长曲线（校验 + 保存 + 恢复默认 + 每级增量展示）、大屏与显示（PIN 设置/修改/重设、轮询间隔 15–300 秒、显示名模式对全站生效）、数据与备份（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据确认）。
-- PWA：可安装到桌面/主屏、离线壳（12 条预缓存）、发现新版本时手动刷新提示（不会自动重载）。
+- 设置（`#/settings`，共 4 个分区）：**加减分规则库**（通用规则库：新建 / 编辑 / 上移下移 / 删除 / 恢复默认 15 条；规则直接删除、不按班级限定范围；通用库编辑不自动覆盖班级副本，删除会同步从已选用班级的规则库移除，历史批次保留可撤回）、**成长曲线**（校验 + 保存 + 恢复默认 + 每级增量展示）、**大屏与显示**（PIN 设置/修改/重设、轮询间隔 15–300 秒、显示名模式对全站生效）、**数据与备份**（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据确认）。
+- PWA：可安装到桌面/主屏、离线壳（12 条预缓存）、发现新版本时手动刷新提示（不会自动重载）；favicon 为真实静态文件（`favicon.ico` / `favicon-32x32.png` / `favicon-16x16.png`，子路径部署可用）。
 
 **不包含（纯本地工具）**
 
@@ -56,7 +56,7 @@ npm run preview        # 预览生产构建：http://127.0.0.1:4173/
 npm run typecheck      # 严格类型检查（core + web）
 npm run test           # 全部单测（= test:core + test:web）
 npm run test:core      # 核心领域单测
-npm run test:web       # web 数据层 / 演示班 / 粘贴导入单测
+npm run test:web       # web 数据层 / 演示班 / 粘贴导入 / 大屏导出单测
 npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 ```
 
@@ -71,11 +71,11 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 - **线上地址**：<https://renaissan3e.github.io/class-pets/>（仓库 <https://github.com/Renaissan3e/class-pets>，公开；静态站点挂在 `/class-pets/` 子路径）。
 - **自动部署**：`.github/workflows/deploy.yml` 在推送到 `main` 或手动触发（Actions → Deploy to GitHub Pages → Run workflow，或 `gh workflow run deploy.yml`）时运行：
   1. `actions/checkout@v4` → `actions/setup-node@v4`（Node 24，`cache: npm`）→ `npm ci`；
-  2. `npm run typecheck` → `npm run test`（148 + 34 = 182 用例）→ `npm run build`（产物 `apps/web/dist/`）；
+  2. `npm run typecheck` → `npm run test`（160 + 43 = 203 用例）→ `npm run build`（产物 `apps/web/dist/`）；
   3. 写入 `apps/web/dist/.nojekyll`，并校验 `index.html` / `manifest.webmanifest` / `sw.js` 存在、`index.html` 无根绝对路径资源、manifest 的 `start_url` / `scope` 保持 `./`；
   4. `actions/configure-pages@v5` → `actions/upload-pages-artifact@v3`（`apps/web/dist`）→ `actions/deploy-pages@v4`（`github-pages` 环境）。
   工作流权限为 `contents: read`、`pages: write`、`id-token: write`；`concurrency.group: pages`（`cancel-in-progress: false`，不打断进行中的发布）。
-- **首次启用（只需一次）**：创建公开仓库并推送 `main` 后，在仓库 Settings → Pages → Build and deployment → Source 选择 **GitHub Actions**（对应 API：`gh api -X POST repos/Renaissan3e/class-pets/pages -f build_type=workflow`；若 workflow 的 `configure-pages` 报 Pages 未启用，启用后重跑/手动触发一次即可）。
+- **首次开启（只需一次）**：创建公开仓库并推送 `main` 后，在仓库 Settings → Pages → Build and deployment → Source 选择 **GitHub Actions**（对应 API：`gh api -X POST repos/Renaissan3e/class-pets/pages -f build_type=workflow`；若 workflow 的 `configure-pages` 报 Pages 未开启，开启后重跑/手动触发一次即可）。
 - **子路径原理**：Vite `base: './'` + HashRouter，manifest 的 `start_url` / `scope` 为 `./`（部署在 `/class-pets/` 时解析为 `/class-pets/`），Service Worker 注册在 `/class-pets/sw.js`、scope 为 `/class-pets/`；`assets/`、`pets/`、`pwa/` 全部相对路径，无需服务端重写规则。把 `apps/web/dist/` 挂到本地静态服务器的 `/class-pets/` 下即可复现子路径行为。
 - **本地生产预览**：`npm run build && npm run preview`（根路径 `http://127.0.0.1:4173/`；PWA 在 `localhost` 可用）。
 - **更新与 PWA 缓存**：重新推送 `main` 即自动重新构建部署。Service Worker 采用 `registerType: 'prompt'`：已打开的旧标签页仍由旧缓存提供，新版本进入 `waiting` 后页面出现「发现新版本」提示，点击后才 `SKIP_WAITING` 并刷新（不自动重载）；受 GitHub Pages CDN 缓存影响，新 `sw.js` 可能需要几分钟到约 10 分钟才被检测到。首次访问需在线以安装 Service Worker；预缓存 12 条（约 1.41 MB），宠物图按需运行时缓存。
@@ -99,11 +99,11 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 
 ## 5. 演示数据（总览页与导入页共用同一个演示班级）
 
-- **统一演示班级**：`E4 睿学WX7（演示）`，11 名脱敏假名学生（Ava / Ben / Cara / Drew / Fay / Gus / Ivan / Jade / Kai / Milo / Nora，附中文名与 8 阶段宠物），**不预置分数**。
+- **统一演示班级**：「演示班级」，11 名脱敏假名学生（Ava / Ben / Cara / Drew / Fay / Gus / Ivan / Jade / Kai / Milo / Nora，附中文名与 8 阶段宠物），**不预置分数**。
 - **两个入口，同一个班**：
   - 总览页（`#/`）无班级时的「载入演示数据」；
   - 批量导入页（`#/import`）无班级（或当前班无学生）时的「一键载入演示班级」。
-  - 两处调用同一个幂等操作（共享实现：`apps/web/src/features/demo/demoClass.ts`）：演示班不存在则创建，已存在则复用并只补缺失学生（不会报「班级已存在」，也不会建出第二个演示班），并自动设为当前班。
+  - 两处调用同一个幂等操作（共享实现：`apps/web/src/features/demo/demoClass.ts`）：演示班不存在则创建；已存在则复用并只补缺失学生（不会报「班级已存在」，也不会建出第二个演示班）；若本机旧数据里留有旧名演示班，会自动改名为「演示班级」后复用（不新建重复班），并自动设为当前班。
 - **体验路径（粘贴导入）**：总览页或「批量导入」页载入演示班级 → 在「批量导入」点「复制英文名列」粘贴到 Excel 第一列 → 用函数算第二列分数（或直接用 `docs/user-guide.md` 4.5 的示例：`Ava +3`、`Ben -2`、`Cara +1`、`Fay +2`、`Gus +4`、`Drew 0`、`Zoe 5`，自拟分数仅作演示）→ 复制两列粘贴回网站 → 预览并填写课次/日期 → 确认导入 → 在「评价历史 / 课堂大屏」查看与撤回。
 - 演示数据只写入本机 IndexedDB，可在「设置 → 数据与备份」中导出、导入或清除本机数据。分步操作说明（含批量导入粘贴示例）见 `docs/user-guide.md`。
 
@@ -118,10 +118,17 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 - 跨班移动保留成长值、宠物与历史（历史批次仍记原班级）；删除默认软删（`active=false`），历史仍可读；无任何批次记录的学生彻底删除；已删除学生可恢复（重名或班级已归档时拒绝）。
 - 同一宠物可被多名学生选择；宠物选择/批量随机分配只改 `petId`，不影响成长值。
 
-### 6.2 加减分与默认 15 条规则
+### 6.2 加减分与规则库（通用规则库 + 班级独立规则库）
 
-- 规则字段（界面可编辑）：名称、别名、分类（学习类指标 / 行为类指标 / 健康类指标 / 自定义）、范围（全部或某班）、「允许手动加减分」+ 方向（add/deduct）+ 分值（1–100 整数）、启停（`archived`）、排序。规则库只服务「加减分」操作台的手动计分；**粘贴导入直接按输入分数加减，不经过规则库**。
-- 默认 15 条规则使用固定 id（仅作稳定标识，改名不影响历史）；「练习满分」默认不提供手动按钮，可在规则库中编辑并勾选「允许手动加减分」开启：
+- **规则模型**：`snapshot.rules` 分两层——`scope='all'` 为**通用规则库**（模板，设置页「加减分规则库」维护），`scope=classId` 为该班**独立规则库**（规则副本，`sourceRuleId` 记录来源通用规则）；模型版本 `ruleModelVersion = 2`，纯函数选择器与迁移在 `packages/core/src/rule-model.ts`。
+- **建班与迁移**：新建班级时自动把通用规则库中 `manual.enabled` 的规则复制为本班规则（默认 15 条里除不可手动的「练习满分」外共 **14 条**）；旧快照 / 旧备份 / 归档快照在 `validateSnapshot` / `parseSnapshot` / `migrateSnapshot` 时自动升级（清理旧 `archived` 字段；未升级过的在用班级各生成一份旧通用库规则的副本；旧 `scope=classId` 班级专属规则原样保留；迁移幂等、旧批次不动）。
+- **通用规则库**（设置 →「加减分规则库」，命令 `rule.add / rule.update / rule.delete / rule.reorder / rule.resetDefaults`，均作用于 `scope='all'`）：可编辑名称、别名、分类（学习类指标 / 行为类指标 / 健康类指标 / 自定义）、「允许手动加减分」+ 方向（add/deduct）+ 分值（1–100 整数）、排序；支持新建、编辑、上移 / 下移、删除、恢复默认规则库。**规则不再按班级限定范围，也不需要时直接删除**——删除即物理移除，并同步移除各班中 `sourceRuleId` 指向该规则的副本（历史批次仍保留原规则名与分值快照，可查看与撤回）；恢复默认把通用库重置为 15 条默认规则，移除自定义通用规则并同步移除对应班级副本，各班已自行修改的默认规则副本与旧班级专属规则保留。通用库编辑**不会**自动覆盖已加入班级的副本。
+- **班级独立规则库**（命令 `classRule.add / update / remove / reorder`，加减分页「管理规则」→「管理本班规则」弹窗）：  
+  - 「本班规则」按分类列出当前班副本：上移 / 下移（同分类内）、编辑（名称 / 分类 / 允许手动加减分 / 方向与分值 / 别名，仅影响本班，不改通用库或其他班）、移除、恢复规则库默认（按通用库当前可手动规则重建本班规则库）；与通用库不一致的副本标「已自定义」，无 `sourceRuleId` 的旧规则标「本班专属」；  
+  - 「从通用规则库选用」只列出通用库中可手动（`manual.enabled`）的规则，勾选即 `classRule.add` 加入、取消勾选即 `classRule.remove` 移除（已自定义副本的修改一并移除）；所有操作即时落库，底部「前往通用规则库」「完成」。
+- **加减分页**：规则面板只显示当前班规则库中 `manual.enabled` 的规则（`usableClassRulesOf`）；本班规则库为空时提示从通用规则库选用；多人 / 全班确认弹窗、自定义分值、Toast 撤销等逻辑不变；`score.manual` 使用班级规则 id 记账，历史批次保留当时的规则名与分值快照。
+- **计数与导出**：总览「规则库 N 条」、新学期向导「通用规则库 N 条（含分值与各班规则副本）」、JSON 导入预览「规则数（通用规则库）」均按通用规则库口径；学期成绩 XLSX 的规则列按**规则名称**合并（各班同名副本合并为一列，避免重复列）。**粘贴导入直接按输入分数加减，不经过规则库**。
+- 默认 15 条规则（固定 id 仅作稳定标识，改名不影响历史；「练习满分」默认不可手动，可在通用库编辑中勾选「允许手动加减分」，或到某班「管理规则」里编辑该班副本，只影响该班）：
 
 | 分类 | 规则 | id | 手动分值 |
 | --- | --- | --- | --- |
@@ -141,8 +148,8 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 | 行为类指标 | 忘带学具/教材 | `rule.no_material` | −1 |
 | 健康类指标 | 课后留下垃圾 | `rule.litter` | −1 |
 
-- 规则编辑弹窗只保留手动计分相关控件（名称、分类、范围、允许手动加减分、方向与分值、别名、排序）；编辑既有规则时不会改动旧数据里的 `autoImport` 等字段（旧规则仍可正常保存与计分）。
-- 手动批次（`score.manual` / `score.custom`）：单次只针对同一班级的在读学生；每个学生一条 `BatchEffect`；`appliedDelta = max(0, growth + requestedDelta) − growth`。
+- 规则编辑弹窗只有手动计分相关控件（通用规则：名称、分类、排序值、允许手动加减分、方向与分值、别名；本班规则：名称、分类、允许手动加减分、方向与分值、别名，无排序值字段、顺序用上移 / 下移调整），不再有自动导入控件；编辑既有规则时不会改动旧数据里的 `autoImport` 等字段（旧规则仍可正常保存与计分）。
+- 手动批次（`score.manual` / `score.custom`）：单次只针对同一班级的在读学生；每个学生一条 `BatchEffect`；`appliedDelta = max(0, growth + requestedDelta) − growth`。`score.manual` 的 `ruleId` 为当前班的班级规则 id。
 - 批次记账：`manual / import / correction` 三类批次；其中 `import / correction` 仅来自旧版本保留的历史数据，新版本不再新建；每个学生记录 `effects`、`ruleTotals`、`requestedDelta`、`appliedDelta`（被 0 下限截断后的实际变化）。
 - 撤回（`batch.undo`）：按 `appliedDelta` 精确反向恢复（例：growth=3 扣 5 → appliedDelta=−3 → 撤回 +3 回到 3）；`superseded` 批次禁止直接撤回（旧版本更正链需先撤回对应更正批次）；`undone` 不可重复撤回；撤回不物理删除记录。
 
@@ -198,20 +205,22 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 
 ### 6.5 学期归档（开启新学期）
 
-- 入口在「学期归档」页（`#/archives`）的「开启新学期」向导（填写新学期名称与开始日期、勾选确认，执行前自动本机备份）。执行 `term.startNew`：当前学期的班级、学生（含最终成长值、`petId`）、规则、全部批次（含已撤回及旧版本遗留的已更正批次）、成长曲线打包写入 `archives[]` 归档；随后**所有学生成长值清零**、当前学期批次清空、学期名称/开始日期更新。
-- 保留：班级、学生名单（中英文名/学号）、宠物选择、规则库、图片标注、成长曲线与显示 / 大屏等设置；旧版本遗留的内部数据字段（如列策略模板、导入设置）原样保留在快照中，不影响使用。
+- 入口在「学期归档」页（`#/archives`）的「开启新学期」向导（共享 Dialog 两步向导弹窗：填写新学期名称与开始日期、勾选确认，执行前自动本机备份）。执行 `term.startNew`：当前学期的班级、学生（含最终成长值、`petId`）、**通用规则库与各班规则库**、全部批次（含已撤回及旧版本遗留的已更正批次）、图片标注、成长曲线打包写入 `archives[]` 归档；随后**所有学生成长值清零**、当前学期批次清空、学期名称/开始日期更新。归档快照同样带 `ruleModelVersion`，加载旧归档时自动迁移。
+- 保留：班级、学生名单（中英文名/学号）、宠物选择、通用规则库与各班规则库（含分值与各班自定义副本）、图片标注、成长曲线与显示 / 大屏等设置；旧版本遗留的内部数据字段原样保留在快照中，不影响使用。
 - 归档内嵌在快照中（随快照备份 / 导出），可查看、导出、删除（删除前先自动本机备份并二次确认）。
 
 ### 6.6 课堂大屏与 PIN
 
-- `#/board` 默认只读，页面内部为全屏覆盖布局（隐藏常规导航）；卡片展示宠物 8 阶段图、显示名、`Lv.N`、8 段成长阶梯与成长值 / 距下一级差；满级卡片有金线与「满级」文字。
-- 密度分档：按在读学生数写入 `.cpb-grid[data-density]`：1–4（单行等分）/ 5–6（3×2）/ 7–12（6×2）/ 13–18（6×3）/ 19–24（8×3）/ 25–32（8×4）/ 33–40（10×4）/ 41–50（10×5）/ 超过 50（`d-many` 自动列 + 纵向滚动，唯一允许滚动的情况）。1920×1080 对 11 人（6×2）一屏无滚动；1920×1080 对 11 人、24 人、40 人分档均由 D2 模块与 Gate 2 抽检验证；移动端 ≤767 改为 2 列纵向滚动、文字不截断。
-- 退出只读需输入 PIN（4–6 位数字；快照只存 `SHA-256(salt + pin)`，仅用于防误触，不是安全边界）；首次使用在设置页设定或重置；退出确认与 PIN 输入均使用共享 `Dialog`（保留 `.cpb-modal` 类名隔离大屏 z-index）。
+- `#/board` 默认只读，页面内部为全屏覆盖布局（隐藏常规导航）；卡片展示宠物 8 阶段图、显示名、`Lv.N`、8 段成长阶梯与成长值 / 距下一级差；满级卡片有金线与「满级」文字；工具栏状态为「本机数据 · 自动刷新」（仅内存模式为「仅内存模式 · 自动刷新」）。
+- 密度分档：按在读学生数写入 `.cpb-grid[data-density]`：1–4（单行等分）/ 5–6（3×2）/ 7–12（6×2）/ 13–18（6×3）/ 19–24（8×3）/ 25–32（8×4）/ 33–40（10×4）/ 41–50（10×5）/ 超过 50（`d-many` 自动列 + 纵向滚动）。
+- **响应式 / 缩放适配**：行轨道为 `minmax(min-content, 1fr)`——1920×1080 下 11 人（6×2）、24 人、40 人等分档一屏无滚动；短视口 / 高缩放 / 窄屏（如 900×581、1366×768、800×600、430×932）空间不足时行保持卡片内容所需高度、网格改为纵向滚动，不再压扁或裁切卡片，姓名完整换行、成长文案不截断。≤900px 改为固定 2 列自然流式 + 纵向滚动，≤380px 改为单列。
+- **导出图片**（工具栏「导出图片」，实现见 `features/board/exportImage.ts`）：纯本地 Canvas 绘制当前班级的宠物 PNG（不请求外网、不写任何数据，只读取当前只读快照），离线可用。固定宽 1600px，高度按人数与行数自适应（1–4 人单行等分、5–6 人 3 列、7–12 人 4 列、13–20 人 5 列、21 人及以上 6 列）；页头含品牌图标、「班级宠物」、班级名、日期（`YYYY年M月D日 周X`）、学期名与「共 N 名学生」；每名在读学生一张卡片：当前等级宠物图（缺失或加载失败以 `pets/egg.webp` 兜底）、显示名（按显示名模式）、`Lv.N`（满级加「满级」徽标与金色边框）、8 段成长进度、成长值与「距 Lv.N+1 还差 X / 已满级」；页脚「由「班级宠物」本地生成 · 数据为导出时的只读快照」。文件名 `班级宠物-<班级名>-<YYYY-MM-DD>.png`（非法字符替换为 `-`、空名回退「班级」、最长 48 字）。成功后自动下载并 Toast「已导出图片：文件名（1600×高度）」，导出中按钮显示「导出中…」；班级无在读学生时按钮不可用，生成失败时给出错误 Toast。
+- 退出只读需输入 PIN（4–6 位数字；快照只存 `SHA-256(salt + pin)`，仅用于防误触，不是安全边界）；首次使用在设置页设定或重置；退出确认与 PIN 输入均使用共享 `Dialog`（保留 `.cpb-modal` 类名隔离大屏 z-index）；无 PIN 时的退出确认会提示可在「设置 → 大屏与显示」设置 PIN。
 - 轮询间隔取 `settings.board.pollSeconds`（15–300 秒，默认 45）；页面隐藏时暂停；轮询等价于从本机 IndexedDB 重新载入（其它标签页的修改会自动刷新）。
 
 ### 6.7 设置
 
-设置页分区（`#/settings`，共 4 个）：**加减分规则**（规则库增删改、排序、停用、恢复默认 15 条）、**成长曲线**（校验 + 恢复默认 + 每级增量展示）、**大屏与显示**（PIN 设置/修改/重置、轮询间隔 15–300 秒、显示名模式：英文名 / 中文名 / 中文名（英文名），对全站生效）、**数据与备份**（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据）。
+设置页分区（`#/settings`，共 4 个）：**加减分规则库**（通用规则库：新建 / 编辑 / 上移下移 / 删除 / 恢复默认 15 条；规则直接删除、不按班级限定范围；删除同步从已选用班级的规则库移除、历史批次保留；班级规则在加减分页「管理规则」维护）、**成长曲线**（校验 + 恢复默认 + 每级增量展示）、**大屏与显示**（PIN 设置/修改/重置、轮询间隔 15–300 秒、显示名模式：英文名 / 中文名 / 中文名（英文名），对全站生效）、**数据与备份**（导出/导入完整 JSON 并预览确认、本机备份列表与恢复/下载、立即备份、导出评价明细与学期成绩 XLSX、清除本机数据）。
 
 ### 6.8 界面与设计系统（视觉重设计）
 
@@ -224,6 +233,7 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
 - **`ToastProvider`**：最多同时 3 条；鼠标悬停或焦点进入时暂停自动关闭并按剩余时间继续；带「撤销」的 Toast 约 10 秒，撤销按钮 `aria-label="撤销刚才的操作"`（界面文案仍为「撤销」）；窄屏底部全宽。
 - **响应式与可达性**：断点 1199 / 1023 / 767 / 640 / 560 / 480；全站统一 `:focus-visible` 2px 焦点环、粗指针（`pointer: coarse`）下按钮/图标按钮/标签页/Toast/搜索清空/弹窗关闭 ≥44px；动效仅限 Dialog/Toast/抽屉/骨架/阶梯等 120–240ms 过渡，`prefers-reduced-motion` 下关闭位移与动画；无 `transition: all`。
 - **PWA 主题色**：`index.html` 的 `theme-color` 与 manifest 的 `theme_color` 为 `#5B3FD6`，`background_color` 为 `#F7F4EF`。
+- **品牌与 favicon**：侧栏 / 图标轨品牌图标居中对齐；品牌副标题「Class Pets · 纯本地工具」，侧栏底部「仅保存在本机 / 离线可用 · 最近备份自动保留 10 份」；favicon 为真实静态文件 `apps/web/public/favicon.ico`、`favicon-32x32.png`、`favicon-16x16.png`（`index.html` 用相对路径 `./favicon*` 引用，apple-touch-icon 复用 `pwa/apple-touch-icon.png`），GitHub Pages 子路径下可用。
 - **设计规格文档**：完整视觉审计、设计令牌、组件规格、逐页改造规格与验收清单见 `docs/ui-redesign-plan.md`。
 
 ---
@@ -235,7 +245,7 @@ npm run lint           # 目前等价于 typecheck（ESLint 尚未接入）
   - `name`: 班级宠物 · 成长乐园；`short_name`: 班级宠物；`display`: standalone；`theme_color`: `#5B3FD6`；`background_color`: `#F7F4EF`；`lang`: zh-CN；
   - `start_url` / `scope`: `./`（相对 manifest 自身 URL 解析），配合 `base: './'`：部署在根路径时解析为 `/`，部署在 GitHub Pages 子路径时解析为 `/<repo>/`；
   - 图标：`apps/web/public/pwa/` 下的 `icon-192.png`、`icon-512.png`（`purpose: any`）、`icon-maskable-192.png`、`icon-maskable-512.png`（`purpose: maskable`），另有 `apple-touch-icon.png`（180）。全部为本地 Pillow 离线绘制的原创图标（紫底 + 奶油蛋 + 紫色爪印 + 粉色爱心），无外部图片/字体；说明见 `apps/web/public/pwa/README.md`。
-- **离线壳（预缓存，共 12 条 ≈ 1.41 MB / 1409.90 KiB）**：`index.html`、打包后的 JS/CSS（含按需加载的 xlsx 导出 chunk 与 workbox-window）、应用图标、`manifest.webmanifest` 与 `pets/pets.json`（宠物清单，便于离线时显示名称/emoji）。**不预缓存** 376 张宠物图片（47 只 × 8 阶段）：这些图片走运行时 `CacheFirst`（`class-pets-pet-images-v1`，最多 160 条 / 30 天），未访问过的图片在离线时自动降级为 emoji 占位；不配置任何后端 / API 缓存规则（本工具无后端请求）。
+- **离线壳（预缓存，共 12 条 ≈ 1.41 MB / 1443.21 KiB）**：`index.html`、打包后的 JS/CSS（含按需加载的 xlsx 导出 chunk 与 workbox-window）、应用图标、`manifest.webmanifest` 与 `pets/pets.json`（宠物清单，便于离线时显示名称/emoji）。**不预缓存** 376 张宠物图片（47 只 × 8 阶段）：这些图片走运行时 `CacheFirst`（`class-pets-pet-images-v1`，最多 160 条 / 30 天），未访问过的图片在离线时自动降级为 emoji 占位；不配置任何后端 / API 缓存规则（本工具无后端请求）。
 - **更新提示**：新版本部署后，旧标签页里新 SW 进入 `waiting`，页面底部出现「发现新版本 · 点击刷新」提示条（不自动 reload，避免加分/导入中途丢状态）。点击后向 waiting SW 发送 `SKIP_WAITING`，新 SW 接管后页面刷新；点「稍后更新」仅隐藏提示，下次打开会再次提示。首次安装完成、注册失败或环境不支持时均静默，不影响本地功能。
 - **安装**：Chrome/Edge 地址栏「安装应用」或浏览器菜单「安装班级宠物」；iOS Safari 分享 → 添加到主屏幕。PWA 安装与 Service Worker 需要 HTTPS 或 `localhost` / `127.0.0.1`（本地 `vite preview` 满足）。
 - **部署到子路径**：把 `apps/web/dist/` 整体发布到任意 HTTPS 静态目录即可（无需重写规则，HashRouter + 相对资源）。首次访问需在线以安装 SW，之后可断网打开；发布新版本后，旧客户端首次打开仍由旧缓存启动并显示更新提示。
@@ -259,16 +269,18 @@ class-pets/
 │     │  ├─ constants.ts         默认 15 条规则、默认阈值与设置、空快照工厂
 │     │  ├─ schema.ts            zod 校验 + 不变量检查（I2/I4/I6/I7）
 │     │  ├─ levels.ts            levelOf / levelProgress / petStageIndex
+│     │  ├─ rule-model.ts        通用规则库 + 班级独立规则库选择器（libraryRules / classRulesOf / usableClassRulesOf 等）与旧快照规则模型迁移（ruleModelVersion = 2）
 │     │  ├─ policies.ts          旧版反馈表列策略与计分引擎（仅旧数据兼容与回归测试保留，页面不再使用）
-│     │  ├─ commands/            applyCommand 与各命令（班级/学生/规则/计分/撤回/设置/学期；旧数据兼容的导入/模板命令保留）
+│     │  ├─ commands/            applyCommand 与各命令（班级/学生/通用规则库/班级规则/计分/撤回/设置/学期；旧数据兼容的导入/模板命令保留）
 │     │  ├─ hash.ts              canonicalStringify / sha256Hex / snapshotHash
 │     │  ├─ sync-decision.ts     旧版同步决策 decideSync / summarizeSnapshot / summarizeDiff（仅旧数据兼容与回归测试保留，页面不使用）
-│     │  └─ migrate.ts           schema 版本检查与迁移入口
-│     └─ tests/                  Vitest 单测（8 文件 148 用例，含 score-batch.test.ts 与旧版列策略 policies.test.ts）
+│     │  └─ migrate.ts           schema 版本与规则模型（ruleModelVersion）检查与迁移入口
+│     └─ tests/                  Vitest 单测（9 文件 160 用例，含 score-batch.test.ts、rule-library.test.ts 与旧版列策略 policies.test.ts）
 ├─ apps/
 │  └─ web/                       @class-pets/web：Vite + React 前端
 │     ├─ index.html / vite.config.ts（含 VitePWA 配置）/ vitest.config.ts / tsconfig.json
 │     ├─ public/
+│     │  ├─ favicon.ico / favicon-32x32.png / favicon-16x16.png  站点 favicon（index.html 以相对路径 ./favicon* 引用，子路径部署可用）
 │     │  ├─ pets/                宠物素材包：pets.json + 47 只 × 8 阶段图（只读，不预缓存）
 │     │  └─ pwa/                 PWA 图标（192/512 + maskable + apple-touch-icon）与说明
 │     ├─ src/
@@ -280,12 +292,12 @@ class-pets/
 │     │  ├─ pwa/                 UpdatePrompt（新版本提示条）、pwa.css、virtual:pwa-register 类型声明
 │     │  ├─ lib/                 context（ctx/ID/本地日期）、format（xlsx 由导出功能按需动态加载 SheetJS）
 │     │  ├─ features/            业务页面：overview / classes / scoring / board / import / history / term / settings / pets
-│     │  │                       import/ 仅保留粘贴导入（ImportPage.tsx + PasteImportPanel.tsx + pasteImport.ts + import.css，/import 唯一入口）；demo/demoClass.ts 为总览页与导入页共用的统一演示班；settings/Modal.tsx、term/Modal.tsx 为共享 Dialog 薄封装，pets/Dialog.tsx 为兼容再导出
+│     │  │                       scoring/ 含 ClassRulesDialog.tsx（管理本班规则弹窗）与 ClassRuleEditorModal.tsx（编辑本班规则）；board/ 含 exportImage.ts（Canvas 导出 PNG）；import/ 仅保留粘贴导入（ImportPage.tsx + PasteImportPanel.tsx + pasteImport.ts + import.css，/import 唯一入口）；demo/demoClass.ts 为统一演示班（「演示班级」，兼容旧名自动改名）；settings/ 共 4 个分区（无 AboutSection）；settings/Modal.tsx、term/Modal.tsx 为共享 Dialog 薄封装，pets/Dialog.tsx 为兼容再导出
 │     │  ├─ styles/              tokens.css（设计令牌 v2）+ global.css（reset/base、外壳、抽屉、动效降级）+ components.css（共享原语）
-│     │  └─ tests/               store / 演示班（demo-class.test.ts）/ 粘贴导入（paste-import.test.ts）单测（Vitest + fake-indexeddb；3 文件 34 用例）
+│     │  └─ tests/               store / 演示班（demo-class.test.ts）/ 粘贴导入（paste-import.test.ts）/ 大屏导出（board-export.test.ts）单测（Vitest + fake-indexeddb；4 文件 43 用例）
 ├─ fixtures/                     脱敏反馈表 fixture（9 个 .xlsx）与基准 JSON（fixtures/golden/，仅 core 回归测试与历史验收数据，页面不再使用）；说明见 fixtures/README.md
 ├─ scripts/                      fixture 脱敏、基准数据生成与自检脚本，以及宠物阶段图归一化脚本（normalize_pets.py；Python，仅开发期使用）
-└─ docs/                         教师手册（user-guide.md）、视觉审计与实施规格（ui-redesign-plan.md）与真实工作簿解析 Spike（spikes/real-workbooks.md）
+└─ docs/                         教师手册（user-guide.md）、视觉审计与实施规格（ui-redesign-plan.md）、宠物素材来源（pets-sources.md）与真实工作簿解析 Spike（spikes/real-workbooks.md）
 ```
 
 > 部署 CI 已落在 `.github/workflows/deploy.yml`（见「部署到 GitHub Pages」）；规划中但尚未创建：`e2e/`（Playwright）。
@@ -295,14 +307,14 @@ class-pets/
 ## 9. 测试
 
 ```bash
-npm run test:core   # packages/core/tests（8 文件，148 用例）
-npm run test:web    # apps/web/tests（3 文件，34 用例）
-npm run test        # 依次执行以上两者（共 182 用例，全部通过）
+npm run test:core   # packages/core/tests（9 文件，160 用例）
+npm run test:web    # apps/web/tests（4 文件，43 用例）
+npm run test        # 依次执行以上两者（共 203 用例，全部通过）
 npm run typecheck   # 严格 TS 检查（core + web）
 ```
 
-- **核心单测（`packages/core/tests/`，8 文件 148 用例）**：等级边界（0/3/8/14/21/29/37/46/超过满级、扣分降级、growth 下限 0、自定义与非法阈值回退）；旧版反馈表列策略与取值口径回归（`policies.test.ts`，仅旧数据兼容与 core 回归保留，页面不再使用）；命令与不变量（班级/学生/规则/模板/图片/设置校验、原子批量添加且按输入顺序追加、重排、软删恢复）；批次记账（截断、精确撤回、降级与恢复、superseded/undone 守卫）；**批量自定义分值 `score.batch`（`score-batch.test.ts`：每生不同分值、0 截断、标题「批量加分 · 课次（日期） · N 人」与默认课次简化、±50 边界、0/小数/超范围/重复/跨班/已删除/空 label/超 100 字/非法日期整单拒绝且快照不变、撤回精确恢复、与手动批次共存）**；旧版导入与更正算法回归（同内容跳过、更正差值、漏生不变、连续更正链、更正截断、新增学生/模板/图片标签原子写入——仅旧数据兼容）；新学期归档与归档删除；`decideSync` 12 情形与冲突摘要；稳定序列化与 SHA-256；zod schema、不变量与迁移。
-- **web 单测（`apps/web/tests/`，3 文件 34 用例）**：`store.test.ts`（11 用例，fake-indexeddb）：默认快照初始化、dispatch 事务写路径与落库顺序、失败不改状态、扣分截断与撤销、旧版导入 `nochange` 不标脏、本机备份自动保留最近 10 份、其它标签页写入后 `reloadFromDb`、设备偏好不标脏、`installSnapshot` 校验与整体替换、`registerSyncEngine` 状态订阅；`demo-class.test.ts`（4 用例）：统一演示班（11 名脱敏假名学生、不预置分数、重复调用幂等复用、名单缺失时只补缺失学生、归档后新建）；**`paste-import.test.ts`（19 用例）：粘贴文本拆列（Tab / 英文逗号 / 中文逗号 / 2+ 空格 / NBSP；单空格不拆列）、分数解析（±50 边界、全角与 Unicode 减号、0、小数/非数字/超范围）、表头识别与边界、英文名/中文名/组合/大小写空格匹配、中文名歧义、重复全部拒绝并提示行号、名单外/无效不阻断、0 分跳过、截断与等级升降、历史模型（批量加分徽标识别与防假阳性、搜索标题、导出文本、撤回）**。
+- **核心单测（`packages/core/tests/`，9 文件 160 用例）**：等级边界（0/3/8/14/21/29/37/46/超过满级、扣分降级、growth 下限 0、自定义与非法阈值回退）；旧版反馈表列策略与取值口径回归（`policies.test.ts`，仅旧数据兼容与 core 回归保留，页面不再使用）；**通用规则库 + 班级独立规则库（`rule-library.test.ts`，12 用例）：建班默认复制通用库可手动规则（默认 14 条、跳过不可手动的「练习满分」）、通用库编辑不改变已有班级副本、班级内编辑只影响该班、`classRule.add` 选用 / `classRule.remove` 移除 / 重新加入取通用库当前内容、通用库删除同步移除各班引用副本且历史批次仍可显示与撤回、班级规则排序与班级删除清理、`score.manual` 使用班级规则且后续改动不影响历史、`rule.resetDefaults` 语义、`term.startNew` 保留并归档两层规则库、旧快照 / 旧归档自动迁移且幂等**；命令与不变量（班级/学生/规则/模板/图片/设置校验、原子批量添加且按输入顺序追加、重排、软删恢复）；批次记账（截断、精确撤回、降级与恢复、superseded/undone 守卫）；**批量自定义分值 `score.batch`（`score-batch.test.ts`：每生不同分值、0 截断、标题「批量加分 · 课次（日期） · N 人」与默认课次简化、±50 边界、0/小数/超范围/重复/跨班/已删除/空 label/超 100 字/非法日期整单拒绝且快照不变、撤回精确恢复、与手动批次共存）**；旧版导入与更正算法回归（同内容跳过、更正差值、漏生不变、连续更正链、更正截断、新增学生/模板/图片标签原子写入——仅旧数据兼容）；新学期归档与归档删除；`decideSync` 12 情形与冲突摘要；稳定序列化与 SHA-256；zod schema、不变量与迁移。
+- **web 单测（`apps/web/tests/`，4 文件 43 用例）**：`store.test.ts`（13 用例，fake-indexeddb）：默认快照初始化、dispatch 事务写路径与落库顺序、失败不改状态、扣分截断与撤销、旧版导入 `nochange` 不标脏、规则库 store 写路径（新建班级各复制 14 条可手动通用规则、班级内编辑 / 移除只影响本班、`classRule.add` 重新选用、删除通用规则联动移除各班副本且历史批次可撤回、恢复默认清除自定义通用规则及其班级副本）、本机备份自动保留最近 10 份、其它标签页写入后 `reloadFromDb`、设备偏好不标脏、`installSnapshot` 校验与整体替换、`registerSyncEngine` 状态订阅；`demo-class.test.ts`（5 用例）：统一演示班（「演示班级」+ 11 名脱敏假名学生、不预置分数、重复调用幂等复用、名单缺失时只补缺失学生、**旧名演示班自动改名复用不产生重复班**、归档后新建）；**`paste-import.test.ts`（19 用例）：粘贴文本拆列（Tab / 英文逗号 / 中文逗号 / 2+ 空格 / NBSP；单空格不拆列）、分数解析（±50 边界、全角与 Unicode 减号、0、小数/非数字/超范围）、表头识别与边界、英文名/中文名/组合/大小写空格匹配、中文名歧义、重复全部拒绝并提示行号、名单外/无效不阻断、0 分跳过、截断与等级升降、历史模型（批量加分徽标识别与防假阳性、搜索标题、导出文本、撤回）**；**`board-export.test.ts`（6 用例）：大屏导出图片的列数分档（小数 / 非法值安全回退、大班最多 6 列）、11 人演示班 1600×1266 4 列×3 行、24 / 40 人全部排入多行且高度随行数增长、宽度恒为 1600、本地日期戳 `YYYY-MM-DD`、文件名 `班级宠物-<班级名>-<日期>.png` 与非法字符替换 / 空名回退 / 超长截断**。
 - **尚未自动化**：RTL 组件测试与 Playwright E2E（清单 13.3 的 17 个场景待补）；整站主链路（9 路由、演示班、粘贴批量导入全流程、历史、大屏、加减分、多标签刷新、班级学生、新学期、设置、备份导出、PIN、PWA 离线）通过无头 Edge + CDP 脚本对生产构建做过端到端验收（脚本未纳入仓库）。
 - **fixture 自检**（可选，需 Python + openpyxl）：`python scripts/probe_fixtures.py`、`python scripts/generate_golden.py`，详见 `fixtures/README.md`。
 
@@ -321,14 +333,14 @@ npm run typecheck   # 严格 TS 检查（core + web）
 
 1. **纯本地工具**：不提供账号、服务器、云同步或自动多设备同步；数据只保存在当前浏览器，换设备请用「设置 → 数据与备份」导出 / 导入 JSON。旧版本留下的兼容字段与 core 旧版决策函数仅为旧数据与回归测试保留，页面不提供相关入口。
 2. **部署与线上版**：已通过 GitHub Actions 自动部署到 GitHub Pages（`.github/workflows/deploy.yml`，线上地址 <https://renaissan3e.github.io/class-pets/>，子路径 `/class-pets/`）；构建产物是纯静态站点，无后端服务。推送 `main` 即自动重新构建部署；Service Worker 为手动更新提示，旧标签页需点击「发现新版本」后才切换。
-3. **首屏体积仍可优化**：`npm run build`（Vite 8）实测产物：主 JS `assets/index-*.js` 795.10 kB（gzip 232.70 kB）、主 CSS `assets/index-*.css` 157.27 kB（gzip 24.79 kB）、按需加载的 SheetJS 导出 chunk `assets/xlsx-*.js` 484.12 kB（gzip 158.97 kB）、`workbox-window` 5.64 kB（gzip 2.20 kB）；各 chunk 均已低于 Vite 的 900 kB 体积提示阈值，构建无警告。后续可用 `React.lazy` 按路由拆分页面，进一步减小首屏体积。
+3. **首屏体积仍可优化**：`npm run build`（Vite 8）实测产物：主 JS `assets/index-*.js` 824.96 kB（gzip 241.66 kB）、主 CSS `assets/index-*.css` 161.82 kB（gzip 25.35 kB）、按需加载的 SheetJS 导出 chunk `assets/xlsx-*.js` 484.12 kB（gzip 158.97 kB）、`workbox-window` 5.64 kB（gzip 2.20 kB）、`index.html` 1.29 kB（gzip 0.64 kB）；各 chunk 均低于 Vite 的 900 kB 体积提示阈值，构建无警告。PWA 预缓存 12 条（1443.21 KiB）。后续可用 `React.lazy` 按路由拆分页面，进一步减小首屏体积。
 4. **自动化测试缺口**：RTL 组件测试、Playwright E2E 待补；PWA 的 manifest/离线/更新提示目前只有手工 + CDP 验证记录，没有常驻回归脚本。
 5. **离线首次访问**：Service Worker 需要至少在线打开一次才能安装；未访问过的宠物图片离线时显示 emoji 占位；清除站点数据会同时清除 IndexedDB 中的业务数据与备份（请先导出 JSON）。
 6. **浏览器兼容**：大屏与 PWA 以 Chrome / Edge 为主，Safari 16.4+ 尽力；不支持 IE。
 7. **批量导入（粘贴）的边界**：单次分数限定 **−50..+50 的整数**（与自定义分值一致，超出会标为无效行；请分批粘贴，或用「加减分 → 自定义分值」分次操作）；只识别「姓名 + 分数」两列（三列及以上只取前两列，多余列忽略）；课次/备注留默认「批量加分」时批次标题为「批量加分（日期） · N 人」（不重复显示，但同一天多节课会不易区分），建议填写「第 N 课」等具体课次，标题即「批量加分 · 第 N 课（日期） · N 人」并便于历史搜索；0 分行不写入批次；粘贴导入直接按输入分数加减，不经过规则库（默认 15 条规则只用于「加减分」操作台的手动计分）。
 8. **旧数据兼容**：旧版本生成的「导入 / 更正」批次仍保留在快照中，可在评价历史查看、撤回与导出，但新版本不再提供新建入口；反馈表导入不再属于可用功能。
 9. **体量**：快照（含归档）建议 ≤ 8 MB；归档过多时请导出并删除旧归档。
-10. **大屏人数与滚动**：密度分档覆盖 1–50 人满屏网格；超过 50 人（`d-many`）或小屏（≤767）启用纵向滚动，不承诺一屏展示。
+10. **大屏人数与滚动**：密度分档覆盖 1–50 人满屏网格（1920×1080 一屏无滚动）；超过 50 人（`d-many`）、短视口 / 高缩放（如 900×581、1366×768、800×600）或小屏（≤900 两列、≤380 单列）时改为纵向滚动并保持卡片内容完整（不压扁裁切、姓名完整换行），不承诺一屏展示。
 11. **界面自动化**：视觉重设计与 Gate 2 全站走查通过临时无头 Edge/CDP 脚本完成（未入库）；仓库内没有常驻 E2E 或视觉回归测试，若后续继续调整样式需重新跑 9 路由 × 多视口验收。
 
 ---

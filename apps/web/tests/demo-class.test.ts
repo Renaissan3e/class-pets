@@ -12,6 +12,7 @@ import {
   DEMO_CLASS_NAME,
   DEMO_FALLBACK_PET_IDS,
   DEMO_ROSTER,
+  LEGACY_DEMO_CLASS_NAMES,
   ensureDemoClass,
 } from '../src/features/demo/demoClass';
 
@@ -32,10 +33,11 @@ beforeEach(async () => {
 });
 
 describe('ensureDemoClass（总览页 / 导入页共用的统一演示班）', () => {
-  it('首次调用：创建「E4 睿学WX7（演示）」+ 11 名脱敏假名学生（与 golden 名单一致），不预置分数/批次，并设为当前班', async () => {
+  it('首次调用：创建「演示班级」+ 11 名脱敏假名学生（与 golden 名单一致），不预置分数/批次，并设为当前班', async () => {
     const result = await ensureDemoClass();
     expect(result).toMatchObject({ ok: true, createdClass: true, addedStudentCount: 11, totalStudentCount: 11 });
 
+    expect(DEMO_CLASS_NAME).toBe('演示班级');
     const snapshot = await storedSnapshot();
     expect(snapshot.classes).toHaveLength(1);
     expect(snapshot.classes[0]).toMatchObject({ id: result.classId, name: DEMO_CLASS_NAME });
@@ -110,6 +112,50 @@ describe('ensureDemoClass（总览页 / 导入页共用的统一演示班）', (
     expect(ava).toMatchObject({ petId: 'custom-pet', chineseName: '安然', growth: 3 });
     expect(students.filter((s) => s.petId === 'custom-pet').map((s) => s.englishName)).toEqual(['Ava', 'Ben']);
     expect(snapshot.batches).toHaveLength(1); // 仅前面那条自定义批次，演示班不产生预置批次
+  });
+
+  it('兼容旧名演示班：发现旧名活跃班时用 class.rename 改名为「演示班级」并复用，不产生重复班', async () => {
+    const legacyName = LEGACY_DEMO_CLASS_NAMES[0] as string;
+    expect(legacyName).not.toBe(DEMO_CLASS_NAME);
+    const created = await useAppStore.getState().dispatch<ClassData>({ type: 'class.add', name: legacyName });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    const legacyId = created.data.classId;
+    const bulk = await useAppStore.getState().dispatch<StudentBulkAddData>({
+      type: 'student.bulkAdd',
+      classId: legacyId,
+      items: [{ englishName: 'Ava', chineseName: '安然', petId: 'custom-pet' }],
+    });
+    expect(bulk.ok).toBe(true);
+    if (!bulk.ok) return;
+    const scored = await useAppStore
+      .getState()
+      .dispatch({ type: 'score.custom', points: 5, reason: '旧演示班保留', studentIds: [bulk.data.studentIds[0] as string] });
+    expect(scored.ok).toBe(true);
+
+    const result = await ensureDemoClass(['panda', 'fox']);
+    expect(result).toMatchObject({
+      ok: true,
+      classId: legacyId,
+      createdClass: false,
+      renamedLegacy: true,
+      addedStudentCount: 10,
+      totalStudentCount: 11,
+    });
+
+    const snapshot = await storedSnapshot();
+    expect(snapshot.classes).toHaveLength(1);
+    expect(snapshot.classes[0]).toMatchObject({ id: legacyId, name: DEMO_CLASS_NAME });
+    const students = snapshot.students.filter((s) => s.classId === legacyId && s.active);
+    expect(students).toHaveLength(11);
+    const ava = students.find((s) => s.englishName === 'Ava');
+    expect(ava).toMatchObject({ petId: 'custom-pet', chineseName: '安然', growth: 5 });
+    expect(useAppStore.getState().devicePrefs.currentClassId).toBe(legacyId);
+
+    // 再次调用：已改名，不再触发 renamedLegacy，仍然只复用同一个班
+    const again = await ensureDemoClass();
+    expect(again).toEqual({ ok: true, classId: legacyId, createdClass: false, addedStudentCount: 0, totalStudentCount: 11 });
+    expect((await storedSnapshot()).classes).toHaveLength(1);
   });
 
   it('演示班学生被删除后可补齐；若同名班级已归档则新建演示班（不复活归档班）', async () => {

@@ -142,6 +142,30 @@ export function signedRulePoints(rule: Pick<Rule, 'manual'>): number {
   return ruleSignedPoints(rule);
 }
 
+/** 从通用规则库规则创建某班规则副本（复制当前名称/分类/方向分值等，不随通用库后续编辑变化） */
+export function createClassRuleCopy(
+  source: Rule,
+  classId: ID,
+  id: ID,
+  sortOrder?: number,
+): Rule {
+  const copy: Rule = {
+    id,
+    name: source.name,
+    aliases: [...source.aliases],
+    category: source.category,
+    scope: classId,
+    manual:
+      source.manual === null
+        ? null
+        : { enabled: source.manual.enabled, direction: source.manual.direction, points: source.manual.points },
+    autoImport: source.autoImport,
+    sourceRuleId: source.id,
+    sortOrder: sortOrder ?? source.sortOrder,
+  };
+  return copy;
+}
+
 /** 当前快照中所有批次引用到的规则 id（所选批次状态不限） */
 export function collectReferencedRuleIds(snapshot: Snapshot): Set<ID> {
   const referenced = new Set<ID>();

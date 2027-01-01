@@ -50,8 +50,9 @@ describe('score.manual / score.custom', () => {
     const env = new TestEnv();
     const cls = env.addClass('好学');
     const ada = env.addStudent(cls, 'Ada', { petId: 'cat' });
+    const praiseRuleId = env.classRuleId(cls, RULE_IDS.praise);
     const data = env.must<{ batchId: string; batchTitle: string; studentIds: string[]; requestedDelta: number; appliedDelta: number; trimmedCount: number }>(
-      { type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] },
+      { type: 'score.manual', ruleId: praiseRuleId, studentIds: [ada] },
       T1,
     );
     expect(data).toMatchObject({
@@ -71,16 +72,16 @@ describe('score.manual / score.custom', () => {
       createdAt: T1,
       createdBy: { deviceId: 'dev_test', deviceName: '测试设备' },
       status: 'active',
-      ruleRefs: [{ ruleId: RULE_IDS.praise, ruleName: '老师点名表扬' }],
+      ruleRefs: [{ ruleId: praiseRuleId, ruleName: '老师点名表扬' }],
     });
     expect(batch.students).toEqual([
       {
         studentId: ada,
         rawName: 'Ada',
         effects: [
-          { ruleId: RULE_IDS.praise, ruleName: '老师点名表扬', points: 1, columnName: '手动', rawText: '老师点名表扬' },
+          { ruleId: praiseRuleId, ruleName: '老师点名表扬', points: 1, columnName: '手动', rawText: '老师点名表扬' },
         ],
-        ruleTotals: [{ ruleId: RULE_IDS.praise, ruleName: '老师点名表扬', points: 1 }],
+        ruleTotals: [{ ruleId: praiseRuleId, ruleName: '老师点名表扬', points: 1 }],
         requestedDelta: 1,
         appliedDelta: 1,
       },
@@ -96,8 +97,9 @@ describe('score.manual / score.custom', () => {
     const a = env.addStudent(cls, 'A');
     const b = env.addStudent(cls, 'B');
     env.must({ type: 'score.custom', points: 2, reason: '前置', studentIds: [b] });
+    const criticizeRuleId = env.classRuleId(cls, RULE_IDS.criticize);
     const data = env.must<{ batchId: string; requestedDelta: number; appliedDelta: number; trimmedCount: number }>(
-      { type: 'score.manual', ruleId: RULE_IDS.criticize, studentIds: [a, b, a] },
+      { type: 'score.manual', ruleId: criticizeRuleId, studentIds: [a, b, a] },
       T1,
     );
     // 同一学生重复传入自动去重：A 请求 −1 实际 0；B 请求 −1 实际 −1
@@ -112,24 +114,30 @@ describe('score.manual / score.custom', () => {
     ]);
   });
 
-  it('score.manual 校验：规则不可手动 / 已停用 / 不存在；学生为空 / 跨班 / 已删除', () => {
+  it('score.manual 校验：使用班级规则 id；不可手动 / 通用库 id / 不存在 / 跨班；学生为空 / 跨班 / 已删除', () => {
     const env = new TestEnv();
     const c1 = env.addClass('一班');
     const c2 = env.addClass('二班');
     const a = env.addStudent(c1, 'A');
     const b = env.addStudent(c2, 'B');
     const c = env.addStudent(c1, 'C');
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.practiceFull, studentIds: [a] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+    const praiseRule = env.classRuleId(c1, RULE_IDS.praise);
+    const litterRule = env.classRuleId(c1, RULE_IDS.litter);
+    const lateRule = env.classRuleId(c1, RULE_IDS.late);
+    // 通用规则库 id 不能直接用于计分（需先加入班级）
+    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [a] }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
     expect(env.run({ type: 'score.manual', ruleId: 'rule.none', studentIds: [a] }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [] }).result).toMatchObject({ ok: false, code: 'INVALID' });
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [a, b] }).result).toMatchObject({ ok: false, code: 'INVALID' });
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: ['nope'] }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
-    env.must({ type: 'rule.update', ruleId: RULE_IDS.praise, patch: { archived: true } });
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [a] }).result).toMatchObject({ ok: false, code: 'INVALID' });
-    env.must({ type: 'rule.update', ruleId: RULE_IDS.litter, patch: { manual: { enabled: false, direction: 'deduct', points: 1 } } });
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.litter, studentIds: [a] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+    expect(env.run({ type: 'score.manual', ruleId: praiseRule, studentIds: [] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+    expect(env.run({ type: 'score.manual', ruleId: praiseRule, studentIds: [a, b] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+    // 班级规则不能跨班使用
+    expect(env.run({ type: 'score.manual', ruleId: praiseRule, studentIds: [b] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+    expect(env.run({ type: 'score.manual', ruleId: praiseRule, studentIds: ['nope'] }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
+    env.must({ type: 'classRule.update', ruleId: litterRule, patch: { manual: { enabled: false, direction: 'deduct', points: 1 } } });
+    expect(env.run({ type: 'score.manual', ruleId: litterRule, studentIds: [a] }).result).toMatchObject({ ok: false, code: 'INVALID' });
+    env.must({ type: 'classRule.remove', ruleId: praiseRule });
+    expect(env.run({ type: 'score.manual', ruleId: praiseRule, studentIds: [a] }).result).toMatchObject({ ok: false, code: 'NOT_FOUND' });
     env.must({ type: 'student.delete', studentId: c });
-    expect(env.run({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: ['fake'] }).result.ok).toBe(false);
+    expect(env.run({ type: 'score.manual', ruleId: lateRule, studentIds: ['fake'] }).result.ok).toBe(false);
     expect(env.snapshot.batches).toHaveLength(0);
   });
 
@@ -790,7 +798,7 @@ describe('import.apply / 更正 / 撤回链', () => {
     expect(env.snapshot.students).toHaveLength(2);
     expect(env.snapshot.batches).toHaveLength(0);
     // 已删除学生不能导入计分
-    env.must({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [andy] });
+    env.must({ type: 'score.manual', ruleId: env.classRuleId(cls, RULE_IDS.praise), studentIds: [andy] });
     env.must({ type: 'student.delete', studentId: andy });
     expect(env.run({ type: 'import.apply', plan: { classId: cls, source: makeSource(), rows: row() } }).result).toMatchObject({ ok: false, code: 'INVALID' });
   });
@@ -803,15 +811,17 @@ describe('term.startNew / archive.delete', () => {
     const ada = env.addStudent(cls, 'Ada', { chineseName: '邹宜霖', petId: 'cat' });
     const alice = env.addStudent(cls, 'Alice', { petId: 'fox' });
     const removed = env.addStudent(cls, 'Removed', { petId: 'dog' });
+    const praiseClassRule = env.classRuleId(cls, RULE_IDS.praise);
+    const criticizeClassRule = env.classRuleId(cls, RULE_IDS.criticize);
     env.must({ type: 'score.custom', points: 50, reason: '前置', studentIds: [ada] });
     env.must({ type: 'score.custom', points: 2, reason: '前置', studentIds: [ada] });
     env.must({ type: 'import.apply', plan: { classId: cls, source: makeSource({ lessonNo: 16, sourceHash: 'h1' }), rows: [{ studentId: ada, rawName: 'Ada', effects: [fx(RULE_IDS.practiceFull, 1, 'IP', '100')] }] } });
-    env.must({ type: 'score.manual', ruleId: RULE_IDS.criticize, studentIds: [alice] }, T1);
+    env.must({ type: 'score.manual', ruleId: criticizeClassRule, studentIds: [alice] }, T1);
     const undone = env.must<{ batchId: string }>({ type: 'score.custom', points: 3, reason: '会被撤回', studentIds: [ada] });
     env.must({ type: 'batch.undo', batchId: undone.batchId });
     env.must({ type: 'score.custom', points: 1, reason: '有批次将被软删', studentIds: [removed] });
     env.must({ type: 'student.delete', studentId: removed });
-    env.must({ type: 'rule.update', ruleId: RULE_IDS.praise, patch: { manual: { enabled: true, direction: 'add', points: 3 } } });
+    env.must({ type: 'classRule.update', ruleId: praiseClassRule, patch: { manual: { enabled: true, direction: 'add', points: 3 } } });
     env.must({ type: 'template.save', template: { name: '好学 列策略', classId: cls, columns: [{ normalized: 'reading', name: 'Reading', policy: 'practice' }] } });
     env.must({ type: 'settings.update', patch: { levelThresholds: [0, 2, 6, 12, 20, 28, 38, 50], displayNameMode: 'both' } });
     env.must({ type: 'image.label', hash: 'img1', label: 'done' });
@@ -871,8 +881,8 @@ describe('term.startNew / archive.delete', () => {
     expect(archive.snapshot.levelThresholds).toEqual([0, 2, 6, 12, 20, 28, 38, 50]);
 
     // 新学期计分从 0 开始，且新批次 termId 为新学期
-    const fresh = env.must<{ batchId: string }>({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] });
-    expect(env.student(ada).growth).toBe(3); // 规则被改为 +3
+    const fresh = env.must<{ batchId: string }>({ type: 'score.manual', ruleId: praiseClassRule, studentIds: [ada] });
+    expect(env.student(ada).growth).toBe(3); // 班级规则被改为 +3（新学期保留）
     expect(batchById(env, fresh.batchId).termId).toBe(data.termId);
     // 归档不可变：新学期操作不影响归档
     expect(env.snapshot.archives[0]).toEqual(archive);

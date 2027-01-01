@@ -3,6 +3,7 @@
  * 当前仅支持 schemaVersion === 1；更高版本拒绝载入并提示刷新。
  */
 import { SCHEMA_VERSION } from './constants';
+import { upgradeSnapshotRuleModel } from './rule-model';
 import { validateSnapshot } from './schema';
 import type { Snapshot } from './types';
 
@@ -52,8 +53,9 @@ export function migrateSnapshot(raw: unknown): MigrateResult {
   const versionCheck = checkSchemaVersion(raw);
   if (!versionCheck.ok) return versionCheck;
 
-  // 未来版本迁移器在此按 fromVersion 逐步升级；v1 无需迁移。
-  const result = validateSnapshot(raw);
+  // schemaVersion 仍为 1；规则模型升级在加载/校验时自动迁移（旧 archived/scope 规则 → 规则库 v2）。
+  const upgraded = upgradeSnapshotRuleModel(raw);
+  const result = validateSnapshot(upgraded.value);
   if (!result.ok) {
     return {
       ok: false,
@@ -65,7 +67,7 @@ export function migrateSnapshot(raw: unknown): MigrateResult {
   return {
     ok: true,
     snapshot: result.snapshot,
-    migrated: false,
+    migrated: upgraded.migrated,
     fromVersion: versionCheck.version,
     toVersion: SCHEMA_VERSION,
   };

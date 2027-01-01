@@ -6,10 +6,15 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   RULE_IDS,
   applyCommand,
+  classRulesOf,
+  libraryRules,
   type BatchUndoData,
   type ClassData,
+  type ClassRuleData,
   type CommandContext,
   type ImportPlan,
+  type RuleDeleteData,
+  type RuleResetData,
   type ScoreData,
   type Snapshot,
   type StudentBulkAddData,
@@ -138,17 +143,24 @@ describe('dispatch 写路径（事务内读最新 → applyCommand → 写回 �
   it('扣分截断 + Toast 撤销路径：dispatch(batch.undo) 恢复成长值并持久化', async () => {
     const cls = await state().dispatch<ClassData>({ type: 'class.add', name: '好学' });
     if (!cls.ok) throw new Error('class.add failed');
+    const classId = cls.data.classId;
     const added = await state().dispatch<StudentBulkAddData>({
       type: 'student.bulkAdd',
-      classId: cls.data.classId,
+      classId,
       items: [{ englishName: 'Ada', petId: 'llama' }],
     });
     if (!added.ok) throw new Error('bulkAdd failed');
     const ada = added.data.studentIds[0]!;
 
-    const plus = await state().dispatch<ScoreData>({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] });
-    const plus2 = await state().dispatch<ScoreData>({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] });
-    const plus3 = await state().dispatch<ScoreData>({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] });
+    // score.manual 只接受班级规则 id；通用规则库 id 不能直接用于计分
+    const libraryOnly = await state().dispatch({ type: 'score.manual', ruleId: RULE_IDS.praise, studentIds: [ada] });
+    expect(libraryOnly.ok).toBe(false);
+
+    const praiseCopy = classRulesOf(state().snapshot!, classId).find((rule) => rule.sourceRuleId === RULE_IDS.praise);
+    if (!praiseCopy) throw new Error('class rule copy missing');
+    const plus = await state().dispatch<ScoreData>({ type: 'score.manual', ruleId: praiseCopy.id, studentIds: [ada] });
+    const plus2 = await state().dispatch<ScoreData>({ type: 'score.manual', ruleId: praiseCopy.id, studentIds: [ada] });
+    const plus3 = await state().dispatch<ScoreData>({ type: 'score.manual', ruleId: praiseCopy.id, studentIds: [ada] });
     expect(plus.ok && plus2.ok && plus3.ok).toBe(true);
     expect(state().snapshot!.students[0]!.growth).toBe(3);
 
@@ -236,6 +248,114 @@ describe('dispatch 写路径（事务内读最新 → applyCommand → 写回 �
     expect(state().snapshot!.batches).toHaveLength(2);
     expect(state().snapshot!.students[0]!.growth).toBe(2);
     expect((await kvGet<Snapshot>('snapshot'))!.batches).toHaveLength(2);
+  });
+});
+
+describe('规则库（通用库 + 班级规则副本）store 写路径', () => {
+  it('新建班级各复制 14 条可手动通用规则；班级内编辑/移除只影响本班，classRule.add 重新选用', async () => {
+    const a = await state().dispatch<ClassData>({ type: 'class.add', name: 'A班' });
+    const b = await state().dispatch<ClassData>({ type: 'class.add', name: 'B班' });
+    if (!a.ok || !b.ok) throw new Error('class.add failed');
+    const snapshot = state().snapshot!;
+    expect(libraryRules(snapshot)).toHaveLength(15);
+    const rulesA = classRulesOf(snapshot, a.data.classId);
+    const rulesB = classRulesOf(snapshot, b.data.classId);
+    expect(rulesA).toHaveLength(14);
+    expect(rulesB).toHaveLength(14);
+
+    const praiseA = rulesA.find((rule) => rule.sourceRuleId === RULE_IDS.praise)!;
+    const praiseB = rulesB.find((rule) => rule.sourceRuleId === RULE_IDS.praise)!;
+    expect(praiseA.id).not.toBe(praiseB.id);
+
+    const updated = await state().dispatch<ClassRuleData>({
+      type: 'classRule.update',
+      ruleId: praiseA.id,
+      patch: { name: 'A班表扬', manual: { enabled: true, direction: 'add', points: 2 }, aliases: ['表扬'] },
+    });
+    expect(updated.ok).toBe(true);
+    const afterEdit = state().snapshot!;
+    const editedA = classRulesOf(afterEdit, a.data.classId).find((rule) => rule.id === praiseA.id)!;
+    expect(editedA).toMatchObject({ name: 'A班表扬', manual: { enabled: true, direction: 'add', points: 2 } });
+    expect(classRulesOf(afterEdit, b.data.classId).find((rule) => rule.id === praiseB.id)).toMatchObject({
+      name: '老师点名表扬',
+      manual: { enabled: true, direction: 'add', points: 1 },
+    });
+    const libraryPraise = libraryRules(afterEdit).find((rule) => rule.id === RULE_IDS.praise)!;
+    expect(libraryPraise).toMatchObject({ name: '老师点名表扬', manual: { enabled: true, direction: 'add', points: 1 } });
+
+    const removed = await state().dispatch({ type: 'classRule.remove', ruleId: praiseA.id });
+    expect(removed.ok).toBe(true);
+    expect(classRulesOf(state().snapshot!, a.data.classId)).toHaveLength(13);
+    expect(classRulesOf(state().snapshot!, b.data.classId)).toHaveLength(14);
+
+    const added = await state().dispatch<ClassRuleData>({
+      type: 'classRule.add',
+      classId: a.data.classId,
+      libraryRuleId: RULE_IDS.praise,
+    });
+    expect(added.ok).toBe(true);
+    if (!added.ok) return;
+    const reAdded = classRulesOf(state().snapshot!, a.data.classId).find((rule) => rule.id === added.data.ruleId)!;
+    expect(reAdded).toMatchObject({ name: '老师点名表扬', sourceRuleId: RULE_IDS.praise });
+    const duplicate = await state().dispatch({
+      type: 'classRule.add',
+      classId: a.data.classId,
+      libraryRuleId: RULE_IDS.praise,
+    });
+    expect(duplicate).toMatchObject({ ok: false, code: 'DUPLICATE' });
+  });
+
+  it('删除通用规则联动移除各班副本且历史批次仍可撤回；恢复默认清除自定义规则及其班级副本', async () => {
+    const a = await state().dispatch<ClassData>({ type: 'class.add', name: 'A班' });
+    const b = await state().dispatch<ClassData>({ type: 'class.add', name: 'B班' });
+    if (!a.ok || !b.ok) throw new Error('class.add failed');
+    const added = await state().dispatch<StudentBulkAddData>({
+      type: 'student.bulkAdd',
+      classId: a.data.classId,
+      items: [{ englishName: 'Ada', petId: 'llama' }],
+    });
+    if (!added.ok) throw new Error('bulkAdd failed');
+    const ada = added.data.studentIds[0]!;
+    const praiseA = classRulesOf(state().snapshot!, a.data.classId).find((rule) => rule.sourceRuleId === RULE_IDS.praise)!;
+    const scored = await state().dispatch<ScoreData>({ type: 'score.manual', ruleId: praiseA.id, studentIds: [ada] });
+    expect(scored.ok).toBe(true);
+    if (!scored.ok) return;
+
+    const deleted = await state().dispatch<RuleDeleteData>({ type: 'rule.delete', ruleId: RULE_IDS.praise });
+    expect(deleted.ok).toBe(true);
+    if (!deleted.ok) return;
+    expect(deleted.data.removedClassRuleIds).toHaveLength(2);
+    expect(deleted.data.affectedClassIds.sort()).toEqual([a.data.classId, b.data.classId].sort());
+    const afterDelete = state().snapshot!;
+    expect(libraryRules(afterDelete).some((rule) => rule.id === RULE_IDS.praise)).toBe(false);
+    expect(classRulesOf(afterDelete, a.data.classId).some((rule) => rule.sourceRuleId === RULE_IDS.praise)).toBe(false);
+    expect(classRulesOf(afterDelete, b.data.classId).some((rule) => rule.sourceRuleId === RULE_IDS.praise)).toBe(false);
+    // 历史批次保留当时规则名快照，仍可撤回恢复成长值
+    expect(afterDelete.batches.find((batch) => batch.id === scored.data.batchId)?.ruleRefs[0]).toMatchObject({
+      ruleId: praiseA.id,
+      ruleName: '老师点名表扬',
+    });
+    const undo = await state().dispatch<BatchUndoData>({ type: 'batch.undo', batchId: scored.data.batchId });
+    expect(undo.ok).toBe(true);
+    expect(state().snapshot!.students.find((student) => student.id === ada)?.growth).toBe(0);
+
+    // 自定义通用规则 + 班级选用 → resetDefaults 清除自定义规则及其班级副本
+    const custom = await state().dispatch<{ ruleId: string }>({
+      type: 'rule.add',
+      rule: { name: '自定义加分', category: '行为类指标', scope: 'all', manual: { enabled: true, direction: 'add', points: 3 }, autoImport: false, aliases: [] },
+    });
+    expect(custom.ok).toBe(true);
+    if (!custom.ok) return;
+    const addedA = await state().dispatch({ type: 'classRule.add', classId: a.data.classId, libraryRuleId: custom.data.ruleId });
+    expect(addedA.ok).toBe(true);
+    const reset = await state().dispatch<RuleResetData>({ type: 'rule.resetDefaults' });
+    expect(reset.ok).toBe(true);
+    if (!reset.ok) return;
+    expect(reset.data).toMatchObject({ removedCustom: 1, archivedCustom: 0, removedClassRules: 1 });
+    const afterReset = state().snapshot!;
+    expect(libraryRules(afterReset)).toHaveLength(15);
+    expect(libraryRules(afterReset).some((rule) => rule.name === '自定义加分')).toBe(false);
+    expect(classRulesOf(afterReset, a.data.classId).some((rule) => rule.sourceRuleId === custom.data.ruleId)).toBe(false);
   });
 });
 

@@ -1477,3 +1477,35 @@ select.cp-input,
 }
 
 /* 深色 Toast 内按钮已有白色焦点；其余共享组件由 global :focus-visible 统一处理 */
+
+/* ------------------------------------------------------------------ */
+/* 侧栏 / 抽屉品牌图标对齐（覆盖 global.css 中 .cp-brand 左右不对称的 padding） */
+/*  - 展开侧栏：侧栏左内边距 12 + 导航项左内边距 10 + 图标半宽 9 = 中心 31px； */
+/*    品牌图标 32px，左内边距取 3px → 12 + 3 + 16 = 31px，与导航图标中心一致； */
+/*  - 折叠图标轨（768–1023）：保持 padding-left:0，品牌图标与导航图标都由 */
+/*    align-items/justify-content 居中于 64px 轨道；                            */
+/*  - 移动顶栏 .cp-mobile-brand 不使用 .cp-brand，不受影响；抽屉品牌同步校正。 */
+/* ------------------------------------------------------------------ */
+
+.cp-brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cp-sidebar .cp-brand,
+.cp-drawer-head .cp-brand {
+  padding-left: 3px;
+}
+
+@media (max-width: 1023px) and (min-width: 768px) {
+  .cp-sidebar .cp-brand {
+    padding-left: 0;
+  }
+
+  /* 折叠图标轨：真正移除品牌文字盒子（原先仅靠 global.css 隐藏文字，内联 display:flex
+     仍占位并在 gap 处多出 10px，导致 32px 品牌图标整体左偏 5px） */
+  .cp-sidebar .cp-brand > .cp-brand-text {
+    display: none;
+  }
+}
